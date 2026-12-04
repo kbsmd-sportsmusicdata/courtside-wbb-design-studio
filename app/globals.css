@@ -86,3 +86,56 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 .current-run .note { margin-top: 3px; }
 .run-duration { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .scoring-momentum > .table-scroll { margin-top: 10px; }
+
+.studio{--ink:#1b3a52;--teal:#395f71;--muted:#4f6d7a;--soft:#ebf2f2;--line:#c5cdd1;background:#f5f2ee;color:var(--ink);display:block;font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.studio main{padding:0 3vw;max-width:1650px;margin:auto}
+.studio .toolbar{background:#1b3a52;color:white;min-height:58px;margin:0 -3vw 20px;padding:9px 3vw;gap:12px;flex-wrap:wrap}
+.studio-wordmark{font-size:23px;font-weight:800;letter-spacing:-1px}.studio-wordmark em{color:#c88f5a}.studio-wordmark small{font-size:11px;letter-spacing:.09em;text-transform:uppercase;margin-left:14px;color:#d7e3e7}
+.studio .toolbar-actions{margin-left:auto;flex-wrap:wrap}.studio .toolbar button,.studio .toolbar select{background:#25475e;color:white;border-color:#587387}.studio .toolbar button:hover{background:#345b73}
+.studio .sidebar{display:none}.studio.games-open .sidebar{display:flex;position:fixed;inset:0 auto 0 0;overflow:auto;width:min(340px,95vw);z-index:8;box-shadow:5px 0 40px #14252d66;background:#162633}.close-slate{align-self:flex-end}
+.studio .score-panel{background:#fff;border-color:#d2ccc4;border-top:4px solid #b8956a;padding:24px 4%;border-radius:8px}.studio .score-value{font-weight:850;letter-spacing:-.045em}.studio .tabs,.subviews{display:flex;gap:6px;flex-wrap:wrap}.studio .tabs{border-bottom:2px solid #c5cdd1}.studio .tabs .active,.subviews [aria-pressed=true]{color:#fff;background:#1b3a52}
+.studio .panel{background:#fff;border:1px solid #d6d6ce;border-radius:8px;box-shadow:0 2px 8px #1b3a520c;padding:18px;min-width:0}.studio h2{font-size:18px;font-weight:800}
+.studio .mirror{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);gap:16px;margin-bottom:16px}.leaders h2{margin-top:10px}.leaders button{display:grid;grid-template-columns:1fr auto;text-align:left;align-items:center;width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0}.leaders b{font-size:26px}.leaders small,.studio td small,.studio th small{display:block;color:var(--muted);font-weight:500}.leaders small{grid-column:1/-1}.h2h table{width:100%}.h2h :is(td,th){text-align:center}.h2h tbody th{font-weight:500}.h2h .edge{background:#e6edef;font-weight:800;border-bottom:3px solid}
+.subviews{margin:10px 0 16px}.studio .content>.panel{margin-bottom:16px}.studio svg[role=group]{width:100%;max-height:420px}.studio svg text{font:12px system-ui;fill:#344e5b}.studio svg g[role=button]{cursor:pointer}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;margin-top:16px}.flow>div{background:var(--soft);padding:14px;border-radius:5px}.flow strong,.flow span{display:block}.flow strong{font-size:24px}
+.studio.booth{--ink:#e8edf0;--line:#41596a;--soft:#233947;--muted:#c2d3dc;background:#0e1822;color:var(--ink)}.booth :is(.panel,.score-panel,.tabs,.toolbar){background:#162633;color:#e8edf0;border-color:#41596a}.booth :is(th,td,select,button,.current-run,.h2h .edge,.game-state,.source-stamp,.final-note,.note,.player-team-heading){background:#213848;color:#e8edf0}.booth .score-team strong,.booth .score-value,.booth .score-team-details span{color:#e8edf0}
+@media(max-width:760px){.studio main{padding:0 12px}.studio .toolbar{margin:0 -12px 12px;padding:10px 12px}.studio .toolbar-actions{width:100%;margin:0;gap:5px}.studio .toolbar-actions>*{flex:1 1 auto}.studio .mirror{grid-template-columns:1fr 1fr;gap:8px}.studio .h2h{grid-column:1/-1;grid-row:1}.studio .panel{padding:12px}.studio .score-panel{padding:14px 8px}.studio .tabs button{min-height:44px}.studio .tabs{overflow:visible}}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/montserrat.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/oswald.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.studio-wordmark,.studio .score-value,.studio .leaders b,.flow strong{font-family:Montserrat,system-ui,sans-serif}.studio h2,.studio .score-team strong{font-family:Oswald,sans-serif;letter-spacing:.01em}
+.studio td{font-family:'JetBrains Mono',monospace}.calls{margin:16px 0}.calls>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.calls button{text-align:left;border-left:3px solid #b8956a}.calls small{display:block;font-weight:500;margin-bottom:5px}
+.studio .hero-quarters{grid-column:1/-1;justify-self:center;max-width:100%;overflow:auto}.hero-quarters table{width:auto}.hero-quarters td,.hero-quarters th{padding:3px 10px;text-align:center}.booth .score-panel{padding-block:8px}.booth .score-value{font-size:32px}.booth .overview-grid{grid-template-columns:1fr 1fr}
+@media(max-width:700px){.booth .overview-grid{grid-template-columns:1fr}.hero-quarters td,.hero-quarters th{padding:3px 5px}}
+.console-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}.console-grid>.panel:last-child{grid-column:1/-1}.fullbox{margin:12px 0 24px}.fullbox summary{font-weight:700;padding:12px 0}.studio .panel svg[role=group]{display:block;margin:auto}.studio .subviews{margin-top:0}.studio .team-mark{flex-shrink:0}
+@media(max-width:700px){.console-grid{grid-template-columns:1fr}.studio .toolbar-actions button,.studio .toolbar-actions select{min-height:42px}.studio .toolbar-actions{flex-shrink:1}}

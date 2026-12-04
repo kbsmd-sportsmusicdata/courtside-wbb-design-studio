@@ -49,6 +49,7 @@ export function ScorePanel({ model, event, state, now, branding, teamContext }: 
         </div>
         <div className="score-value">{number(home.ppg)}</div>
         <ScoreTeam team={home} brand={branding.get(home.team_id)} context={teamContext.get(home.team_id)} home />
+        {model?.teams?.some((t:any)=>t.lines.length>0)&&<div className="hero-quarters"><table aria-label="Quarter scores"><thead><tr><th>Team</th>{Array.from({length:Math.max(4,...model.teams.map((t:any)=>t.lines.length))},(_,i)=><th key={i}>{i<4?'Q'+(i+1):'OT'+(i-3)}</th>)}</tr></thead><tbody>{model.teams.map((t:any)=><tr key={t.team_id}><th>{t.team}</th>{Array.from({length:Math.max(4,...model.teams.map((g:any)=>g.lines.length))},(_,i)=><td key={i}>{number(t.lines[i])}</td>)}</tr>)}</tbody></table></div>}
       </> : <div className="empty">Select a game to load its score and stat pack.</div>}
     </section>
     <div className="sources">

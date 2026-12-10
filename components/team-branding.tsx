@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { NEUTRAL_TEAM_ACCENT } from '../lib/team-branding.mjs';
 
-export type TeamBrand = { logo: string | null; accent: string };
+export type TeamBrand = { logo: string | null; accent: string; color: string; ink: string };
 export type TeamBranding = ReadonlyMap<string, TeamBrand>;
 export type BrandableTeam = { team_id: string; team: string; shortName: string };
 

@@ -13,7 +13,7 @@ export function Leaders({model,branding,select,side}:{side:number}&Props) {
  const team=model.teams[side];
  if(!team) return null;
  const players=model.players.filter((p:any)=>p.team_id===team.team_id && p.ppg!=null).sort((a:any,b:any)=>b.ppg-a.ppg).slice(0,3);
- return <section className="panel leaders"><TeamMark team={team} brand={branding.get(team.team_id)}/><h2>{team.shortName} leaders</h2>{players.map((p:any)=><button key={p.id} onClick={()=>select(p.id)}><strong>{p.name}</strong><b>{number(p.ppg)}</b><small>PTS · {number(p.rpg)} REB · {number(p.apg)} AST</small></button>)}</section>;
+ return <section className="panel leaders" style={{borderTop:'6px solid '+branding.get(team.team_id)?.color}}><TeamMark team={team} brand={branding.get(team.team_id)}/><h2>{team.shortName} leaders</h2>{players.map((p:any)=><button key={p.id} onClick={()=>select(p.id)}><strong>{p.name}</strong><b>{number(p.ppg)}</b><small>PTS · {number(p.rpg)} REB · {number(p.apg)} AST</small></button>)}</section>;
 }
 export function HeadToHead({model,branding}:{model:any;branding:TeamBranding}) {
  const [a,b]=model.teams;
@@ -22,7 +22,7 @@ export function HeadToHead({model,branding}:{model:any;branding:TeamBranding}) {
  return <section className="panel h2h"><h2>Head to head</h2><table><thead><tr><th>{a.team}</th><th>Stat</th><th>{b.team}</th></tr></thead><tbody>{metrics.map(([label,k])=>{
  const ratio=k.endsWith('_pct'), diff=(a[k]-b[k])*(ratio?100:1);
  const edge=ready && a[k]!=null && b[k]!=null && k!=='poss_est' && Math.abs(diff)>=(ratio?3:2) ? (diff*(k==='to'||k==='tov_pct'?-1:1)>0?a:b):null;
- function cell(t:any){return <td className={edge===t?'edge':''} style={edge===t?{borderBottomColor:branding.get(t.team_id)?.accent}:undefined}>{ratio?percent(t[k]):number(t[k],k==='poss_est'?1:0)}</td>}
+ function cell(t:any){return <td className={edge===t?'edge':''} style={edge===t?{backgroundColor:branding.get(t.team_id)?.color,color:branding.get(t.team_id)?.ink,borderBottomColor:branding.get(t.team_id)?.accent}:undefined}>{ratio?percent(t[k]):number(t[k],k==='poss_est'?1:0)}</td>}
  return <tr key={k}>{cell(a)}<th scope="row">{label}</th>{cell(b)}</tr>;
  })}</tbody></table></section>;
 }

@@ -1,4 +1,6 @@
 "use client";
+import { GameFlow } from './game-flow';
+import { periodName } from '../lib/game-flow.mjs';
 import { chronological, competitionTeams, gameStatus } from '../lib/statpack.mjs';
 import { endpoint } from '../lib/feed.mjs';
 import { accentStyle, TeamMark } from './team-branding';
@@ -35,21 +37,24 @@ export function ScorePanel({ model, event, state, now, branding, teamContext }: 
 }) {
   const comp = event?.competitions?.[0];
   const teams: (BrandableTeam & { ppg: number | null })[] = comp ? competitionTeams(comp) : model?.teams ?? [];
-  const [away, home] = teams;
+  const boardLines=comp && teams.length===2 && teams.every((t:any)=>t.lines.some(Number.isFinite));
+  const flowTeams:any[]=boardLines?teams:model?.teams??teams;
+  const periods=Array.from({length:Math.max(4,...flowTeams.map(t=>t.lines.length))},(_,i)=>i);
   const status = comp ? gameStatus({ ...comp, status: event.status ?? comp.status }) : model?.status;
+  const flowStatus=boardLines?status:model?.status??status;
   const disagree = comp && model?.teams.some((team: any) => teams.find(scoreTeam => scoreTeam.team_id === team.team_id)?.ppg !== team.ppg);
   return <>
     <section className="score-panel" aria-label="Game score">
       {teams.length === 2 ? <>
-        <ScoreTeam team={away} brand={branding.get(away.team_id)} context={teamContext.get(away.team_id)} />
-        <div className="score-value">{number(away.ppg)}</div>
-        <div className="game-state">
-          <strong>{status?.detail || 'Scheduled'}</strong>
-          <span>{status?.clock ? `Q${status.period} · ${status.clock}` : status?.state === 'post' ? 'Completed game' : 'ESPN status'}</span>
-        </div>
-        <div className="score-value">{number(home.ppg)}</div>
-        <ScoreTeam team={home} brand={branding.get(home.team_id)} context={teamContext.get(home.team_id)} home />
-        {model?.teams?.some((t:any)=>t.lines.length>0)&&<div className="hero-quarters"><table aria-label="Quarter scores"><thead><tr><th>Team</th>{Array.from({length:Math.max(4,...model.teams.map((t:any)=>t.lines.length))},(_,i)=><th key={i}>{i<4?'Q'+(i+1):'OT'+(i-3)}</th>)}</tr></thead><tbody>{model.teams.map((t:any)=><tr key={t.team_id}><th>{t.team}</th>{Array.from({length:Math.max(4,...model.teams.map((g:any)=>g.lines.length))},(_,i)=><td key={i}>{number(t.lines[i])}</td>)}</tr>)}</tbody></table></div>}
+        {teams.map((team,i)=><div key={team.team_id} className={'hero-side '+(i?'home':'away')} style={{'--side-color':branding.get(team.team_id)?.color} as React.CSSProperties}>
+          <small>{i?'Home':'Away'}</small><ScoreTeam team={team} brand={branding.get(team.team_id)} context={teamContext.get(team.team_id)} home={!!i}/>
+          <strong className="score-value">{number(team.ppg)}</strong></div>)}
+        <div className="hero-center"><strong>{status?.detail || 'Scheduled'}</strong>
+          <GameFlow teams={flowTeams} status={flowStatus} branding={branding}/>
+          <div className="hero-quarters"><table aria-label="Quarter scores"><thead><tr><th>Team</th>{periods.map(i=><th key={i}>{periodName(i+1)}</th>)}<th>T</th></tr></thead>
+          <tbody>{flowTeams.map((t:any,side:number)=><tr key={t.team_id}><th>{t.team}</th>{periods.map(i=>{
+            const v=t.lines[i],other=flowTeams[1-side]?.lines[i];
+            return <td key={i}>{Number.isFinite(v)&&Number.isFinite(other)&&v>other?<b>{number(v)}</b>:number(v)}</td>})}<td><b>{number(t.ppg)}</b></td></tr>)}</tbody></table></div></div>
       </> : <div className="empty">Select a game to load its score and stat pack.</div>}
     </section>
     <div className="sources">

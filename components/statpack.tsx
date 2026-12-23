@@ -47,7 +47,7 @@ export function ScorePanel({ score, booth, state, now, branding, teamContext }: 
         {teams.map((team:any,i:number)=><div key={team.team_id} className={'hero-side '+(i?'home':'away')} style={{'--side-color':branding.get(team.team_id)?.color} as React.CSSProperties}>
           <small>{i?'Home':'Away'}</small><ScoreTeam team={team} brand={branding.get(team.team_id)} context={teamContext.get(team.team_id)} home={!!i}/>
           <strong className="score-value">{number(team.pts)}</strong></div>)}
-        <div className="hero-center"><strong>{status?.detail || (state?.scoreUpdating ? 'Score unavailable' : 'Scheduled')}</strong>
+        <div className="hero-center"><strong className={status?.live ? 'game-status-pill live' : 'game-status-pill'}>{status?.label ?? 'Scheduled'}</strong>
           {state?.scoreUpdating&&<span className="warning" role="status">Updating</span>}
           <GameFlow teams={flowTeams} status={status} branding={branding}/>
           {!booth&&<div className="hero-quarters"><table aria-label="Quarter scores"><thead><tr><th>Team</th>{periods.map(i=><th key={i}>{periodName(i+1)}</th>)}<th>T</th></tr></thead>

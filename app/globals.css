@@ -151,3 +151,7 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 /* Use Inter with aligned digits in visual comparisons and quarter scores. */
 .studio :is(.hero-quarters,.recap-splits,.h2h,.team-comparison) :is(th,td){font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .producer .quarter-pair,.producer .share-visual,.share-visual .visual-tiles{font-family:Inter,system-ui,sans-serif}
+
+
+.game-status-pill{display:inline-block;padding:.2em .75em;border-radius:1em;font-variant-numeric:tabular-nums}
+.game-status-pill.live{background:#a52a39;color:#fff}

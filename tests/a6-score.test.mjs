@@ -20,11 +20,11 @@ function competition(score, cells, state, turnovers) {
       linescores: lines.map(value => ({value})), turnovers};
   })};
 }
-function harness() {
+function harness(schedule = () => 0) {
   let source, current, at = 0;
   const latest = () => current;
   const poller = new LivePoller({
-    eventId, date: '20261117', now: () => at, schedule: () => 0, cancel: () => {}, onChange: state => {current = state},
+    eventId, date: '20261117', now: () => at, schedule, cancel: () => {}, onChange: state => {current = state},
     fetcher: async kind => ({data: source[kind], fetchedAt: at, route: 'test'})
   });
   function poll(board, summary, {boardCells = [20, 20, board-40], summaryCells = [20, 20, summary-40],
@@ -140,4 +140,27 @@ test('a matching summary header cannot admit a box whose own point total still l
   assert.match(render(latest()).points, /scope="row">Turnovers<\/th><td[^>]*>8<\/td>/);
   await poll(49, 49, {turnovers: 12, boxPoints: 49});
   assert.doesNotMatch(render(latest()).points, /Updating/);
+});
+
+
+test('final headers keep polling until the final box totals agree', async () => {
+  const scheduled = [];
+  const {poll, latest} = harness((_, delay) => scheduled.push(delay));
+  await poll(46, 46, {boxPoints: 46});
+  const finalStatus = {...status(4, '0:00'), type: {state:'post', shortDetail:'Final', completed:true}};
+  const finalFeeds = {boardStatus: finalStatus, summaryStatus: finalStatus,
+    boardCells:[20, 20, 6, 3], summaryCells:[20, 20, 6, 3]};
+
+  await poll(49, 49, {...finalFeeds, boxPoints:46});
+  assert.equal(latest().score.teams[1].pts, 49);
+  assert.equal(latest().boxSummary.header.competitions[0].competitors[1].score, '46');
+  assert.equal(latest().boxUpdating, true);
+  assert.equal(latest().final, false);
+  assert.deepEqual(scheduled, [30000, 30000]);
+
+  await poll(49, 49, {...finalFeeds, boxPoints:49});
+  assert.equal(latest().boxSummary.header.competitions[0].competitors[1].score, '49');
+  assert.equal(latest().boxUpdating, false);
+  assert.equal(latest().final, true);
+  assert.deepEqual(scheduled, [30000, 30000]);
 });

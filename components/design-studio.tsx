@@ -5,7 +5,7 @@ import { TeamMark, type TeamBranding } from './team-branding';
 
 type Props = {model:any; branding:TeamBranding; select:(id:string)=>void};
 const metrics = [
- ['Points','ppg'],['Effective FG%','efg_pct'],['True shooting','ts_pct'],['Rebounds','reb'],
+ ['Points','pts'],['Effective FG%','efg_pct'],['True shooting','ts_pct'],['Rebounds','reb'],
  ['Offensive rebounds','oreb'],['Assists','ast'],['Turnovers','to'],['Turnover rate','tov_pct'],
  ['Steals','stl'],['Blocks','blk'],['Bench points','bench_points'],['Est. possessions','poss_est']
 ];
@@ -15,11 +15,11 @@ export function Leaders({model,branding,select,side}:{side:number}&Props) {
  const players=model.players.filter((p:any)=>p.team_id===team.team_id && p.ppg!=null).sort((a:any,b:any)=>b.ppg-a.ppg).slice(0,3);
  return <section className="panel leaders" style={{borderTop:'6px solid '+branding.get(team.team_id)?.color}}><TeamMark team={team} brand={branding.get(team.team_id)}/><h2>{team.shortName} leaders</h2>{players.map((p:any)=><button key={p.id} onClick={()=>select(p.id)}><strong>{p.name}</strong><b>{number(p.ppg)}</b><small>PTS · {number(p.rpg)} REB · {number(p.apg)} AST</small></button>)}</section>;
 }
-export function HeadToHead({model,branding}:{model:any;branding:TeamBranding}) {
- const [a,b]=model.teams;
+export function HeadToHead({model,score,boxUpdating,branding}:{model:any;score:any;boxUpdating:boolean;branding:TeamBranding}) {
+ const [a,b]=(score?.teams??[]).map((team:any)=>({...model?.teams.find((box:any)=>box.team_id===team.team_id),...team}));
  if(!a||!b)return null;
- const ready=model.status.period>=2 || model.teams.some((t:any)=>t.poss_est>=15);
- return <section className="panel h2h"><h2>Head to head</h2><table><thead><tr><th>{a.team}</th><th>Stat</th><th>{b.team}</th></tr></thead><tbody>{metrics.map(([label,k])=>{
+ const ready=score.status.period>=2 || [a,b].some((t:any)=>t.poss_est>=15);
+ return <section className="panel h2h"><h2>Head to head</h2>{boxUpdating&&<span className="warning" role="status">Updating</span>}<table><thead><tr><th>{a.team}</th><th>Stat</th><th>{b.team}</th></tr></thead><tbody>{metrics.map(([label,k])=>{
  const ratio=k.endsWith('_pct'), diff=(a[k]-b[k])*(ratio?100:1);
  const edge=ready && a[k]!=null && b[k]!=null && k!=='poss_est' && Math.abs(diff)>=(ratio?3:2) ? (diff*(k==='to'||k==='tov_pct'?-1:1)>0?a:b):null;
  function cell(t:any){return <td className={edge===t?'edge':''} style={edge===t?{backgroundColor:branding.get(t.team_id)?.color,color:branding.get(t.team_id)?.ink,borderBottomColor:branding.get(t.team_id)?.accent}:undefined}>{ratio?percent(t[k]):number(t[k],k==='poss_est'?1:0)}</td>}
@@ -39,10 +39,13 @@ export function PlayerExplorer({model,branding,select,view}:{view:string}&Props)
  return <g key={p.id} role="button" tabIndex={0} aria-label={p.name+' '+number(p.usage,1)+'% usage, '+percent(p.ts_pct)+' true shooting'} onClick={()=>select(p.id)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(p.id)}}}><title>{p.name} · {percent(p.ts_pct)} TS</title>{p.team_id===model.teams[0].team_id?<circle cx={x} cy={y} r={r} fill={color}/>:<rect x={x-r} y={y-r} width={2*r} height={2*r} fill={color} transform={'rotate(45 '+x+' '+y+')'}/>}</g>;
  })}</svg><p className="note">{points.length?'Select a mark for the player spotlight. Size reflects minutes played.':'Waiting for players with 10+ minutes and both rates available.'}</p></>:<div className="table-scroll"><table><thead><tr><th>Player</th>{cols.map(([title,k])=><th key={k} aria-sort={sort===k?(ascending?'ascending':'descending'):undefined}><button onClick={()=>{setAscending(sort===k?!ascending:false);setSort(k)}}>{title}{sort===k?(ascending?' ↑':' ↓'):''}</button></th>)}</tr></thead><tbody>{rows.map((p:any)=><tr key={p.id}><th><button className="text-button" onClick={()=>select(p.id)}>{p.name}</button><small>{p.team} · {p.position}</small></th>{cols.map(([,k])=><td key={k}>{k==='ts_pct'?percent(p[k]):number(p[k],k==='usage'||k==='min'?1:0)}</td>)}</tr>)}</tbody></table></div>}</section>
 }
-export function BroadcastLines({model}:{model:any}) {
+export function BroadcastLines({model,score}:{model:any;score:any}) {
  const [copied,setCopied]=useState('');
  const top=[...model.players].filter(p=>p.ppg!=null).sort((a,b)=>b.ppg-a.ppg)[0];
- const lines=model.teams.filter((t:any)=>t.ppg!=null).map((t:any)=>({name:t.shortName,line:t.shortName+' · '+number(t.ppg)+' points, '+number(t.reb)+' rebounds, '+number(t.ast)+' assists.'}));
+ const lines=(score?.teams??[]).filter((t:any)=>t.pts!=null).flatMap((t:any)=>{
+  const box=model.teams.find((entry:any)=>entry.team_id===t.team_id);
+  return box?[{name:t.shortName,line:t.shortName+' · '+number(t.pts)+' points, '+number(box.reb)+' rebounds, '+number(box.ast)+' assists.'}]:[];
+ });
  if(top)lines.push({name:top.name,line:top.name+' · '+number(top.ppg)+' PTS · '+number(top.rpg)+' REB · '+number(top.apg)+' AST.'});
  async function copy(line:string){try{await navigator.clipboard.writeText(line);setCopied('Copied to clipboard.')}catch{setCopied('Select the text to copy it manually.')}}
  return <section className="panel calls"><h2>On-air lines</h2><div>{lines.map((row:any)=><button key={row.name} onClick={()=>copy(row.line)}><small>{row.name}</small>{row.line}</button>)}</div><span role="status">{copied}</span></section>

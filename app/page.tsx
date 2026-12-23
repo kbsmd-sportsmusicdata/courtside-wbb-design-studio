@@ -1,0 +1,55 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Download, RefreshCw } from 'lucide-react';
+import { useLiveGame } from '../hooks/use-live-game';
+import { useSessionLog } from '../hooks/use-session-log';
+import { SessionLogPanel } from '../components/session-log';
+import { adaptSummary } from '../lib/statpack.mjs';
+import { matchupBranding } from '../lib/team-branding.mjs';
+import { teamContextById } from '../lib/team-context.mjs';
+import { PlayerBoxScore } from '../components/player-box-score';
+import { GameOption } from '../components/game-option';
+import { dateInZone, alignedGameDate } from '../lib/selection.mjs';
+import { ScorePanel, TeamComparison, QuarterSplits, Spotlight, ScoringRuns, PlayList, FeedStatus } from '../components/statpack';
+import { BroadcastLines, HeadToHead, Leaders, PlayerExplorer } from '../components/design-studio';
+import { PostGameRecap } from '../components/post-game-recap';
+import { periodRecap } from '../lib/period-recap.mjs';
+const tabs=['Overview','Players','Play-by-play','Post-game recap','Feed status'];
+export default function Home() {
+ const [selection,setSelection]=useState({id:'',date:''}),[auto,setAuto]=useState(true),[tab,setTab]=useState('Overview'),[input,setInput]=useState(''),[formError,setFormError]=useState(''),[playerId,setPlayerId]=useState(''),[teamFilter,setTeamFilter]=useState(''),[search,setSearch]=useState(''),[period,setPeriod]=useState(''),[now,setNow]=useState(0);
+ const [booth,setBooth]=useState(false),[gamesOpen,setGamesOpen]=useState(false),[playerView,setPlayerView]=useState('By team');
+ const sessionLog=useSessionLog();
+ const {state,refresh}=useLiveGame(selection.id,selection.date||'2026-11-18',auto,sessionLog.record);
+ useEffect(()=>{const q=new URLSearchParams(location.search),date=q.get('date'),id=q.get('event');setSelection({date:date&&/^\d{4}-\d{2}-\d{2}$/.test(date)?date:dateInZone(Date.now()),id:id&&/^\d{9}$/.test(id)?id:''});const tick=()=>setNow(Date.now());tick();const t=setInterval(tick,1000);return()=>clearInterval(t);},[]);
+ const events=state?.scoreboard.data?.events??[];
+ useEffect(()=>{if(!selection.id&&events.length){const e=events.find((e:any)=>e.status?.type?.state==='in')??events[0];setSelection(s=>({...s,id:String(e.id)}));}},[events,selection.id]);
+ const model=useMemo(()=>state?.summary.data?adaptSummary(state.summary.data):null,[state?.summary.data]);
+ const priorRecap=useRef<any>(null);
+ const recap=useMemo(()=>{
+   if(!model)return null;
+   let saved=priorRecap.current;
+   if(saved?.eventId!==model.eventId){
+     try {saved=JSON.parse(sessionStorage.getItem('courtside-period-recap')||'null')} catch {saved=null}
+   }
+   return periodRecap(model,!!state?.final,saved);
+ },[model,state?.final]);
+ useEffect(()=>{
+   if(!recap?.box||recap.final)return;
+   priorRecap.current=recap;
+   try {sessionStorage.setItem('courtside-period-recap',JSON.stringify(recap))} catch { /* The in-memory recap remains available. */ }
+ },[recap]);
+ // Direct ID loading aligns the slate to the game's Eastern calendar date.
+ useEffect(()=>{const date=alignedGameDate(model?.date,events,selection.id,selection.date);if(date!==selection.date)setSelection(s=>({...s,date}));},[model?.date,events,selection.id,selection.date]);
+ useEffect(()=>{setPlayerId('');setTeamFilter('');setSearch('');setPeriod('');},[selection.id]);
+ useEffect(()=>{if(selection.date){const q=new URLSearchParams({date:selection.date,...(selection.id?{event:selection.id}:{})});history.replaceState(null,'',`?${q}`);}},[selection]);
+ const event=events.find((e:any)=>String(e.id)===selection.id),names=model?.teams.map((t:any)=>t.shortName).join(' vs ')??event?.shortName??'Choose a game';
+ const {byTeam:branding,notice} = useMemo(() => matchupBranding(event?.competitions?.[0], state?.summary.data, booth ? 'dark' : 'light'), [event, state?.summary.data, booth]);
+ const teamContext = useMemo(() => teamContextById(event?.competitions?.[0], state?.summary.data), [event, state?.summary.data]);
+ const choose = useCallback((id: string) => { setSelection(s => ({ ...s, id })); setFormError(''); setGamesOpen(false); }, []);
+ const spotlight=(id:string)=>{setPlayerId(id);setTab('Players');};
+ return <div className={`app-shell studio ${booth?'booth':''} ${gamesOpen?'games-open':''}`}><aside className="sidebar"><div className="brand">Game slate</div><button onClick={()=>setGamesOpen(false)} className="close-slate">Close games</button><p className="brand-sub">Broadcast stat pack</p><div className="sidebar-section"><label htmlFor="slate-date">Date</label><input id="slate-date" type="date" value={selection.date} onChange={e=>{if(e.target.value)setSelection({date:e.target.value,id:''});}}/><span className="sidebar-note">ESPN daily slate · D1</span></div><div className="sidebar-section games-section"><h2>Games <span>{events.length||''}</span></h2>{state?.scoreboard.error&&<p className="sidebar-error">Slate unavailable. Retrying automatically.</p>}<div className="game-list">{events.map((game: any) => <GameOption key={game.id} event={game} selected={selection.id === String(game.id)} choose={choose} />)}</div>{!events.length&&<p className="sidebar-note">{state?.scoreboard.fetchedAt?'No games on this date.':'Loading slate…'}</p>}</div><form className="sidebar-section" onSubmit={e=>{e.preventDefault();if(!/^\d{9}$/.test(input)){setFormError('Enter a 9-digit ESPN event ID.');return;}choose(input);}}><label htmlFor="event-id">Open event ID</label><div className="event-form"><input id="event-id" inputMode="numeric" value={input} placeholder="e.g. 401918851" onChange={e=>setInput(e.target.value.trim())}/><button type="submit">Load</button></div>{formError&&<p className="sidebar-error" role="alert">{formError}</p>}<button type="button" className="qa-link" onClick={()=>setSelection({id:'401918851',date:'2026-11-17'})}>Open SC–FGCU test game</button></form><p className="sidebar-foot">NCAA D1 women’s basketball<br/>ESPN · Sites-only prototype</p></aside><main><header className="toolbar"><div className="studio-wordmark">Courtside <em>/</em> WBB<small>Design Studio</small></div><button aria-expanded={gamesOpen} onClick={()=>setGamesOpen(!gamesOpen)}>Games</button><div className="toolbar-actions"><button aria-pressed={booth} onClick={()=>{setBooth(!booth);setTab('Overview')}}>{booth?'Exit booth':'Booth mode'}</button><button className="primary" onClick={refresh} disabled={state?.busy}><RefreshCw size={17} className={state?.busy?'spin':''}/>{state?.busy?'Refreshing…':'Refresh now'}</button><label className="sr-only" htmlFor="auto">Auto refresh</label><select id="auto" value={auto?'on':'off'} onChange={e=>setAuto(e.target.value==='on')}><option value="on">Auto · 30s</option><option value="off">Paused</option></select><button className="session-download" onClick={sessionLog.download} disabled={!sessionLog.info}><Download size={17}/>Download session log</button></div></header><p className="sr-only" role="status">{sessionLog.downloadMessage}</p>{sessionLog.info?.persistence==='memory'&&<div className="warning" role="status">Session log is recording in memory only. Download before reloading or closing this tab.</div>}{!!sessionLog.info?.droppedEntries&&<div className="warning" role="status">Some older session log entries were dropped. Download the partial session now; details are in Feed status.</div>}{tab!=='Post-game recap'&&<ScorePanel model={model} event={event} state={state} now={now} branding={branding} teamContext={teamContext}/>}{notice&&<p className="palette-note">{notice}</p>}{(state?.summary.error||state?.scoreboard.error)&&<div className="warning" role="status">{state?.summary.error?`Summary: ${state.summary.error}. `:''}{state?.scoreboard.error?`Scoreboard: ${state.scoreboard.error}. `:''}Last successful data is retained; failed sources retry with backoff.</div>}{state?.final&&<div className="final-note">Final confirmed · Auto-refresh stopped. Refresh manually to check for later corrections.</div>}<nav className="tabs" aria-label="Stat pack views">{tabs.map(t=><button key={t} className={tab===t?'active':''} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav><div className="content">{tab==='Feed status'?<><SessionLogPanel info={sessionLog.info} download={sessionLog.download} downloadMessage={sessionLog.downloadMessage}/><FeedStatus state={state} eventId={selection.id} date={selection.date||'2026-11-18'} model={model} event={event} now={now}/></>:model?<>{tab==='Overview'&&<><div className={booth?'console-grid':'overview-layout'}>
+ {booth?<><HeadToHead model={model} branding={branding}/><QuarterSplits teams={model.teams} branding={branding}/><ScoringRuns model={model} branding={branding}/><Spotlight model={model} playerId={playerId} onSelect={setPlayerId}/><PlayList model={model} delta={state?.delta} search="" setSearch={setSearch} period="" setPeriod={setPeriod} recent/></>:<>
+ <div className="mirror"><Leaders model={model} branding={branding} select={spotlight} side={0}/><HeadToHead model={model} branding={branding}/><Leaders model={model} branding={branding} select={spotlight} side={1}/></div>
+ <ScoringRuns model={model} branding={branding}/><BroadcastLines model={model}/><details className="fullbox"><summary>Full team comparison</summary><TeamComparison teams={model.teams} branding={branding}/></details></>}
+ </div></>}{tab==='Post-game recap'&&<PostGameRecap recap={recap} branding={branding} context={teamContext} overview={()=>setTab('Overview')} allPlays={()=>{setSearch('');setPeriod('');setTab('Play-by-play')}} select={spotlight}/>}{tab==='Players'&&<><nav className="subviews" aria-label="Player views">{['By team','Combined, sortable','Usage map'].map(v=><button key={v} aria-pressed={v===playerView} onClick={()=>setPlayerView(v)}>{v}</button>)}</nav><Spotlight model={model} playerId={playerId} onSelect={setPlayerId}/>{playerView==='By team'?<PlayerBoxScore teams={model.teams} players={model.boxScorePlayers} isFinal={model.status.state==='post'} branding={branding} teamFilter={teamFilter} setTeamFilter={setTeamFilter} onSelect={setPlayerId}/>:<PlayerExplorer key={selection.id} model={model} branding={branding} select={setPlayerId} view={playerView}/>}</>} {tab==='Play-by-play'&&<PlayList model={model} delta={state?.delta} search={search} setSearch={setSearch} period={period} setPeriod={setPeriod}/>}</>:<div className="empty large">{state?.summary.error?'The game summary could not be fetched. Check Feed status for connection details.':selection.id?'Loading the current ESPN summary…':'Choose a game from the slate, or enter an ESPN event ID.'}</div>}</div><footer>Live game totals · Provisional ESPN data{selection.id?` · Event ${selection.id}`:''}</footer></main></div>;
+}

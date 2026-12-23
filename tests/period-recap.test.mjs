@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {adaptSummary} from '../lib/statpack.mjs';
+import {periodRecap} from '../lib/period-recap.mjs';
+const model=adaptSummary(JSON.parse(fs.readFileSync(new URL('./fixtures/401918851.json',import.meta.url))));
+test('a confirmed final uses current box totals and incorporates corrections',()=>{
+ const result=periodRecap(model,true,null);assert.ok(result.final && result.box);assert.equal(result.last.length,5);assert.ok(result.stars.every(Boolean));
+ const teams=model.teams.map(t=>({...t,ast:21}));assert.equal(periodRecap({...model,teams},true,result).teams[0].ast,21);
+});
+test('late opening and switching games cannot leak current stats into a completed period',()=>{
+ const mid={...model,status:{period:3,state:'in',clock:'7:00',detail:'7:00 - 3rd'}};
+ const r=periodRecap(mid,false,null);assert.equal(r.through,2);assert.equal(r.box,false);assert.equal(r.teams[0].ast,undefined);assert.ok(r.last.every(p=>p.period.number<=2));
+ const teams=r.teams.map(t=>({...t,ast:5}));
+ const half={...mid,teams,status:{period:2,clock:'0:00',detail:'Halftime',state:'in'},plays:mid.plays.filter(p=>p.period.number<=2)};
+ const saved=periodRecap(half,false,null);assert.ok(saved.box);
+ assert.equal(periodRecap(mid,false,saved),saved);
+ assert.equal(periodRecap({...mid,eventId:'different'},false,saved).box,false);
+ assert.equal(periodRecap({...mid,status:{...mid.status,period:1}},false,null),null);
+});

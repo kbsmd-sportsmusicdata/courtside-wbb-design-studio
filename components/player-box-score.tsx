@@ -15,10 +15,10 @@ type Player = {
 type BoxTeam = BrandableTeam & { home_away?: string };
 
 const columns: [string, (player: Player) => string][] = [
-  ['MIN', p => number(p.min, 1)], ['PTS', p => number(p.ppg)], ['REB', p => number(p.rpg)], ['AST', p => number(p.apg)],
+  ['MIN', p => number(p.min)], ['PTS', p => number(p.ppg)], ['REB', p => number(p.rpg)], ['AST', p => number(p.apg)],
   ['FG', p => p.fg], ['3PT', p => p.tp], ['FT', p => p.ft], ['TO', p => number(p.to)], ['PF', p => number(p.pf)],
   ['STL', p => number(p.stl)], ['BLK', p => number(p.blk)], ['TS%', p => percent(p.ts_pct)],
-  ['Usage', p => p.usage == null ? '—' : `${number(p.usage, 1)}%`],
+  ['Usage', p => percent(p.usage == null ? null : p.usage / 100)],
 ];
 
 export function PlayerBoxScore({ teams, players, branding, teamFilter, setTeamFilter, onSelect, isFinal }: {

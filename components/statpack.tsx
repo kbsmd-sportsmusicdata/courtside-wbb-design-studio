@@ -2,6 +2,7 @@
 import { GameFlow } from './game-flow';
 import { periodName } from '../lib/game-flow.mjs';
 import { chronological } from '../lib/statpack.mjs';
+import { spotlightPlayers } from '../lib/player-spotlight.mjs';
 import { endpoint } from '../lib/feed.mjs';
 import { accentStyle, TeamMark } from './team-branding';
 import type { BrandableTeam, TeamBrand, TeamBranding } from './team-branding';
@@ -75,9 +76,20 @@ export function TeamComparison({teams,branding,boxUpdating=false}:{teams:any[],b
  return <section className="panel team-comparison"><h2>Team comparison</h2>{boxUpdating&&<span className="warning" role="status">Updating</span>}<Table label="Team comparison" headers={['Metric',...teamHeaders]}>{rows.map(([label,f])=><tr key={label}><th scope="row">{label}</th>{teams.map(t=><td key={t.team_id}>{f(t)}</td>)}</tr>)}</Table><details><summary>More team metrics</summary><Table label="Additional team metrics" headers={['Metric',...teamHeaders]}>{more.map(([label,key,pct])=><tr key={label}><th scope="row">{label}</th>{teams.map(t=><td key={t.team_id}>{pct?percent(t[key]):number(t[key])}</td>)}</tr>)}</Table></details></section>;
 }
 export function QuarterSplits({teams,branding}:{teams:any[],branding:TeamBranding}) {const n=Math.max(4,...teams.map(t=>t.lines.length));return <section className="panel"><h2>Quarter splits</h2><Table label="Quarter splits" headers={['Team',...Array.from({length:n},(_,i)=>i<4?`Q${i+1}`:`OT${i-3}`),'Total']}>{teams.map(t=><tr key={t.team_id}><th scope="row"><TeamAccent name={t.team} brand={branding.get(t.team_id)}/></th>{Array.from({length:n},(_,i)=><td key={i}>{number(t.lines[i])}</td>)}<td className="bold">{number(t.pts)}</td></tr>)}</Table></section>;}
+type SpotlightGroup = {team: BrandableTeam; players: {id: string; name: string}[]};
+
 export function Spotlight({model,playerId,onSelect,boxUpdating=false}:{model:any,playerId:string,onSelect:(id:string)=>void;boxUpdating?:boolean}) {
- const players=[...model.players].sort((a,b)=>(b.ppg??0)-(a.ppg??0)),p=players.find(p=>p.id===playerId)??players[0],t=model.insights.tallies[p?.athlete_id]??{},rules=[['Q1 PTS','q1_points',8,1],['1H AST','half_assists',3,2],['Q1 REB','q1_rebounds',3,1]] as const;
- return <section className="panel"><h2>Player spotlight</h2>{boxUpdating&&<span className="warning" role="status">Updating</span>}{p?<><label className="sr-only" htmlFor="spotlight">Spotlight player</label><select id="spotlight" className="full" value={p.id} onChange={e=>onSelect(e.target.value)}>{players.map(p=><option key={p.id} value={p.id}>{p.team} · {p.name}</option>)}</select><div className="spotline"><span>#{p.jersey} {p.starter?'Starter':'Reserve'}</span><span>{number(p.min)} MIN</span></div><div className="player-metrics">{[['PTS',number(p.ppg)],['REB',number(p.rpg)],['AST',number(p.apg)],['TS%',percent(p.ts_pct)],['Usage',percent(p.usage == null ? null : p.usage / 100)]].map(([l,v])=><div key={l}><strong>{v}</strong><span>{l}</span></div>)}</div><details><summary>Watch tallies</summary><div className="watch-list">{rules.map(([label,key,goal,q])=>{const value=t[key]??0,closed=model.status.state==='post'||model.status.period>q;return <div key={key}><span>{label}</span><strong>{value} / {goal}</strong><span className={value>=goal?'hit':'muted'}>{value>=goal?'Hit':closed?'Closed':'Tracking'}</span></div>;})}</div><p className="note">Derived from play-by-play; Q1 rebounds proxy the existing first-shift rule. No season watch assignment loaded.</p></details></>:<p className="empty">Player box score not available yet.</p>}</section>;
+ const {groups, player:p, selectedId}=spotlightPlayers(model.teams,model.players,playerId);
+ const t=model.insights.tallies[p?.athlete_id]??{},rules=[['Q1 PTS','q1_points',8,1],['1H AST','half_assists',3,2],['Q1 REB','q1_rebounds',3,1]] as const;
+ return <section className="panel"><h2>Player spotlight</h2>{boxUpdating&&<span className="warning" role="status">Updating</span>}{(model.players.length>0||selectedId)&&<>
+   <label className="sr-only" htmlFor="spotlight">Spotlight player</label>
+   <select id="spotlight" className="full" value={selectedId} onChange={e=>onSelect(e.target.value)}>
+     {selectedId&&!p&&<option value={selectedId} disabled>Selected player unavailable</option>}
+     {groups.map(({team,players}:SpotlightGroup)=><optgroup key={team.team_id} label={team.shortName || team.team}>
+       {players.map(player=><option key={player.id} value={player.id}>{player.name}</option>)}
+     </optgroup>)}
+   </select>
+ </>}{p?<><div className="spotline"><span>#{p.jersey} {p.starter?'Starter':'Reserve'}</span><span>{number(p.min)} MIN</span></div><div className="player-metrics">{[['PTS',number(p.ppg)],['REB',number(p.rpg)],['AST',number(p.apg)],['TS%',percent(p.ts_pct)],['Usage',percent(p.usage == null ? null : p.usage / 100)]].map(([l,v])=><div key={l}><strong>{v}</strong><span>{l}</span></div>)}</div><details><summary>Watch tallies</summary><div className="watch-list">{rules.map(([label,key,goal,q])=>{const value=t[key]??0,closed=model.status.state==='post'||model.status.period>q;return <div key={key}><span>{label}</span><strong>{value} / {goal}</strong><span className={value>=goal?'hit':'muted'}>{value>=goal?'Hit':closed?'Closed':'Tracking'}</span></div>;})}</div><p className="note">Derived from play-by-play; Q1 rebounds proxy the existing first-shift rule. No season watch assignment loaded.</p></details></>:<p className="empty">{selectedId?'Selected player is unavailable in this feed snapshot.':'Player box score not available yet.'}</p>}</section>;
 }
 function gameDuration(seconds: number) {
   const wholeSeconds = Math.floor(Math.max(0, seconds));

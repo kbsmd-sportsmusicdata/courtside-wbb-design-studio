@@ -24,7 +24,11 @@ function states(id, raw) {
   const noAttempts = structuredClone(full);
   noAttempts.groups[full.teams[0].team].bench.ft_pct = null;
   const shots = raw.plays.filter(play => play.shootingPlay && play.pointsAttempted > 1);
-  const snapshot = periodRecaps(adaptSummary(raw), true)[`${id}_Q3`];
+  const recaps = periodRecaps(adaptSummary(raw), true);
+  const snapshot = recaps[`${id}_Q3`];
+  const noPhoto = structuredClone(raw);
+  for (const group of noPhoto.boxscore.players) for (const row of group.statistics[0].athletes) delete row.athlete.headshot;
+  const substitution = raw.plays.find(play => play.type?.text === 'Substitution');
   /** @type {[string, any, boolean?][]} */
   const list = [
     ['Final', full],
@@ -34,6 +38,9 @@ function states(id, raw) {
     ['No fast break or turnover points', build(noTeamCounts)],
     ['Two shots missing from plays', build(raw, raw.plays.filter(play => !shots.slice(0, 2).includes(play)))],
     ['No plays', build(raw, [])],
+    ['No photos', build(noPhoto)],
+    ['One substitution missing', build(raw, raw.plays.filter(play => play !== substitution))],
+    ['Q1 snapshot (before Q2)', visualData(visualInput(recaps[`${id}_Q1`], raw), raw.plays, 1)],
     ['Nobody over the usage minimum', {...full, usage: {points: [], belowMinimum: full.usage.points.length + full.usage.belowMinimum, minimumMinutes: full.usage.minimumMinutes}}],
     ['Rebuilt Q3 snapshot', visualData(visualInput(snapshot, raw), raw.plays, 3)],
     ['Score-only snapshot (all hide)', null],

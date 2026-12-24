@@ -7,5 +7,6 @@ const NAMES = {panel: 'surface', text: 'text', muted: 'text-muted', border: 'bor
 const set = (theme: 'light' | 'booth') => Object.entries(NAMES)
   .map(([name, token]) => [`--cv-${theme}-${name}`, tokens.color[theme][token].value]);
 
-export const visualColors = Object.fromEntries(
-  [...set('light'), ...set('booth'), ['--cv-white', tokens.color.light.surface.value]]) as CSSProperties;
+export const visualColors = Object.fromEntries([...set('light'), ...set('booth'), ['--cv-white', tokens.color.light.surface.value],
+  ...Object.entries(tokens.space).map(([key, value]) => [`--cv-space-${key}`, value]),
+  ['--cv-type-small', tokens.type.style['numeric-small'].size]]) as CSSProperties;

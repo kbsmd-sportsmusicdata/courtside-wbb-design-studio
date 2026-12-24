@@ -132,7 +132,9 @@
 .cv-ring-key { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 12px; color: var(--cv-muted); }
 .cv-ring-key i { display: inline-block; width: 20px; border-top: 2px dashed var(--cv-accent-color); }
 
-.cv-screen { margin-bottom: 16px; align-items: start; }
+.cv-screen { margin-bottom: var(--cv-space-4); align-items: start; }
 /* A logo that fails to load leaves initials: the mark grows to hold them at a readable size. */
-.cv-card .team-mark.compact:has(.team-mark-initials) { width: auto; min-width: 23px; padding: 0 4px; display: inline-grid; place-items: center; }
-.cv-card .team-mark.compact .team-mark-initials { font-size: 12px; }
+.cv-card .team-mark.compact:has(.team-mark-initials) {
+  width: auto; min-width: var(--cv-space-6); padding: 0 var(--cv-space-1); display: inline-grid; place-items: center;
+}
+.cv-card .team-mark.compact .team-mark-initials { font-size: var(--cv-type-small); }

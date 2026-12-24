@@ -138,5 +138,5 @@ test('photos load only from ESPN and send no referrer', () => {
 });
 
 test('the header takes its white from the color block', () => {
-  assert.doesNotMatch(render(PlayerHeader, 'Brooklyn Meyer', final, {branding: new Map()}), /#FFFFFF/i);
+  assert.match(render(PlayerHeader, 'Brooklyn Meyer', final, {branding: new Map()}), /--cv-ink:var\(--cv-white\)/);
 });

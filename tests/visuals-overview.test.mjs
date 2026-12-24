@@ -6,8 +6,10 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {require as tsRequire} from 'tsx/cjs/api';
 import {matchupBranding} from '../lib/team-branding.mjs';
 import {adaptSummary} from '../lib/statpack.mjs';
+import {visualInput} from '../lib/visuals/input.mjs';
+import {visualData} from '../lib/visuals/view.mjs';
 
-const {OverviewVisuals} = tsRequire('../components/visuals/overview.tsx', import.meta.url);
+const {OverviewVisuals, PlayerHeader} = tsRequire('../components/visuals/index.ts', import.meta.url);
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const raw = JSON.parse(read('./fixtures/visuals/401915894.json'));
 const branding = matchupBranding(raw.header.competitions[0], raw).byTeam;
@@ -57,4 +59,38 @@ test('game score and player order are the app\'s own', () => {
   assert.match(read('../lib/visuals/input.mjs'), /from '\.\.\/player-spotlight\.mjs'/);
   assert.match(read('../lib/visuals/view.mjs'), /spotlightPlayers\(/);
   assert.doesNotMatch(read('../lib/visuals/input.mjs'), /function gameScore/);
+});
+
+test('a play ESPN repeats is counted once', () => {
+  const summary = structuredClone(raw);
+  summary.plays.push(...structuredClone(raw.plays.filter(play => play.shootingPlay)));
+  assert.doesNotMatch(render({model: adaptSummary(summary), summary}), /From \d+ of \d+ shots/);
+});
+
+test('a game with no player rows has no comparison, rather than "Scores start in Q2"', () => {
+  const summary = structuredClone(raw);
+  summary.boxscore.players = [];
+  assert.doesNotMatch(render({model: adaptSummary(summary), summary}), /Compare two players|Scores start/);
+});
+
+test('the player header carries the design tokens too', () => {
+  const data = visualData(visualInput(adaptSummary(raw), raw), raw.plays);
+  const tokens = JSON.parse(read('../design/tokens.json'));
+  const html = renderToStaticMarkup(h(PlayerHeader, {data, branding, playerId: ''}));
+  assert.ok(html.includes(`--cv-light-panel:${tokens.color.light.surface.value}`));
+});
+
+test('the comparison reopens with the reader\'s view and players', () => {
+  const data = visualData(visualInput(adaptSummary(raw), raw), raw.plays);
+  const [first, second] = [data.players.at(-1).id, data.players.at(-2).id];
+  const html = render({choice: {view: 'style', players: [first, second]}});
+  assert.match(html, /aria-pressed="true">Style</);
+  for (const id of [first, second]) assert.match(html, new RegExp(`<option value="${id}"[^>]* selected=""`));
+  assert.match(read('../app/page.tsx'), /choice=\{compare\?\.game===selection\.id\?compare:undefined\}/);
+});
+
+test('the new spacing and sizes are design tokens', () => {
+  const css = read('../components/visuals/visuals.css');
+  const added = css.slice(css.indexOf('.cv-screen'));
+  assert.doesNotMatch(added.replace(/\/\*[\s\S]*?\*\//g, ''), /\d+px/);
 });

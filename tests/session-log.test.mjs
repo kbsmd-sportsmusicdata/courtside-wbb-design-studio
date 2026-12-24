@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { SessionLog } from '../lib/session-log.mjs';
 import { LivePoller } from '../lib/poller.mjs';
 const fixture=JSON.parse(fs.readFileSync(new URL('./fixtures/401918851.json',import.meta.url)));
+const teamIds=new Set(fixture.header.competitions[0].competitors.map(team=>String(team.team.id)));
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};};
 const create=(opts={})=>new SessionLog({now:()=>1000,id:()=> 'session-test',...opts});
 const success=(data,extra={})=>({type:'request_success',at:1000,eventId:'401918851',date:'20261117',source:'summary',pollId:1,startedAt:900,durationMs:100,retrievedAt:990,nextAt:31000,route:'Browser → ESPN',httpStatus:200,payloadChanged:true,data,...extra});
@@ -30,16 +31,16 @@ test('all logging remains usable when storage is unavailable or corrupt, with ex
 });
 test('poller audit captures retries and final confirmation, while logger exceptions do not break refresh',async()=>{
  let now=1000,fail=true;const events=[],j=fixture,e={id:'401918851',competitions:fixture.header.competitions,status:{type:{state:'post',completed:true}}};
- const p=new LivePoller({eventId:'401918851',date:'20261117',now:()=>now,schedule:()=>0,cancel:()=>{},onChange:()=>{},onAudit:r=>events.push(r),fetcher:async k=>{if(k==='summary'&&fail){const err=Error('HTTP 429');err.status=429;err.retryAfter=90000;err.route='Browser → ESPN';throw err;}return {data:k==='summary'?j:{events:[e]},fetchedAt:now,route:'Browser → ESPN',httpStatus:200};}});
+ const p=new LivePoller({teamIds,eventId:'401918851',date:'20261117',now:()=>now,schedule:()=>0,cancel:()=>{},onChange:()=>{},onAudit:r=>events.push(r),fetcher:async k=>{if(k==='summary'&&fail){const err=Error('HTTP 429');err.status=429;err.retryAfter=90000;err.route='Browser → ESPN';throw err;}return {data:k==='summary'?j:{events:[e]},fetchedAt:now,route:'Browser → ESPN',httpStatus:200};}});
  await p.refresh();const error=events.find(e=>e.type==='request_error');assert.equal(error.nextAt,91000);assert.equal(error.status,429);assert.equal(error.route,'Browser → ESPN');
  fail=false;now=92000;await p.refresh();assert.ok(events.some(e=>e.type==='final_confirmed'));assert.equal(events.filter(e=>e.type==='request_start'&&e.source==='summary').length,2);p.stop();
- const other=new LivePoller({eventId:'',date:'20261117',onChange:()=>{},onAudit:()=>{throw Error('storage failed');},schedule:()=>0,cancel:()=>{},fetcher:async()=>({data:{events:[]},fetchedAt:now})});await other.refresh();assert.equal(other.state.polls,1);other.stop();
+ const other=new LivePoller({teamIds,eventId:'',date:'20261117',onChange:()=>{},onAudit:()=>{throw Error('storage failed');},schedule:()=>0,cancel:()=>{},fetcher:async()=>({data:{events:[]},fetchedAt:now})});await other.refresh();assert.equal(other.state.polls,1);other.stop();
 });
 test('switch/close records cancelled requests with the originating event and records pause/resume',async()=>{
  let resolve;const pending=new Promise(r=>resolve=r),events=[];
- const p=new LivePoller({eventId:'401918851',date:'20261117',onChange:()=>{},onAudit:r=>events.push(r),schedule:()=>0,cancel:()=>{},fetcher:async()=>{await pending;return {data:fixture};}});
+ const p=new LivePoller({teamIds,eventId:'401918851',date:'20261117',onChange:()=>{},onAudit:r=>events.push(r),schedule:()=>0,cancel:()=>{},fetcher:async()=>{await pending;return {data:fixture};}});
  const run=p.refresh();p.pause(true);p.pause(false);p.stop();resolve();await run;
- const cancelled=events.filter(e=>e.type==='request_cancelled');assert.equal(cancelled.length,2);assert.ok(cancelled.every(e=>e.eventId==='401918851'));assert.ok(events.some(e=>e.type==='auto_paused'));assert.ok(events.some(e=>e.type==='auto_resumed'));assert.equal(events.filter(e=>e.type==='request_success').length,0);
+ const cancelled=events.filter(e=>e.type==='request_cancelled');assert.equal(cancelled.length,1);assert.ok(cancelled.every(e=>e.eventId==='401918851'));assert.ok(events.some(e=>e.type==='auto_paused'));assert.ok(events.some(e=>e.type==='auto_resumed'));assert.equal(events.filter(e=>e.type==='request_success').length,0);
 });
 test('browsing many games bounds saved checkpoints and explicitly re-baselines an evicted game',()=>{
  const store=storage(),log=create({storage:store});for(let i=0;i<24;i++)log.record(success(fixture,{eventId:String(401918851+i)}));
@@ -53,6 +54,11 @@ test('valid JSON containing malformed nested state starts a visible new recordin
  }
 });
 test('incomplete snapshots retain successful HTTP metadata while recording a validation error',async()=>{
- let incomplete=false;const events=[];const p=new LivePoller({eventId:'401918851',date:'20261117',onChange:()=>{},onAudit:r=>events.push(r),now:()=>1000,schedule:()=>0,cancel:()=>{},fetcher:async kind=>({data:kind==='summary'?(incomplete?{header:fixture.header}:fixture):{events:[]},route:'Sites server → ESPN',httpStatus:200,fetchedAt:999})});
+ let incomplete=false;const events=[];const p=new LivePoller({teamIds,eventId:'401918851',date:'20261117',onChange:()=>{},onAudit:r=>events.push(r),now:()=>1000,schedule:()=>0,cancel:()=>{},fetcher:async kind=>({data:kind==='summary'?(incomplete?{header:fixture.header}:fixture):{events:[]},route:'Sites server → ESPN',httpStatus:200,fetchedAt:999})});
  await p.refresh();incomplete=true;await p.refresh(true);const e=events.find(e=>e.type==='request_error');assert.equal(e.route,'Sites server → ESPN');assert.equal(e.httpStatus,200);assert.equal(e.status,null);assert.equal(e.errorStage,'snapshot_validation');p.stop();
+});
+
+test('downloaded session logs include filtered game IDs', () => {
+ const log=create();log.record({type:'slate_filtered',source:'scoreboard',hiddenGameIds:['401918851']});
+ assert.deepEqual(log.export().entries[0].hiddenGameIds,['401918851']);
 });

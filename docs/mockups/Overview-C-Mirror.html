@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overview — Head-to-head</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Montserrat:wght@600;700;800&amp;family=Oswald:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#F5F2EE}
+a{color:#1B3A52}a:hover{color:#0f2333}
+</style>
+</helmet>
+<div style="min-height: 1480px; background: #F5F2EE; color: #1B3A52; font-family: Inter, sans-serif; font-size: 15px">
+
+  <!-- Hero band -->
+  <header style="background: #1B3A52; color: #fff; border-top: 4px solid #C88F5A">
+    <div style="max-width: 1360px; margin: 0 auto; padding: 14px 32px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+      <div style="font: 800 17px Montserrat, sans-serif">Courtside <span style="color: #C88F5A">/ WBB</span></div>
+      <span style="font-size: 13px; color: rgba(255,255,255,0.75)">Sat, Nov 21 · NCAA D1 · ESPN feed</span>
+      <div style="margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+        <sc-if value="{{isLive}}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 12px; color: rgba(255,255,255,0.8)">Auto-refresh · 30s · fetched 4s ago</span>
+        </sc-if>
+        <sc-if value="{{isFinal}}" hint-placeholder-val="{{ true }}">
+          <span style="font-size: 12px; color: rgba(255,255,255,0.8)">Final confirmed · auto-refresh stopped</span>
+        </sc-if>
+        <a href="Overview-B-Console.dc.html" style="display: flex; align-items: center; gap: 6px; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 8px 12px; font: 600 13px Inter, sans-serif; min-height: 40px; box-sizing: border-box">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg>Booth mode</a>
+        <button style="background: #C88F5A; color: #1B3A52; border: none; border-radius: 6px; padding: 8px 14px; font: 700 13px Inter, sans-serif; min-height: 40px">Refresh</button>
+      </div>
+    </div>
+
+    <div style="max-width: 1360px; margin: 0 auto; padding: 20px 32px 0; display: flex; flex-wrap: wrap; align-items: stretch">
+      <div style="flex: 1 1 320px; padding: 20px 24px; background: {{away.wash}}; border-left: 8px solid {{away.color}}; border-radius: 10px 0 0 0; display: flex; flex-direction: column; gap: 6px">
+        <span style="font: 600 12px Montserrat, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.8)">#5 · ACC · 6–0 · Away</span>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <div role="img" aria-label="Duke logo from feed" style="width: 44px; height: 44px; border-radius: 6px; background: #fff; color: #1B3A52; display: flex; align-items: center; justify-content: center; font: 800 11px Montserrat, sans-serif">LOGO</div>
+            <span style="font: 700 34px Oswald, sans-serif; text-transform: uppercase">Duke</span>
+          </div>
+          <span style="font: 800 72px Montserrat, sans-serif; line-height: 1">71</span>
+        </div>
+      </div>
+
+      <!-- Center: status, worm, linescore -->
+      <div style="flex: 1 1 440px; padding: 14px 20px 18px; background: rgba(255,255,255,0.06); display: flex; flex-direction: column; align-items: center; gap: 8px">
+        <sc-if value="{{isFinal}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="font: 700 13px Montserrat, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; background: rgba(255,255,255,0.12); padding: 5px 12px; border-radius: 999px">Final</span>
+            <span style="font: 600 13px Inter, sans-serif; color: rgba(255,255,255,0.85)">Duke by 24</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{isLive}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="display: flex; align-items: center; gap: 8px; font: 700 15px 'JetBrains Mono', monospace; background: #9E4A3A; padding: 5px 12px; border-radius: 999px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #fff"></span>Q3 · 4:35</span>
+            <span style="font: 600 13px Inter, sans-serif; color: rgba(255,255,255,0.85)">Live · Duke leads</span>
+          </div>
+        </sc-if>
+        <svg role="img" aria-label="Running score by quarter. Duke 15, 30, 53, 71. Columbia 15, 28, 42, 47." viewBox="-10 0 430 150" width="100%" style="max-width: 420px; height: 118px">
+          <line x1="0" y1="140" x2="400" y2="140" stroke="rgba(255,255,255,0.25)"></line>
+          <line x1="100" y1="10" x2="100" y2="140" stroke="rgba(255,255,255,0.12)"></line>
+          <line x1="200" y1="10" x2="200" y2="140" stroke="rgba(255,255,255,0.25)" stroke-dasharray="3 3"></line>
+          <line x1="300" y1="10" x2="300" y2="140" stroke="rgba(255,255,255,0.12)"></line>
+          <polyline points="0,140 100,114 200,88 300,48 400,17" fill="none" stroke="{{away.line}}" stroke-width="3"></polyline>
+          <polyline points="0,140 100,114 200,92 300,67 400,59" fill="none" stroke="{{home.line}}" stroke-width="3" stroke-dasharray="6 4"></polyline>
+          <text x="406" y="21" fill="#fff" font-family="Montserrat" font-weight="700" font-size="12">71</text>
+          <text x="406" y="63" fill="#fff" font-family="Montserrat" font-weight="700" font-size="12">47</text>
+          <text x="204" y="20" fill="rgba(255,255,255,0.7)" font-family="Inter" font-size="10">Half 30–28</text>
+        </svg>
+        <table aria-label="Score by quarter" style="border-collapse: collapse; font: 500 13px 'JetBrains Mono', monospace; color: #fff">
+          <thead><tr style="font: 600 11px Montserrat, sans-serif; color: rgba(255,255,255,0.7)">
+            <th style="padding: 3px 10px; text-align: left"></th><th style="padding: 3px 10px">Q1</th><th style="padding: 3px 10px">Q2</th><th style="padding: 3px 10px">Q3</th><th style="padding: 3px 10px">Q4</th><th style="padding: 3px 10px; border-left: 1px solid rgba(255,255,255,0.25)">T</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <th style="padding: 3px 10px; text-align: left; font: 700 12px Inter, sans-serif"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: {{away.color}}; margin-right: 6px"></span>DUKE</th>
+              <td style="padding: 3px 10px; text-align: center">15</td><td style="padding: 3px 10px; text-align: center">15</td><td style="padding: 3px 10px; text-align: center; font-weight: 700">23</td><td style="padding: 3px 10px; text-align: center; font-weight: 700">18</td><td style="padding: 3px 10px; text-align: center; font-weight: 700; border-left: 1px solid rgba(255,255,255,0.25)">71</td>
+            </tr>
+            <tr>
+              <th style="padding: 3px 10px; text-align: left; font: 700 12px Inter, sans-serif"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: {{home.color}}; margin-right: 6px"></span>COLU</th>
+              <td style="padding: 3px 10px; text-align: center">15</td><td style="padding: 3px 10px; text-align: center">13</td><td style="padding: 3px 10px; text-align: center">14</td><td style="padding: 3px 10px; text-align: center">5</td><td style="padding: 3px 10px; text-align: center; border-left: 1px solid rgba(255,255,255,0.25)">47</td>
+            </tr>
+          </tbody>
+        </table>
+        <span style="font-size: 11px; color: rgba(255,255,255,0.7)">Bold = quarter winner · line: Duke solid, Columbia dashed</span>
+        <sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #F1D2B2; text-align: center">{{note}}</span></sc-if>
+      </div>
+
+      <div style="flex: 1 1 320px; padding: 20px 24px; background: {{home.wash}}; border-right: 8px solid {{home.color}}; border-radius: 0 10px 0 0; display: flex; flex-direction: column; gap: 6px; text-align: right">
+        <span style="font: 600 12px Montserrat, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.8)">Ivy · 3–3 · Home</span>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <span style="font: 800 72px Montserrat, sans-serif; line-height: 1">47</span>
+          <div style="display: flex; align-items: center; gap: 12px">
+            <span style="font: 700 34px Oswald, sans-serif; text-transform: uppercase">Columbia</span>
+            <div role="img" aria-label="Columbia logo from feed" style="width: 44px; height: 44px; border-radius: 6px; background: #fff; color: #1B3A52; display: flex; align-items: center; justify-content: center; font: 800 11px Montserrat, sans-serif">LOGO</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav aria-label="Game views" style="max-width: 1360px; margin: 0 auto; padding: 0 32px; display: flex; flex-wrap: wrap; gap: 4px">
+      <a href="#" aria-current="page" style="background: #F5F2EE; color: #1B3A52; text-decoration: none; padding: 12px 18px; font: 700 14px Inter, sans-serif">Overview</a>
+      <a href="Players-ByTeam.dc.html" style="color: rgba(255,255,255,0.8); text-decoration: none; padding: 12px 18px; font: 600 14px Inter, sans-serif">Players</a>
+      <a href="#" style="color: rgba(255,255,255,0.8); text-decoration: none; padding: 12px 18px; font: 600 14px Inter, sans-serif">Play-by-play</a>
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.8); text-decoration: none; padding: 12px 18px; font: 600 14px Inter, sans-serif">Post-game recap
+        <sc-if value="{{isLive}}" hint-placeholder-val="{{ false }}"><span style="font: 600 11px Inter, sans-serif; background: rgba(255,255,255,0.12); padding: 2px 8px; border-radius: 999px">thru Q2</span></sc-if>
+      </a>
+      <a href="#" style="color: rgba(255,255,255,0.8); text-decoration: none; padding: 12px 18px; font: 600 14px Inter, sans-serif">Feed status</a>
+    </nav>
+  </header>
+
+  <main style="max-width: 1360px; margin: 0 auto; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+      <!-- Duke leaders -->
+      <section aria-labelledby="dk" style="flex: 1 1 280px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(27,58,82,0.10); border-top: 6px solid {{away.color}}; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="dk" style="margin: 0; font: 600 17px Oswald, sans-serif; text-transform: uppercase">Duke leaders</h2>
+        <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{dLead}}" as="p" hint-placeholder-count="3">
+            <li style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding-bottom: 10px; border-bottom: 1px solid #EBF2F2">
+              <span style="font: 700 15px Montserrat, sans-serif">{{p.n}}</span><span style="font: 800 22px Montserrat, sans-serif; grid-row: span 2; align-self: center">{{p.pts}}</span>
+              <span style="font-size: 12px; color: #4F6D7A">{{p.line}}</span>
+            </li>
+          </sc-for>
+        </ol>
+        <a href="Players-ByTeam.dc.html" style="font-size: 13px; font-weight: 600">Full Duke box score</a>
+      </section>
+
+      <!-- Head to head heatmap -->
+      <section aria-labelledby="sp" style="flex: 2 1 460px; min-width: 0; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(27,58,82,0.10); padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+          <h2 id="sp" style="margin: 0; font: 600 17px Oswald, sans-serif; text-transform: uppercase">Head to head</h2>
+          <span style="font-size: 12px; color: #4F6D7A">Filled cell = edge · lower wins for TO and TOV%</span>
+        </div>
+        <table style="width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 14px">
+          <thead>
+            <tr style="font: 700 12px Montserrat, sans-serif; text-transform: uppercase">
+              <th scope="col" style="text-align: right; padding: 4px 14px; width: 38%"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: {{away.color}}; margin-right: 6px"></span>Duke</th>
+              <th scope="col" style="padding: 4px 8px; color: #4F6D7A; font-weight: 600">Stat</th>
+              <th scope="col" style="text-align: left; padding: 4px 14px; width: 38%">Columbia<span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: {{home.color}}; margin-left: 6px"></span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{spine}}" as="s" hint-placeholder-count="12">
+              <tr>
+                <td style="text-align: right; padding: 8px 14px; border-radius: 6px 0 0 6px; background: {{s.dBg}}; color: {{s.dFg}}; font: {{s.dw}} 15px 'JetBrains Mono', monospace">{{s.d}}</td>
+                <th scope="row" style="text-align: center; padding: 8px; background: #F5F2EE; font: 600 12px Montserrat, sans-serif; text-transform: uppercase; color: #1B3A52">{{s.m}}</th>
+                <td style="text-align: left; padding: 8px 14px; border-radius: 0 6px 6px 0; background: {{s.cBg}}; color: {{s.cFg}}; font: {{s.cw}} 15px 'JetBrains Mono', monospace">{{s.c}}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+        <p style="margin: 0; font-size: 12px; color: #4F6D7A">Edge count: Duke 7 · Columbia 3 · even 2</p>
+      </section>
+
+      <!-- Columbia leaders -->
+      <section aria-labelledby="cu" style="flex: 1 1 280px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(27,58,82,0.10); border-top: 6px solid {{home.color}}; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="cu" style="margin: 0; font: 600 17px Oswald, sans-serif; text-transform: uppercase">Columbia leaders</h2>
+        <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{cLead}}" as="p" hint-placeholder-count="3">
+            <li style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding-bottom: 10px; border-bottom: 1px solid #EBF2F2">
+              <span style="font: 700 15px Montserrat, sans-serif">{{p.n}}</span><span style="font: 800 22px Montserrat, sans-serif; grid-row: span 2; align-self: center">{{p.pts}}</span>
+              <span style="font-size: 12px; color: #4F6D7A">{{p.line}}</span>
+            </li>
+          </sc-for>
+        </ol>
+        <a href="Players-ByTeam.dc.html" style="font-size: 13px; font-weight: 600">Full Columbia box score</a>
+      </section>
+    </div>
+
+    <!-- Runs & droughts, grouped by team -->
+    <section aria-labelledby="rd" style="background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(27,58,82,0.10); padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <h2 id="rd" style="margin: 0; font: 600 18px Oswald, sans-serif; text-transform: uppercase">Runs &amp; droughts</h2>
+        <span style="font-size: 12px; color: #4F6D7A">Game time · from ESPN game summary</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px">
+        <sc-for list="{{runs}}" as="t" hint-placeholder-count="2">
+          <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: center; gap: 8px; font: 700 14px Montserrat, sans-serif; text-transform: uppercase"><span style="width: 14px; height: 14px; border-radius: 3px; background: {{t.color}}"></span>{{t.name}}</div>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+              <sc-for list="{{t.cells}}" as="c" hint-placeholder-count="4">
+                <div style="background: #EBF2F2; border-radius: 6px; padding: 12px; border-top: 3px solid {{c.bar}}; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font: 800 22px Montserrat, sans-serif; color: {{c.fg}}">{{c.v}}</span>
+                  <span style="font: 600 11px Montserrat, sans-serif; color: #4F6D7A; text-transform: uppercase">{{c.l}}</span>
+                  <span style="font-size: 11px; color: #4F6D7A">{{c.sub}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- Lower-third previews -->
+    <section aria-labelledby="lt" style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+        <h2 id="lt" style="margin: 0; font: 600 18px Oswald, sans-serif; text-transform: uppercase">On-air graphics, ready to call</h2>
+        <span style="font-size: 12px; color: #4F6D7A">Click to copy text · built from the current snapshot</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <button style="flex: 1 1 300px; text-align: left; border: none; cursor: pointer; background: #1B3A52; color: #fff; border-radius: 8px; padding: 0; overflow: hidden; display: flex; min-height: 88px">
+          <span style="width: 10px; background: {{away.color}}"></span>
+          <span style="padding: 14px 18px; display: flex; flex-direction: column; gap: 4px"><span style="font: 700 12px Montserrat, sans-serif; letter-spacing: 0.08em; color: #E3B98F; text-transform: uppercase">Duke · second half</span><span style="font: 700 24px Oswald, sans-serif">41–19 after the break</span></span>
+        </button>
+        <button style="flex: 1 1 300px; text-align: left; border: none; cursor: pointer; background: #1B3A52; color: #fff; border-radius: 8px; padding: 0; overflow: hidden; display: flex; min-height: 88px">
+          <span style="width: 10px; background: {{home.color}}"></span>
+          <span style="padding: 14px 18px; display: flex; flex-direction: column; gap: 4px"><span style="font: 700 12px Montserrat, sans-serif; letter-spacing: 0.08em; color: #E3B98F; text-transform: uppercase">Columbia · turnovers</span><span style="font: 700 24px Oswald, sans-serif">20 TO · 27.6% of trips</span></span>
+        </button>
+        <button style="flex: 1 1 300px; text-align: left; border: none; cursor: pointer; background: #1B3A52; color: #fff; border-radius: 8px; padding: 0; overflow: hidden; display: flex; min-height: 88px">
+          <span style="width: 10px; background: {{away.color}}"></span>
+          <span style="padding: 14px 18px; display: flex; flex-direction: column; gap: 4px"><span style="font: 700 12px Montserrat, sans-serif; letter-spacing: 0.08em; color: #E3B98F; text-transform: uppercase">Emilee Skinner · Duke</span><span style="font: 700 24px Oswald, sans-serif">17 PTS · 6 REB · 7 AST</span></span>
+        </button>
+      </div>
+    </section>
+    <footer style="font-size: 12px; color: #4F6D7A; border-top: 1px solid #C5CDD1; padding-top: 12px">Provisional ESPN data · Event 401915910 · team colors and logos from the live feed</footer>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"status":{"editor":"enum","options":["final","live"],"default":"final","section":"Game state"},"awayColor":{"editor":"color","default":"#00539B","section":"Feed team colors"},"homeColor":{"editor":"color","default":"#6CACE4","section":"Feed team colors"},"awayAlt":{"editor":"color","default":"#262626","section":"Feed team colors"},"homeAlt":{"editor":"color","default":"#1D4F91","section":"Feed team colors"},"$preview":{"width":1440,"height":1480}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var status = this.props.status ?? 'final';
+    // Team colors from the feed. Primary first; if the two primaries are too close to tell apart
+    // (CIE76 delta-E < 20), the AWAY team switches to its feed secondary (the road-uniform convention),
+    // then the home team, then a neutral. On dark surfaces colors are lifted to 3:1 first.
+    function teamColors(p, surface) {
+      var BG = surface === 'dark' ? '#16293A' : '#FFFFFF';
+      function rgb(h) { h = String(h || '#888888').replace('#', ''); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+      function hex(c) { return '#' + c.map(function (v) { return ('0' + Math.max(0, Math.min(255, v)).toString(16)).slice(-2); }).join(''); }
+      function lin(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+      function lum(c) { return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]); }
+      function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+      function lab(c) {
+        var r = lin(c[0]), g = lin(c[1]), b = lin(c[2]);
+        var X = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, Y = 0.2126 * r + 0.7152 * g + 0.0722 * b, Z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+        function f(t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; }
+        return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))];
+      }
+      function dE(a, b) { var x = lab(a), y = lab(b); return Math.sqrt(Math.pow(x[0] - y[0], 2) + Math.pow(x[1] - y[1], 2) + Math.pow(x[2] - y[2], 2)); }
+      var bg = rgb(BG);
+      function fit(h) {
+        var base = rgb(h), c = base;
+        if (surface === 'dark') { for (var t = 0; t <= 1.0001 && ratio(c, bg) < 3; t += 0.05) { c = base.map(function (v) { return Math.round(v + (255 - v) * t); }); } }
+        return c;
+      }
+      function mark(c) { // thin strokes and small marks: darken on light surfaces until 3:1
+        if (surface === 'dark') return c;
+        var x = c; for (var t = 0; t <= 1.0001 && ratio(x, bg) < 3; t += 0.05) { x = c.map(function (v) { return Math.round(v * (1 - t)); }); }
+        return x;
+      }
+      function ink(c) { var dark = rgb(surface === 'dark' ? '#0F1E2B' : '#1B3A52'); return ratio(c, [255, 255, 255]) >= ratio(c, dark) ? '#FFFFFF' : hex(dark); }
+      function tint(c) { return 'rgb(' + c.map(function (v) { return Math.round(v + (255 - v) * 0.86); }).join(',') + ')'; }
+      var NEAR = 20, a = fit(p.away), h = fit(p.home), swapped = null;
+      function usable(c) { return ratio(c, bg) >= 1.5; }
+      if (dE(a, h) < NEAR) {
+        var aa = fit(p.awayAlt), ha = fit(p.homeAlt);
+        if (dE(aa, h) >= NEAR && usable(aa)) { a = aa; swapped = 'away'; }
+        else if (dE(a, ha) >= NEAR && usable(ha)) { h = ha; swapped = 'home'; }
+        else { a = rgb(surface === 'dark' ? '#C9D5DB' : '#4F6D7A'); swapped = 'neutral'; }
+      }
+      function pack(c) { return { color: hex(c), ink: ink(c), mark: hex(mark(c)), tint: tint(c) }; }
+      return { away: pack(a), home: pack(h), swapped: swapped, gap: Math.round(dE(fit(p.away), fit(p.home))) };
+    }
+    function swapNote(tc, awayName, homeName) {
+      if (tc.swapped === 'away') return awayName + ' shown in its secondary color: the feed primaries are too close to tell apart.';
+      if (tc.swapped === 'home') return homeName + ' shown in its secondary color: the feed primaries are too close to tell apart.';
+      if (tc.swapped === 'neutral') return awayName + ' shown in neutral gray: no feed color separates the two teams.';
+      return '';
+    }
+    var tc = teamColors({ away: this.props.awayColor ?? '#00539B', awayAlt: this.props.awayAlt ?? '#262626',
+      home: this.props.homeColor ?? '#6CACE4', homeAlt: this.props.homeAlt ?? '#1D4F91' }, 'light');
+    var awayHex = tc.away.color, homeHex = tc.home.color;
+    var note = swapNote(tc, 'Duke', 'Columbia');
+    function rgb(h) { h = h.replace('#', ''); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+    function lum(h) { return rgb(h).map(function (c) { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }).reduce(function (a, c, i) { return a + c * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+    function ink(h) { var L = lum(h); var w = 1.05 / (L + 0.05), n = (L + 0.05) / (lum('#1B3A52') + 0.05); return w >= n ? '#FFFFFF' : '#1B3A52'; }
+    function mix(h, t) { var c = rgb(h).map(function (v) { return Math.round(v + (255 - v) * t); }); return 'rgb(' + c.join(',') + ')'; }
+    function wash(h, a) { var c = rgb(h); return 'rgba(' + c.join(',') + ',' + a + ')'; }
+    // Lines sit on navy: lift dark team colors so they read.
+    function line(h) { return lum(h) < 0.2 ? mix(h, 0.45) : h; }
+    var away = { color: awayHex, ink: ink(awayHex), wash: wash(awayHex, 0.45), line: line(awayHex) };
+    var home = { color: homeHex, ink: ink(homeHex), wash: wash(homeHex, 0.28), line: line(homeHex) };
+
+    var raw = [
+      ['FG%', '57.1', '37.8', 1], ['3PT%', '42.9', '50.0', -1], ['FT%', '60.0', '56.3', 1], ['eFG%', '63.3', '42.2', 1],
+      ['TS%', '63.8', '45.2', 1], ['Rebounds', '27', '27', 0], ['Off. reb', '6', '11', -1], ['Assists', '16', '11', 1],
+      ['Turnovers', '14', '20', 1], ['TOV%', '20.0', '27.6', 1], ['Bench pts', '13', '15', -1], ['Possessions', '64.1', '61.6', 0]
+    ];
+    var spine = raw.map(function (x) {
+      var d = x[3] === 1, c = x[3] === -1;
+      return { m: x[0], d: x[1], c: x[2],
+        dBg: d ? away.color : '#FFFFFF', dFg: d ? away.ink : '#1B3A52', dw: d ? '700' : '400',
+        cBg: c ? home.color : '#FFFFFF', cFg: c ? home.ink : '#1B3A52', cw: c ? '700' : '400' };
+    });
+    var dLead = [
+      { n: 'Emilee Skinner', pts: '17', line: '6 REB · 7 AST · 7-11 FG · 34 min' },
+      { n: 'Toby Fournier', pts: '15', line: '6 REB · 3 BLK · 7-8 FG · 31 min' },
+      { n: 'Aaliyah Crump', pts: '12', line: '4-5 3PT · 100.0 TS% · 30 min' }
+    ];
+    var cLead = [
+      { n: 'Fliss Henderson', pts: '12', line: '9 REB · 4-5 FT · 31 min' },
+      { n: 'Riley Weiss', pts: '12', line: '2-2 3PT · 3 STL · 5 TO · 30 min' },
+      { n: 'Mia Broom', pts: '9', line: '5 AST · 2-10 FG · 29 min' }
+    ];
+    var N = '#1B3A52';
+    var runs = [
+      { name: 'Duke', color: away.color, cells: [
+        { v: '11–0', l: 'Longest run', sub: 'Best run of the game', bar: away.color, fg: N },
+        { v: '27', l: 'Largest lead', sub: 'Final margin 24', bar: away.color, fg: N },
+        { v: '3:51', l: 'Longest drought', sub: 'Without a point', bar: '#C5CDD1', fg: N },
+        { v: '—', l: 'Last unanswered', sub: 'None open', bar: '#C5CDD1', fg: '#4F6D7A' } ] },
+      { name: 'Columbia', color: home.color, cells: [
+        { v: '7–0', l: 'Longest run', sub: '', bar: home.color, fg: N },
+        { v: '7', l: 'Largest lead', sub: '', bar: home.color, fg: N },
+        { v: '4:26', l: 'Longest drought', sub: 'Longest of the game', bar: '#9E4A3A', fg: '#9E4A3A' },
+        { v: '3–0', l: 'Last unanswered', sub: 'over 1:29 to close', bar: home.color, fg: N } ] }
+    ];
+    return { isFinal: status === 'final', isLive: status === 'live', away: away, home: home,
+      spine: spine, dLead: dLead, cLead: cLead, runs: runs, note: note, hasNote: note !== '' };
+  }
+}
+</script>
+</body>
+</html>

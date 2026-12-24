@@ -24,7 +24,7 @@ function harness(schedule = () => 0) {
   let source, current, at = 0;
   const latest = () => current;
   const poller = new LivePoller({
-    eventId, date: '20261117', now: () => at, schedule, cancel: () => {}, onChange: state => {current = state},
+    eventId, teamIds: new Set(['1','2']), date: '20261117', now: () => at, schedule, cancel: () => {}, onChange: state => {current = state},
     fetcher: async kind => ({data: source[kind], fetchedAt: at, route: 'test'})
   });
   function poll(board, summary, {boardCells = [20, 20, board-40], summaryCells = [20, 20, summary-40],

@@ -1,0 +1,83 @@
+/* Colors for the visuals (D10). Stage 2 swaps these for design token names. */
+.cv-card {
+  --cv-panel: #FFFFFF; --cv-text: #1B3A52; --cv-muted: #4F6D7A; --cv-border: #C5CDD1;
+  --cv-accent-color: #C88F5A; --cv-accent-text: #8A5F35; --cv-neutral: #4F6D7A;
+}
+.booth .cv-card {
+  --cv-panel: #16293A; --cv-text: #E9EEF0; --cv-muted: #9FB3BD; --cv-border: #22394C;
+  --cv-accent-text: #E3B98F; --cv-neutral: #C9D5DB;
+}
+.cv-card {
+  background: var(--cv-panel); color: var(--cv-text); border: 1px solid var(--cv-border); border-radius: 8px;
+  padding: 16px; min-width: 0; font-family: Inter, system-ui, sans-serif; font-size: 13px;
+}
+.cv-card h2 { color: var(--cv-text); margin: 0; }
+.cv-card h3 { text-align: center; margin: 0 0 8px; text-transform: uppercase; }
+.cv-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.cv-updating { border: 1px solid var(--cv-border); border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
+.cv-note, .cv-muted { color: var(--cv-muted); font-size: 12px; }
+.cv-note { margin: 10px 0 0; line-height: 1.5; }
+.cv-card .cv-note + .cv-note { margin-top: 4px; }
+.cv-empty { color: var(--cv-muted); text-align: center; padding: 24px 8px; margin: 0; }
+
+.cv-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; }
+.cv-mirror { display: grid; gap: 6px; }
+.cv-mirror-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr); gap: 8px; align-items: center; }
+.cv-mirror-head { font-weight: 700; border-bottom: 1px solid var(--cv-border); padding-bottom: 4px; }
+.cv-away-name { text-align: right; border-bottom: 3px solid var(--cv-accent); justify-self: end; }
+.cv-home-name { border-bottom: 3px solid var(--cv-accent); justify-self: start; }
+.cv-side { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cv-away { flex-direction: row; }
+.cv-home { flex-direction: row-reverse; }
+.cv-value { flex: 0 0 44px; font-variant-numeric: tabular-nums; }
+.cv-away .cv-value { text-align: right; }
+.cv-track { flex: 1; min-width: 0; height: 16px; display: flex; }
+.cv-away .cv-track { justify-content: flex-end; }
+.cv-bar { height: 100%; background: var(--cv-fill); border-radius: 2px; }
+.cv-label { text-align: center; font-weight: 600; font-size: 12px; line-height: 1.2; }
+.cv-label small { display: block; color: var(--cv-muted); font-weight: 400; font-size: 12px; }
+
+.cv-diet + .cv-diet { margin-top: 16px; }
+.cv-diet-team { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.cv-stack { display: flex; width: 100%; height: 24px; gap: 2px; }
+.cv-zone-0 { background: var(--cv-fill); }
+.cv-zone-1 { background: color-mix(in srgb, var(--cv-fill) 65%, var(--cv-panel)); }
+.cv-zone-2 { background: color-mix(in srgb, var(--cv-fill) 35%, var(--cv-panel)); }
+.cv-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; }
+.cv-key i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
+
+.cv-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 12px; margin-bottom: 8px; }
+.cv-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.cv-mark, .cv-bubble i { display: inline-block; background: var(--cv-accent); }
+.cv-mark { width: 10px; height: 10px; }
+.cv-mark.cv-circle, .cv-circle i { border-radius: 50%; }
+.cv-mark.cv-diamond, .cv-diamond i { transform: rotate(45deg); }
+.cv-plot { position: relative; width: 100%; }
+.cv-area { position: absolute; border-left: 1px solid var(--cv-border); border-bottom: 1px solid var(--cv-border); }
+.cv-guide-x { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--cv-muted); }
+.cv-guide-y { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--cv-muted); }
+.studio .cv-card button.cv-bubble, .cv-card button.cv-bubble {
+  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; min-width: 24px; min-height: 24px;
+  padding: 0; border: 0; background: transparent; border-radius: 50%;
+}
+.cv-bubble i { opacity: .85; border: 1px solid var(--cv-panel); }
+.cv-bubble.cv-selected i, .cv-bubble:hover i { opacity: 1; outline: 2px solid var(--cv-text); outline-offset: 2px; }
+.cv-name { position: absolute; height: 16px; line-height: 16px; font-size: 12px; white-space: nowrap; text-align: center; pointer-events: none; }
+.cv-tip {
+  position: absolute; width: 180px; display: grid; gap: 2px; padding: 8px; z-index: 2; pointer-events: none;
+  background: var(--cv-panel); border: 1px solid var(--cv-muted); border-radius: 6px; font-size: 12px;
+}
+.cv-tick-y, .cv-tick-x, .cv-axis-x, .cv-axis-y { position: absolute; font-size: 12px; color: var(--cv-muted); }
+.cv-tick-y { left: 0; transform: translateY(-50%); }
+.cv-tick-x { bottom: 18px; }
+.cv-axis-x { bottom: 0; left: 50%; transform: translateX(-50%); }
+.cv-axis-y { left: 0; bottom: 0; }
+
+.cv-numbers { margin-top: 10px; }
+.studio .cv-card summary, .cv-card summary { color: var(--cv-accent-text); cursor: pointer; font-size: 12px; }
+.cv-scroll { overflow-x: auto; }
+.cv-numbers table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.studio .cv-card :is(th, td), .cv-card :is(th, td) {
+  background: transparent; color: var(--cv-text); border-bottom: 1px solid var(--cv-border); padding: 4px 8px;
+}
+.cv-card button:focus-visible, .cv-card summary:focus-visible { outline: 3px solid var(--cv-accent-color); outline-offset: 2px; }

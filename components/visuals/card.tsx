@@ -1,0 +1,31 @@
+import type { CSSProperties, ReactNode } from 'react';
+import type { TeamBranding } from '../team-branding';
+import { NEUTRAL_TEAM_ACCENT } from '../../lib/team-branding.mjs';
+
+export type Team = {team_id: string; team: string; shortName: string; home_away: string; fga: number | null};
+
+export function teamStyle(branding: TeamBranding, teamId: string): CSSProperties {
+  const brand = branding.get(teamId);
+  return {
+    '--cv-fill': brand?.color ?? NEUTRAL_TEAM_ACCENT,
+    '--cv-accent': brand?.accent ?? NEUTRAL_TEAM_ACCENT,
+  } as CSSProperties;
+}
+
+export function Card({title, updating, children}: {title: string; updating?: boolean; children: ReactNode}) {
+  return <section className="cv-card" aria-label={title}>
+    <div className="cv-head"><h2>{title}</h2>{updating && <span className="cv-updating" role="status">Updating</span>}</div>
+    {children}
+  </section>;
+}
+
+export function ShowNumbers({head, rows}: {head: string[]; rows: string[][]}) {
+  return <details className="cv-numbers">
+    <summary>Show numbers</summary>
+    <div className="cv-scroll"><table>
+      <thead><tr>{head.map(cell => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
+      <tbody>{rows.map(([label, ...cells]) => <tr key={label}><th scope="row">{label}</th>
+        {cells.map((cell, i) => <td key={i}>{cell}</td>)}</tr>)}</tbody>
+    </table></div>
+  </details>;
+}

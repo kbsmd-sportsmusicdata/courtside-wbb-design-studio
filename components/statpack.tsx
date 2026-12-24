@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from 'react';
 import { boothPeriodLabel } from '../lib/booth.mjs';
 import { LeadTracker } from './lead-tracker';
 import { singleTeamColors } from '../lib/team-colors.mjs';
@@ -37,7 +38,7 @@ function TeamAccent({ name, brand }: { name: string; brand?: TeamBrand }) {
   return <span className="team-accent-label"><span className="team-accent-line" style={accentStyle(brand)} aria-hidden="true" />{name}</span>;
 }
 export function ScorePanel({ score, booth, state, now, branding, teamContext, tracker }: {
-  tracker?: {plays: object[]; boxTeams: object[]; updating: boolean}; score: any; booth: boolean; state: any; now: number; branding: TeamBranding; teamContext: ReadonlyMap<string, ScoreTeamContext>;
+  tracker?: {plays: object[]; boxTeams: object[]; updating: boolean; action?: ReactNode}; score: any; booth: boolean; state: any; now: number; branding: TeamBranding; teamContext: ReadonlyMap<string, ScoreTeamContext>;
 }) {
   const teams = score?.teams ?? [];
   const status = score?.status;
@@ -59,7 +60,7 @@ export function ScorePanel({ score, booth, state, now, branding, teamContext, tr
           <tbody>{flowTeams.map((t:any,side:number)=><tr key={t.team_id}><th>{t.team}</th>{periods.map(i=>{
             const v=t.lines[i],other=flowTeams[1-side]?.lines[i];
             return <td key={i}>{Number.isFinite(v)&&Number.isFinite(other)&&v>other?<b>{number(v)}</b>:number(v)}</td>})}<td><b>{number(t.ppg)}</b></td></tr>)}</tbody></table></div>}</div>
-        {tracker && status?.state !== 'pre' && <div className="hero-tracker"><LeadTracker series={marginSeries(tracker.plays, teams, status)}
+        {tracker && status?.state !== 'pre' && <div className="hero-tracker"><LeadTracker action={tracker.action} series={marginSeries(tracker.plays, teams, status)}
           teams={trackerTeams(teams, tracker.boxTeams)} surface="dark" colors={trackerColors} updating={tracker.updating}/></div>}
       </> : <div className="empty">Select a game to load its score and stat pack.</div>}
     </section>

@@ -344,3 +344,35 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 .hero-tracker{grid-area:tracker;min-width:0;padding:16px 20px 20px;background:#16293a;--ink:#e9eef0;--muted:#9fb3bd;--line:#22394c;--soft:#0f1e2b;--lead-surface:#16293a;color:var(--ink)}
 .hero-tracker h2{color:var(--ink)}
 .booth .lead-tracker{--lead-surface:var(--booth-surface)}
+
+/* Margin breakdown (B2) */
+.margin-parts h2{margin:0}
+.margin-parts ul{list-style:none;margin:0;padding:0}
+.margin-parts li{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr) 5.5rem;align-items:center;gap:2px 10px;padding:5px 0}
+.margin-parts li small{grid-column:1/-1}
+.margin-bar{position:relative;height:16px;border-left:0}
+.margin-bar::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:currentColor;opacity:.4}
+.margin-bar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.margin-bar i.to-home{left:50%}
+.margin-bar i.to-away{right:50%}
+.margin-parts li b{font-size:13px;text-align:right}
+.margin-net{margin:4px 0;font-weight:700}
+.margin-ends{display:flex;justify-content:space-between;font-size:12px;font-weight:700}
+.margin-method{font-size:12px;margin:6px 0 0}
+.margin-parts.compact{font-size:13px}
+.margin-parts.compact .lead-head button{margin:0;min-height:0;padding:2px 10px;font-size:12px}
+.margin-parts.compact h2{font-size:15px}
+.margin-parts.compact li{grid-template-columns:minmax(0,8rem) minmax(0,1fr) 4.5rem;padding:2px 0}
+.margin-parts.compact .margin-net,.margin-parts.compact .margin-method{margin:2px 0;font-size:12px}
+.margin-parts.compact .margin-bar{height:12px}
+
+/* Export panel (B3) */
+.lead-head{position:relative}
+.lead-head .export{margin-left:auto}
+.export{position:relative}
+.export-panel{position:absolute;right:0;top:100%;z-index:20;width:min(340px,86vw);display:grid;gap:10px;padding:14px;border-radius:8px;background:#fff;color:#1d3a50;border:1px solid #cfd8dc;box-shadow:0 10px 30px rgb(0 0 0/.25);text-align:left}
+.export-panel label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.export-panel select,.export-panel textarea,.export-panel input{font:inherit;font-weight:400;border:1px solid #b9c6cc;border-radius:6px;padding:6px;background:#fff;color:#1d3a50}
+.export-panel p{margin:0;font-size:12px}
+.export-actions{display:flex;gap:8px}
+.export-panel button{color:#1d3a50;background:#fff}

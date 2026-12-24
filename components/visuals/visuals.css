@@ -107,3 +107,29 @@
 .cv-scores b { font-variant-numeric: tabular-nums; }
 .cv-score-track { grid-column: 1 / -1; height: 14px; border-radius: 7px; background: var(--cv-border); }
 .cv-score-fill { display: block; height: 100%; border-radius: 7px; background: linear-gradient(90deg, var(--cv-accent-color), var(--cv-accent-text)); }
+
+/* Radars (V3, V8, V4, V5d, V7a) */
+.cv-switch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.studio .cv-card .cv-switch button, .cv-card .cv-switch button { min-height: 32px; margin: 0; padding: 4px 12px; font-size: 12px; border: 1px solid var(--cv-border); border-radius: 999px; background: transparent; color: var(--cv-text); }
+.studio .cv-card .cv-switch button[aria-pressed=true], .cv-card .cv-switch button[aria-pressed=true] { border-color: var(--cv-accent-color); box-shadow: inset 0 0 0 1px var(--cv-accent-color); font-weight: 700; }
+.cv-card .cv-switch button:disabled { color: var(--cv-muted); cursor: default; }
+.cv-switch small { display: block; font-size: 12px; font-weight: 400; }
+.cv-pickers { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.cv-pickers label { display: grid; gap: 4px; flex: 1 1 180px; min-width: 0; font-size: 12px; font-weight: 700; }
+.cv-pickers select { width: 100%; }
+.cv-line { display: inline-block; width: 20px; border-top: 3px solid var(--cv-series); }
+.cv-line.cv-dashed { border-top-style: dashed; }
+.cv-radar { position: relative; width: 100%; max-width: 460px; margin: 0 auto; aspect-ratio: 100 / 96; }
+.cv-radar svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cv-grid, .cv-grid-round { fill: none; stroke: var(--cv-border); stroke-width: .35; }
+.cv-ring { fill: none; stroke: var(--cv-accent-color); stroke-width: .6; stroke-dasharray: 1.4 1.4; }
+.cv-shape { fill: var(--cv-series); fill-opacity: .14; stroke: var(--cv-series); stroke-width: .8; stroke-linejoin: round; }
+.cv-shape.cv-dashed { stroke-dasharray: 2.2 1.4; }
+.cv-axis { position: absolute; transform: translate(-50%, -50%); width: 86px; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.2; }
+.cv-axis small { display: block; }
+.cv-missing { color: var(--cv-muted); }
+.studio .cv-card button.cv-dot, .cv-card button.cv-dot { position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px; min-height: 24px; padding: 0; margin: 0; border: 0; background: transparent; border-radius: 50%; }
+.cv-dot::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: var(--cv-series); border: 2px solid var(--cv-series); }
+.cv-dot.cv-hollow::after { background: var(--cv-panel); }
+.cv-ring-key { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 12px; color: var(--cv-muted); }
+.cv-ring-key i { display: inline-block; width: 20px; border-top: 2px dashed var(--cv-accent-color); }

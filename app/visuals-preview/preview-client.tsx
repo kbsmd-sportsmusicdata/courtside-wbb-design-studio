@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ComponentProps } from 'react';
-import { PlayerHeader, PointsByType, ScoreBars, ShotDiet, StartersBench, StatTiles, UsageEfficiency } from '../../components/visuals';
+import { CompareRadar, PlayerHeader, PlayerRadar, PointsByType, ScoreBars, ShotDiet, StartersBench, StatTiles, UsageEfficiency } from '../../components/visuals';
 import type { TeamBrand } from '../../components/team-branding';
 import { boothVariables } from '../../components/booth-theme';
 import '../../components/visuals/visuals.css';
@@ -41,6 +41,9 @@ export function PreviewClient({games}: {games: Game[]}) {
       <PlayerHeader {...props} playerId={picked}/>
       <StatTiles {...props} playerId={picked}/>
       <ScoreBars {...props} playerId={picked}/>
+      {/* Keyed by game, so picks made in one game don't carry to the other. */}
+      <PlayerRadar key={`one-${game.id}`} {...props} playerId={picked} surface={booth ? 'dark' : 'light'}/>
+      <CompareRadar key={`two-${game.id}`} {...props} surface={booth ? 'dark' : 'light'}/>
       <StartersBench {...props}/>
       <PointsByType {...props}/>
       <UsageEfficiency {...props}/>

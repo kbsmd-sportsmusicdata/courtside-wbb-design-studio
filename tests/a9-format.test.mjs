@@ -14,3 +14,8 @@ test('percentages keep their existing display precision', () => {
 test('scoring and free-throw rates show up to two decimals as ratios', () => {
   assert.deepEqual([1.0339, .2759, 1.2, 1, 0, null, NaN].map(rateNumber), ['1.03','0.28','1.20','1','0','—','—']);
 });
+
+test('FT attempt rate keeps the trailing zero after rounding', () => {
+  assert.equal(rateNumber(0.1978), '0.20');
+  assert.equal(percent(0.1978), '19.8%');
+});

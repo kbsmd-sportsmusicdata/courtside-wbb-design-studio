@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { marginSeries, marginStats } from '../lib/margin.mjs';
-import fs from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { require as tsRequire } from 'tsx/cjs/api';

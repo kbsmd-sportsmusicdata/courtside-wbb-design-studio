@@ -136,6 +136,9 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 .booth :is(.booth-rail-list .game-option.selected,.sidebar .game-option.selected) { background: var(--booth-surface-raised); color: var(--ink); }
 .booth .booth-updating { background: var(--booth-border); color: var(--booth-note); }
 .booth .booth-bonus { color: var(--booth-positive); }
+.booth .team-mark { color: var(--booth-page); }
+.booth .source-stamp.warn span { color: var(--booth-note); }
+.booth .correction { color: var(--booth-note); }
 
 @media(max-width:760px){.studio main{padding:0 12px}.studio .toolbar{margin:0 -12px 12px;padding:10px 12px}.studio .toolbar-actions{width:100%;margin:0;gap:5px}.studio .toolbar-actions>*{flex:1 1 auto}.studio .mirror{grid-template-columns:1fr 1fr;gap:8px}.studio .h2h{grid-column:1/-1;grid-row:1}.studio .panel{padding:12px}.studio .score-panel{padding:14px 8px}.studio .tabs button{min-height:44px}.studio .tabs{overflow:visible}}
 @font-face {

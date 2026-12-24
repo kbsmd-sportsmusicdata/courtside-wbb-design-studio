@@ -8,7 +8,7 @@ import { adaptBoothBox, adaptBoothGame } from '../lib/booth-data.mjs';
 import { adaptSummary } from '../lib/statpack.mjs';
 
 const { ScorePanel, Spotlight } = await tsImport('../components/statpack.tsx', import.meta.url);
-const { BoothScoreStrip, BoothQuarterSplits, BoothTeamComparison, BoothSlot } = await tsImport('../components/booth-console.tsx', import.meta.url);
+const { BoothConsole, BoothScoreStrip, BoothQuarterSplits, BoothTeamComparison, BoothSlot } = await tsImport('../components/booth-console.tsx', import.meta.url);
 const { HeadToHead } = await tsImport('../components/design-studio.tsx', import.meta.url);
 const eventId = '401918851';
 const status = (period = 3, clock = '7:33') => ({
@@ -184,13 +184,68 @@ test('Spotlight stats render with optional views hidden until present', () => {
 });
 
 
-test('Booth score strip formats win probability at display precision and hides a missing sample', async () => {
+test('Booth win probability uses whole percents, keeping near-certainty distinct from a confirmed final', async () => {
   const {poll, latest} = harness();
   await poll(46,46);
   const base={score:latest().score,state:latest(),now:30000,branding,refresh:()=>{},exit:()=>{}};
-  const live=renderToStaticMarkup(h(BoothScoreStrip,{...base,model:{winProbability:{home:.524,away:.476}}}));
-  assert.match(live,/AWAY 47\.6% · HOME 52\.4%/);
+  const live=renderToStaticMarkup(h(BoothScoreStrip,{...base,model:{winProbability:{home:.641,away:.359}}}));
+  assert.match(live,/AWAY 36% · HOME 64%/);
   const nearFinal=renderToStaticMarkup(h(BoothScoreStrip,{...base,model:{winProbability:{home:.999,away:.001}}}));
-  assert.match(nearFinal,/HOME 99\.9%/);
+  assert.match(nearFinal,/AWAY &lt;1% · HOME &gt;99%/);
+  const confirmed=renderToStaticMarkup(h(BoothScoreStrip,{...base,state:{...base.state,final:true},model:{winProbability:{home:.999,away:.001}}}));
+  assert.match(confirmed,/AWAY 0% · HOME 100%/);
   assert.doesNotMatch(renderToStaticMarkup(h(BoothScoreStrip,{...base,model:null})),/Win probability/);
+});
+
+
+test('aged confirmed finals keep the strip, rail and panels free of lateness and scoring droughts', async () => {
+  const {poll,latest}=harness();
+  const finalStatus={...status(4,'0:00'),type:{state:'post',shortDetail:'Final',completed:true}};
+  const boardCells=[20,20,3,3];
+  await poll(46,46,{boardStatus:finalStatus,summaryStatus:finalStatus,boardCells,summaryCells:boardCells});
+  const state=latest();
+  assert.equal(state.final,true);
+  const teams=state.score.teams;
+  const model={teams,period:4,plays:[],insights:{teamMetrics:{},droughts:{'1':220}},winProbability:null};
+  const props={state,score:state.score,model,box:{teams,players:[]},branding,now:state.scoreboard.fetchedAt+310000,
+    events:[],eventId:'401918851',date:'2026-11-17',choose:()=>{},changeDate:()=>{},refresh:()=>{},exit:()=>{},navigation:null,
+    renderSpotlight:updating=>updating?'Spotlight Updating':'Spotlight'};
+  const html=renderToStaticMarkup(h(BoothConsole,props));
+  assert.match(html,/aria-label="Game score".*?Final confirmed/);
+  assert.doesNotMatch(html,/Updating|Feed delayed|aria-label="Scoring drought"/);
+  const pending=renderToStaticMarkup(h(BoothConsole,{...props,state:{...state,final:false,scoresDiffer:true,boxUpdating:true}}));
+  assert.match(pending,/Updating/);
+  assert.doesNotMatch(pending,/Final confirmed|aria-label="Scoring drought"/);
+  const secondary=renderToStaticMarkup(h(ScorePanel,{state,score:state.score,now:props.now,branding,teamContext:new Map(),booth:true}));
+  assert.doesNotMatch(secondary,/Stale|Updating|Feed delayed/);
+});
+
+test('an unconfirmed final shows Updating even while both feeds are freshly fetched', async () => {
+  const {poll,latest}=harness();
+  const finalStatus={...status(4,'0:00'),type:{state:'post',shortDetail:'Final',completed:true}};
+  await poll(46,49,{boardStatus:finalStatus,summaryStatus:finalStatus,boardCells:[20,20,3,3],summaryCells:[20,20,3,6]});
+  const state=latest();
+  const html=renderToStaticMarkup(h(BoothScoreStrip,{state,score:state.score,now:state.scoreboard.fetchedAt,branding,
+    model:null,refresh:()=>{},exit:()=>{}}));
+  assert.match(html,/Updating/);
+  assert.doesNotMatch(html,/Final confirmed/);
+});
+
+test('Booth shows a team color swap note below the score strip only when supplied', () => {
+  const props={state:null,score:null,now:0,branding,model:null,refresh:()=>{},exit:()=>{}};
+  const message='Duke shown in its secondary color: the feed primaries are too close to tell apart.';
+  const html=renderToStaticMarkup(h(BoothScoreStrip,{...props,colorNotice:message}));
+  assert.match(html,/<\/section><p class="palette-note booth-color-note">Duke shown in its secondary color/);
+  assert.doesNotMatch(renderToStaticMarkup(h(BoothScoreStrip,props)),/booth-color-note/);
+});
+
+test('the strip flags a score mismatch while the scoreboard catches up to a final summary', async () => {
+  const {poll,latest}=harness();
+  const finalStatus={...status(4,'0:00'),type:{state:'post',shortDetail:'Final',completed:true}};
+  await poll(46,49,{summaryStatus:finalStatus,summaryCells:[20,20,3,6]});
+  const state=latest();
+  assert.equal(state.scoresDiffer,true);
+  const html=renderToStaticMarkup(h(BoothScoreStrip,{state,score:state.score,now:state.scoreboard.fetchedAt,branding,
+    model:null,refresh:()=>{},exit:()=>{}}));
+  assert.match(html,/Updating/);
 });

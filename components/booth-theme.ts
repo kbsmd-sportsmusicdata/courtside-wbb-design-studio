@@ -17,6 +17,9 @@ export const boothVariables = {
 
 // Media queries cannot read scoped CSS custom properties.
 export const boothResponsiveCss = `
+html:has(.booth-console-shell), body:has(.booth-console-shell) {
+  background: ${tokens.color.booth.page.value};
+}
 @media (width < ${tokens.layout['booth-rail-breakpoint']}) {
   .studio.booth-console-shell { display: block; height: auto; min-height: 100dvh; }
   .booth-console-shell .booth-main { display: flex; flex-direction: column; }

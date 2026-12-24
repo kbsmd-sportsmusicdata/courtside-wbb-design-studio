@@ -127,6 +127,7 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 .booth :is(.note,.muted,.final-note,.watch-list .hit) { background: transparent; }
 .booth .final-note, .booth .watch-list .hit { color: var(--booth-positive); }
 .booth .palette-note { color: var(--booth-note); }
+.booth .recap-stories small, .booth .feed-view a { color: var(--booth-accent-text); }
 .booth :is(.score-team strong,.score-value,.watch-list strong,details summary) { color: var(--ink); }
 .booth .score-value { font-size: var(--booth-score-size); }
 .studio.booth svg[role=group] text { fill: var(--booth-text); }
@@ -258,6 +259,13 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 .booth-score-sources { grid-column: 1/-1; gap: var(--booth-space-1) var(--booth-space-2); font-size: var(--booth-type-numeric-small); color: var(--muted); }
 .booth-probability { display: grid; font-size: var(--booth-type-numeric-small); color: var(--muted); }
 .booth-probability b, .booth-game-clock { color: var(--ink); }
+.booth-final-confirmed {
+  color: var(--booth-positive);
+  background: var(--booth-surface-raised);
+  padding: var(--booth-space-1) var(--booth-space-2);
+  border-radius: var(--booth-radius-pill);
+}
+.booth .booth-color-note { margin: var(--booth-space-1) 0 0; }
 .booth-strip-actions button { margin: 0; }
 .booth-console-shell .tabs { margin: 0; }
 .booth-columns {

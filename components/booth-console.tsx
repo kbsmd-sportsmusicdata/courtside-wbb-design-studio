@@ -4,7 +4,7 @@ import { boothResponsiveCss } from './booth-theme';
 import { GameOptionView, type GameOptionViewData } from './game-option';
 import { TeamMark, type TeamBranding } from './team-branding';
 import { boothDroughts, boothEdge, boothFoulWatch, boothFreshness, boothPeriodLabel } from '../lib/booth.mjs';
-import { number, percent } from '../lib/display.mjs';
+import { number, percent, winProbabilityPercent } from '../lib/display.mjs';
 
 type TeamIdentity = {team_id: string; team: string; shortName: string};
 type StatKey = 'fgm' | 'fga' | 'tpm' | 'tpa' | 'ftm' | 'fta' | 'efg_pct' | 'ts_pct' | 'tov_rate'
@@ -21,10 +21,10 @@ type Model = {
 };
 type Score = {
   teams: (TeamIdentity & {pts: number | null; lines: number[]; home_away: string})[];
-  status: {period: number; label: string}; source: string; fetchedAt: number;
+  status: {period: number; label: string; state: string}; source: string; fetchedAt: number;
 } | null;
 type Source = {fetchedAt?: number; error?: string};
-type Feed = {scoreboard?: Source; summary?: Source; scoreUpdating?: boolean; boxUpdating?: boolean; scoresDiffer?: boolean; busy?: boolean};
+type Feed = {scoreboard?: Source; summary?: Source; scoreUpdating?: boolean; boxUpdating?: boolean; scoresDiffer?: boolean; busy?: boolean; final?: boolean};
 type SlateGame = GameOptionViewData & {ranked: boolean};
 type PanelStatus = ReturnType<typeof boothFreshness>;
 type SlotKind = 'comparison' | 'spotlight' | 'full';
@@ -55,15 +55,17 @@ export function BoothSlot({kind, children}: {kind: SlotKind; children?: ReactNod
   return children ? <div className={`booth-slot booth-slot-${kind}`}>{children}</div> : null;
 }
 
-export function BoothScoreStrip({score, state, now, branding, model, refresh, exit}: {
+export function BoothScoreStrip({score, state, now, branding, model, refresh, exit, colorNotice}: {
   score: Score; state: Feed | null; now: number; branding: TeamBranding; model: Model | null;
-  refresh: () => void; exit: () => void;
+  refresh: () => void; exit: () => void; colorNotice?: string | null;
 }) {
-  const scoreboard = boothFreshness(state?.scoreboard?.fetchedAt, now);
-  const summary = boothFreshness(state?.summary?.fetchedAt, now);
-  const displayLate = boothFreshness(score?.fetchedAt, now);
+  const final = !!state?.final;
+  const scoreboard = boothFreshness(state?.scoreboard?.fetchedAt, now, final);
+  const summary = boothFreshness(state?.summary?.fetchedAt, now, final);
+  const displayFreshness = boothFreshness(score?.fetchedAt, now, final);
+  const finalPending = !final && score?.status.state === 'post';
   const probability = model?.winProbability;
-  return <section className="booth-score-strip" aria-label="Game score">
+  return <div className="booth-score-area"><section className="booth-score-strip" aria-label="Game score">
     <div className="booth-score-teams">
       {score?.teams.map(team => <div className="booth-score-team" key={team.team_id}
         style={{'--team-mark': branding.get(team.team_id)?.accent} as CSSProperties}>
@@ -71,10 +73,11 @@ export function BoothScoreStrip({score, state, now, branding, model, refresh, ex
         <span>{team.team}</span><strong className="score-value">{number(team.pts)}</strong>
       </div>)}
       {!score && <span className="booth-muted">Score unavailable.</span>}
-      {score && <strong className="booth-game-clock">{score.status.label}</strong>}
+      {final ? <strong className="booth-final-confirmed">Final confirmed</strong> :
+        score && <strong className="booth-game-clock">{score.status.label}</strong>}
       {probability && score && <div className="booth-probability">
         <span>Win probability</span>
-        <b>{score.teams.map(team=>`${team.team} ${percent(team.home_away === 'home' ? probability.home : probability.away)}`).join(' · ')}</b>
+        <b>{score.teams.map(team=>`${team.team} ${winProbabilityPercent(team.home_away === 'home' ? probability.home : probability.away, final)}`).join(' · ')}</b>
       </div>}
     </div>
     <div className="booth-strip-actions">
@@ -85,11 +88,11 @@ export function BoothScoreStrip({score, state, now, branding, model, refresh, ex
       <span>Scoreboard · {feedAge(state?.scoreboard, now)}</span>
       <span>Summary · {feedAge(state?.summary, now)}</span>
       {score?.source === 'summary' && <span>Score source · Summary fallback</span>}
-      {(late(scoreboard) || late(summary) || late(displayLate) || state?.scoreUpdating) && <Updating/>}
+      {(late(scoreboard) || late(summary) || late(displayFreshness) || state?.scoreUpdating || state?.scoresDiffer || finalPending) && <Updating/>}
       {state?.scoresDiffer && <span role="status">Scores differ between feeds. Box stats are catching up.</span>}
-      {(scoreboard === 'delayed' || summary === 'delayed' || displayLate === 'delayed') && <strong role="status">Feed delayed</strong>}
+      {(scoreboard === 'delayed' || summary === 'delayed' || displayFreshness === 'delayed') && <strong role="status">Feed delayed</strong>}
     </div>
-  </section>;
+  </section>{colorNotice && <p className="palette-note booth-color-note">{colorNotice}</p>}</div>;
 }
 
 type Metric = {label: string; key: string; read: (team: Team | undefined) => [number | null, string]};
@@ -207,11 +210,11 @@ type ConsoleProps = {
   events: SlateGame[]; eventId: string; date: string;
   choose: (id: string) => void; changeDate: (date: string) => void; renderSpotlight: (updating: boolean, extra: ReactNode) => ReactNode;
   refresh: () => void; exit: () => void; navigation: ReactNode; variables?: CSSProperties;
-  excluded?: boolean; comparisonExtra?: ReactNode; spotlightExtra?: ReactNode; fullWidthExtra?: ReactNode;
+  excluded?: boolean; colorNotice?: string | null; comparisonExtra?: ReactNode; spotlightExtra?: ReactNode; fullWidthExtra?: ReactNode;
 };
 
 export function BoothConsole({model, box, score, state, now, branding, events, eventId, date,
-  choose, changeDate, renderSpotlight, refresh, exit, navigation, variables, excluded,
+  choose, changeDate, renderSpotlight, refresh, exit, navigation, variables, excluded, colorNotice,
   comparisonExtra, spotlightExtra, fullWidthExtra}: ConsoleProps) {
   const [filter,setFilter] = useState<Filters>('All');
   const filtered = events.filter(event=>{
@@ -220,10 +223,12 @@ export function BoothConsole({model, box, score, state, now, branding, events, e
     return event.state === (filter === 'Live' ? 'in' : 'post');
   });
   const picked = events.find(event=>event.id === eventId);
-  const summaryLate = late(boothFreshness(state?.summary?.fetchedAt, now));
-  const scoreLate = late(boothFreshness(score?.fetchedAt, now)) || !!state?.scoreUpdating;
+  const final = !!state?.final;
+  const summaryLate = late(boothFreshness(state?.summary?.fetchedAt, now, final));
+  const scoreLate = late(boothFreshness(score?.fetchedAt, now, final)) || !!state?.scoreUpdating;
   const boxUpdating = summaryLate || !!state?.boxUpdating;
-  const droughts: {teamId: string; seconds: number}[] = boothDroughts(model?.teams ?? [],model?.insights.droughts);
+  const finished = final || score?.status.state === 'post';
+  const droughts: {teamId: string; seconds: number}[] = finished ? [] : boothDroughts(model?.teams ?? [],model?.insights.droughts);
   const dateInput = (id: string) => <label htmlFor={id}>Date <input id={id} type="date" value={date} onChange={event=>{if(event.target.value)changeDate(event.target.value)}}/></label>;
   return <div className="studio booth booth-console-shell" style={variables}>
     <style>{boothResponsiveCss}</style>
@@ -232,7 +237,7 @@ export function BoothConsole({model, box, score, state, now, branding, events, e
       {dateInput('booth-rail-date')}
       <div className="booth-filters" aria-label="Filter games">{(['All','Live','Final','Ranked'] as const)
         .map(item=><button key={item} aria-pressed={item === filter} onClick={()=>setFilter(item)}>{item}</button>)}</div>
-      {late(boothFreshness(state?.scoreboard?.fetchedAt,now)) && <Updating/>}
+      {late(boothFreshness(state?.scoreboard?.fetchedAt,now,final)) && <Updating/>}
       <div className="booth-rail-list" tabIndex={0}>
         {filtered.map(event=><GameOptionView key={event.id} game={event} selected={event.id === eventId} choose={choose}/>)}
       </div>
@@ -246,7 +251,7 @@ export function BoothConsole({model, box, score, state, now, branding, events, e
           {events.map(event=><option key={event.id} value={event.id}>{event.label}</option>)}
         </select></div>
       </div>
-      <BoothScoreStrip score={score} state={state} now={now} branding={branding} model={model} refresh={refresh} exit={exit}/>
+      <BoothScoreStrip score={score} state={state} now={now} branding={branding} model={model} refresh={refresh} exit={exit} colorNotice={colorNotice}/>
       {navigation}
       {excluded ? <p className="empty" role="status">Courtside covers D-I vs D-I games only.</p> : <div className="booth-columns">
         <div className="booth-column"><BoothTeamComparison model={box} score={score} branding={branding} updating={boxUpdating}/>

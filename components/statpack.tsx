@@ -16,7 +16,7 @@ export function Table({ headers, children, label, scrollable = false }: { header
     <table aria-label={label}><thead><tr>{headers.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead><tbody>{children}</tbody></table>
   </div>;
 }
-export function SourceStamp({label,source,now}:{label:string,source:any,now:number,final?:boolean}) {const stale=!source?.fetchedAt||now-source.fetchedAt>75000;return <div className={`source-stamp ${source?.error||stale?'warn':''}`}><strong>{label}</strong><span>{source?.fetchedAt?`Fetched ${age(source.fetchedAt,now)}`:'Waiting for feed'}{source?.error?' · Retry pending':stale&&source?.fetchedAt?' · Stale':''}</span></div>;}
+export function SourceStamp({label,source,now,final}:{label:string,source:any,now:number,final?:boolean}) {const stale=!source?.fetchedAt||(!final&&now-source.fetchedAt>75000);return <div className={`source-stamp ${source?.error||stale?'warn':''}`}><strong>{label}</strong><span>{source?.fetchedAt?`Fetched ${age(source.fetchedAt,now)}`:'Waiting for feed'}{source?.error?' · Retry pending':stale&&source?.fetchedAt?' · Stale':''}</span></div>;}
 type ScoreTeamContext = { school: string | null; rank: number | null; conference: string | null; overall: string | null };
 
 function ScoreTeam({ team, brand, context, home = false }: { team: BrandableTeam; brand?: TeamBrand; context?: ScoreTeamContext; home?: boolean }) {
@@ -59,8 +59,8 @@ export function ScorePanel({ score, booth, state, now, branding, teamContext }: 
       </> : <div className="empty">Select a game to load its score and stat pack.</div>}
     </section>
     <div className="sources">
-      <SourceStamp label={score?.source === 'summary' ? 'Score & clock · Summary fallback' : 'Score & clock · Scoreboard'} source={scoreSource} now={now} />
-      <SourceStamp label="Box score & plays · Summary" source={state?.summary} now={now} />
+      <SourceStamp label={score?.source === 'summary' ? 'Score & clock · Summary fallback' : 'Score & clock · Scoreboard'} source={scoreSource} now={now} final={booth&&state?.final} />
+      <SourceStamp label="Box score & plays · Summary" source={state?.summary} now={now} final={booth&&state?.final} />
     </div>
     {state?.scoresDiffer && <div className="warning" role="status">Scores differ between feeds. Box stats are catching up.</div>}
   </>;

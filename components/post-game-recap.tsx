@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { rateNumber } from '../lib/display.mjs';
 import { periodName } from '../lib/game-flow.mjs';
+import { momentum } from '../lib/momentum.mjs';
 import { LeadTracker } from './lead-tracker';
 import { TeamComparison, number, percent } from './statpack';
 import type { TeamBranding } from './team-branding';
@@ -12,20 +13,18 @@ const factors=[
 ];
 function rate(t:any){return 'ppp' in t ? t.ppp : Number.isFinite(t.ppg)&&t.poss_est>0?t.ppg/t.poss_est:null}
 function duration(v:any){return Number.isFinite(v)?Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0'):'—'}
-function scoreLabel(a:number,b:number,teams:any[]){return a===b?'Tied':teams[a>b?0:1].shortName+' by '+Math.abs(a-b)}
 export function PostGameRecap({recaps,branding,context,overview,allPlays,select}:Props){
  const [selected,setSelected]=useState('');
  const entries=Object.entries(recaps);
  const r=(selected && recaps[selected]) || entries.at(-1)?.[1];
  if(!r)return <section className="panel"><h2>Post-game recap</h2><p>The first recap is available after Q1.</p><button onClick={overview}>Live overview</button></section>;
- const {teams,through,final,box}=r,[a,b]=teams;
+ const {teams,through,final,box}=r;
  const color=(i:number)=>branding.get(teams[i].team_id)?.color || '#4f6d7a';
  const label=final?'Final · complete':'Through '+periodName(through);
  const periods=Array.from({length:through},(_,i)=>i);
- let margin:number|null=0;
- const margins=periods.map(i=>margin=margin!==null&&Number.isFinite(a.lines[i])&&Number.isFinite(b.lines[i])?margin+a.lines[i]-b.lines[i]:null);
- const last=margins.at(-1);
  const unavailable='Stats not captured for this quarter';
+ // Ball security and Efficiency stay hidden until they have headline rules.
+ const headline=momentum(r.margin,teams.map((t:{team_id:string})=>({...t,school:context.get(t.team_id)?.school})),{final});
  const provenance=r.stats_source==='rebuilt'?'Rebuilt':r.stats_source==='score_only'?'Score only':null;
  return <section className="post-recap">
  <header className="recap-title">
@@ -42,10 +41,7 @@ export function PostGameRecap({recaps,branding,context,overview,allPlays,select}
  {r.stats_source==='score_only'&&<p className="warning" role="status">{unavailable}</p>}
  <section className="recap-score panel" aria-label="Recap score">{teams.map((t:any,i:number)=>{const ctx=context.get(t.team_id);return <div className={'recap-side side-'+i} key={t.team_id} style={{borderColor:color(i)}}><small>{[i?'Home':'Away',ctx?.conference,ctx?.overall].filter(Boolean).join(' · ')}</small><h2>{ctx?.rank?'#'+ctx.rank+' ':''}{t.shortName}</h2><strong>{number(t.ppg)}</strong></div>})}
  <div className="recap-splits"><b>{label}</b><div className="table-scroll"><table aria-label="Recap quarter scores"><thead><tr><th>Team</th>{periods.map(i=><th key={i}>{periodName(i+1)}</th>)}</tr></thead><tbody>{teams.map((t:any)=><tr key={t.team_id}><th>{t.team}</th>{periods.map(i=><td key={i}>{number(t.lines[i])}</td>)}</tr>)}</tbody></table></div></div></section>
- <h2>Storylines for the booth</h2><div className="recap-stories">
- <article className="panel"><small>Momentum</small><h3>{last==null?'Period scoring unavailable':scoreLabel(a.ppg,b.ppg,teams)}</h3><p>{through>=2&&margins[1]!=null?'Halftime: '+scoreLabel(a.lines[0]+a.lines[1],b.lines[0]+b.lines[1],teams)+'. ':''}{periodName(through)} scoring · {number(a.lines.at(-1))}–{number(b.lines.at(-1))}</p></article>
- {box&&<><article className="panel"><small>Ball security</small><h3>{Number.isFinite(a.to)&&Number.isFinite(b.to)?(a.to===b.to?'Even on turnovers':teams[a.to<b.to?0:1].shortName+' committed '+Math.abs(a.to-b.to)+' fewer turnovers'):'Turnover comparison unavailable'}</h3><p>{teams.map((t:any)=>t.team+' '+number(t.to)+' TO · '+percent(t.tov_pct)+' TOV%').join(' / ')}</p></article>
- <article className="panel"><small>Efficiency</small><h3>{rateNumber(rate(a))} vs {rateNumber(rate(b))} points per possession</h3><p>{teams.map((t:any)=>t.team+' '+number(t.poss_est)+' estimated possessions').join(' / ')}</p></article></>}</div>
+ {headline&&<><h2>Storylines for the booth</h2><div className="recap-stories"><article className="panel"><small>Momentum</small><h3>{headline}</h3></article></div></>}
  <div className="recap-columns"><section className="panel"><h2>Team comparison</h2><div className="recap-key">{teams.map((t:any,i:number)=><b key={t.team_id} style={{borderColor:color(i)}}>{t.team}</b>)}</div>{box?<>{factors.map(([name,key])=>{
  const vals=teams.map((t:any)=>key==='ppp'?rate(t):t[key]);const max=Math.max(0,...vals.filter(Number.isFinite));
  const cells=vals.map((v:any)=>key==='ppp'?rateNumber(v):key.endsWith('_pct')?percent(v):number(v));

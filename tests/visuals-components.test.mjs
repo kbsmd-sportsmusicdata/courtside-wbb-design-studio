@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { tsImport } from 'tsx/esm/api';
+import { require as tsRequire } from 'tsx/cjs/api';
 import { adaptSummary } from '../lib/statpack.mjs';
 import { visualInput } from '../lib/visuals/input.mjs';
 import { visualData } from '../lib/visuals/view.mjs';
 import { matchupBranding } from '../lib/team-branding.mjs';
 
-// One import for all of them: several separate tsImport calls here hang the full suite.
-const { StartersBench, PointsByType, UsageEfficiency, ShotDiet } = await tsImport('../components/visuals/index.ts', import.meta.url);
+// tsx's require, not tsImport: a third test file using tsImport hangs the full suite.
+const { StartersBench, PointsByType, UsageEfficiency, ShotDiet } = tsRequire('../components/visuals/index.ts', import.meta.url);
 
 const read = path => JSON.parse(fs.readFileSync(new URL(path, import.meta.url)));
 const load = id => {

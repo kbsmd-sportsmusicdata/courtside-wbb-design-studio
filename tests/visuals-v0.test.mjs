@@ -190,3 +190,27 @@ test('real Q1 rebuilt recaps include all qualified players, and Q3 retains subst
     }
   }
 });
+
+test('missing team counts stay out of dependent rates', () => {
+  for (const [stat, affected] of [
+    ['fieldGoalsMade-fieldGoalsAttempted', ['usg_pct', 'ast_pct']],
+    ['freeThrowsMade-freeThrowsAttempted', ['usg_pct']],
+    ['defensiveRebounds', ['dreb_pct']],
+    ['offensiveRebounds', ['dreb_pct']],
+  ]) {
+    const raw = read('./fixtures/visuals/401915894.json');
+    for (const team of raw.boxscore.teams) team.statistics = team.statistics.filter(entry => entry.name !== stat);
+    const result = gameVisuals(visualInput(adaptSummary(raw), raw), raw.plays).players['5109985'];
+    for (const rate of affected) assert.equal(result.rates[rate], null, `${stat}: ${rate}`);
+  }
+});
+
+test('a rebuilt snapshot marks fast break and turnover points as missing', async () => {
+  const {periodRecaps} = await import('../lib/period-recap.mjs');
+  const raw = read('./fixtures/visuals/401915894.json');
+  const snapshot = periodRecaps(adaptSummary(raw), true)['401915894_Q3'];
+  const types = gameVisuals(visualInput(snapshot, raw), raw.plays, 3).V2_points_by_type;
+  for (const team of ['IUIN', 'SDST']) {
+    assert.deepEqual([types[team].fast_break, types[team].off_turnovers], [null, null], team);
+  }
+});

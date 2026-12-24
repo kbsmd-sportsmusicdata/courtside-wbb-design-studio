@@ -103,7 +103,39 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 .h2h tbody th{font-weight:500}.h2h .edge{background:#e6edef;font-weight:800;border-bottom:3px solid}
 .subviews{margin:10px 0 16px}.studio .content>.panel{margin-bottom:16px}.studio svg[role=group]{width:100%;max-height:420px}.studio svg[role=group] text{font:12px Inter,system-ui,sans-serif;fill:#344e5b}.studio svg g[role=button]{cursor:pointer}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;margin-top:16px}.flow>div{background:var(--soft);padding:14px;border-radius:5px}.flow strong,.flow span{display:block}.flow strong{font-size:24px}
-.studio.booth{--ink:#e8edf0;--line:#41596a;--soft:#233947;--muted:#c2d3dc;background:#0e1822;color:var(--ink)}.booth :is(.panel,.score-panel,.tabs,.toolbar){background:#162633;color:#e8edf0;border-color:#41596a}.booth :is(th,td,select,button,.current-run,.h2h .edge,.game-state,.source-stamp,.final-note,.note,.player-team-heading){background:#213848;color:#e8edf0}.booth .score-team strong,.booth .score-value,.booth .score-team-details span{color:#e8edf0}
+/* The Booth palette is supplied by design/tokens.json. */
+.studio.booth {
+  --ink: var(--booth-text);
+  --line: var(--booth-border);
+  --soft: var(--booth-surface-raised);
+  --muted: var(--booth-text-muted);
+  background: var(--booth-page);
+  color: var(--ink);
+}
+.booth :is(.panel,.score-panel,.toolbar,th,td,button,select,input,.source-stamp,.player-team-heading,.watch-list > div) {
+  background: var(--booth-surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.studio.booth :is(.tabs,.sidebar,.booth-rail) { background: var(--booth-rail); border-color: var(--line); }
+.booth :is(.tabs .active,.subviews [aria-pressed=true],.booth-filters [aria-pressed=true]) {
+  background: var(--booth-border);
+  color: white;
+}
+.booth input[type=date] { color-scheme: dark; }
+.booth input::placeholder, .booth :is(.note,.muted,.score-team-details span,.sidebar-note,.sidebar-foot) { color: var(--muted); }
+.booth :is(.note,.muted,.final-note,.watch-list .hit) { background: transparent; }
+.booth .final-note, .booth .watch-list .hit { color: var(--booth-positive); }
+.booth .palette-note { color: var(--booth-note); }
+.booth :is(.score-team strong,.score-value,.watch-list strong,details summary) { color: var(--ink); }
+.booth .score-value { font-size: var(--booth-score-size); }
+.studio.booth svg[role=group] text { fill: var(--booth-text); }
+.booth svg[role=group] path { stroke: var(--booth-border); }
+.booth :is(.booth-rail-list .game-option,.sidebar .game-option) { border-color: var(--line); background: var(--booth-surface); color: var(--ink); }
+.booth :is(.booth-rail-list .game-option.selected,.sidebar .game-option.selected) { background: var(--booth-surface-raised); color: var(--ink); }
+.booth .booth-updating { background: var(--booth-border); color: var(--booth-note); }
+.booth .booth-bonus { color: var(--booth-positive); }
+
 @media(max-width:760px){.studio main{padding:0 12px}.studio .toolbar{margin:0 -12px 12px;padding:10px 12px}.studio .toolbar-actions{width:100%;margin:0;gap:5px}.studio .toolbar-actions>*{flex:1 1 auto}.studio .mirror{grid-template-columns:1fr 1fr;gap:8px}.studio .h2h{grid-column:1/-1;grid-row:1}.studio .panel{padding:12px}.studio .score-panel{padding:14px 8px}.studio .tabs button{min-height:44px}.studio .tabs{overflow:visible}}
 @font-face {
   font-family: 'Inter';
@@ -140,7 +172,7 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 
 .studio-wordmark,.studio .score-value,.studio .leaders b,.flow strong{font-family:Montserrat,system-ui,sans-serif}.studio h2,.studio .score-team strong{font-family:Oswald,sans-serif;letter-spacing:.01em}
 .studio td{font-family:'JetBrains Mono',monospace}.calls{margin:16px 0}.calls>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.calls button{text-align:left;border-left:3px solid #b8956a}.calls small{display:block;font-weight:500;margin-bottom:5px}
-.studio .hero-quarters{grid-column:1/-1;justify-self:center;max-width:100%;overflow:auto}.hero-quarters table{width:auto}.hero-quarters td,.hero-quarters th{padding:3px 10px;text-align:center}.booth .score-panel{padding-block:8px}.booth .score-value{font-size:32px}.booth .overview-grid{grid-template-columns:1fr 1fr}
+.studio .hero-quarters{grid-column:1/-1;justify-self:center;max-width:100%;overflow:auto}.hero-quarters table{width:auto}.hero-quarters td,.hero-quarters th{padding:3px 10px;text-align:center}.booth .score-panel{padding-block:8px}.booth .overview-grid{grid-template-columns:1fr 1fr}
 @media(max-width:700px){.booth .overview-grid{grid-template-columns:1fr}.hero-quarters td,.hero-quarters th{padding:3px 5px}}
 .console-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}.console-grid>.panel:last-child{grid-column:1/-1}.fullbox{margin:12px 0 24px}.fullbox summary{font-weight:700;padding:12px 0}.studio .panel svg[role=group]{display:block;margin:auto}.studio .subviews{margin-top:0}.studio .team-mark{flex-shrink:0}
 @media(max-width:700px){.console-grid{grid-template-columns:1fr}.studio .toolbar-actions button,.studio .toolbar-actions select{min-height:42px}.studio .toolbar-actions{flex-shrink:1}}
@@ -226,7 +258,7 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
   border-inline-start: 5px solid var(--team-mark, var(--muted));
   padding-inline: 8px;
 }
-.booth-score-team .score-value { font-size: var(--booth-score-size, 36px); line-height: 1; }
+.booth-score-team .score-value { font-size: var(--booth-score-size); line-height: 1; }
 .booth-score-sources { grid-column: 1/-1; gap: 4px var(--booth-gap); font-size: 12px; color: var(--muted); }
 .booth-probability { display: grid; font-size: 12px; color: var(--muted); }
 .booth-probability b, .booth-game-clock { color: var(--ink); }

@@ -103,3 +103,40 @@ test('each visual says when the numbers are updating, and a score-only snapshot 
     assert.equal(renderToStaticMarkup(h(component, {data: null, branding, playerId: ''})), '');
   }
 });
+
+test('a recounted quarter with unclear lineups shows no usage, on the tile or the map', () => {
+  const data = rebuilt(3, unclean);
+  assert.equal(data.players.find(player => player.name === 'Destini Craig').usage, null);
+  assert.match(words(render(StatTiles, 'Destini Craig', data)), /—\|Usage\|/);
+});
+
+test('a player with no counted stats on a recounted quarter keeps the photo and position', () => {
+  const brennen = rebuilt(4).players.find(player => player.name === 'Hailee Brennen');
+  assert.equal(brennen.position, 'F');
+  assert.match(brennen.photo, /headshots/);
+});
+
+test('a live quarter with unclear lineups hides the bars instead of blaming minutes', () => {
+  const snapshot = {...periodRecaps(adaptSummary(raw), true)['401915894_Q2'], stats_source: 'live'};
+  const data = visualData(visualInput(snapshot, raw), unclean, 2);
+  assert.equal(render(ScoreBars, 'Brooklyn Meyer', data), '');
+  assert.doesNotMatch(render(PlayerHeader, 'Brooklyn Meyer', data), /STL\/40/);
+});
+
+test('a picked player who is not in the data is not swapped for someone else', () => {
+  for (const component of [PlayerHeader, StatTiles, ScoreBars])
+    assert.equal(renderToStaticMarkup(h(component, {data: final, branding, playerId: 'nobody'})), '');
+  assert.match(renderToStaticMarkup(h(StatTiles, {data: final, branding, playerId: ''})), /Net rating/);
+});
+
+test('photos load only from ESPN and send no referrer', () => {
+  assert.match(render(PlayerHeader, 'Brooklyn Meyer'), /<img[^>]+referrerPolicy="no-referrer"/i);
+  const elsewhere = structuredClone(raw);
+  for (const group of elsewhere.boxscore.players) for (const row of group.statistics[0].athletes)
+    row.athlete.headshot = {href: 'https://example.com/a.png'};
+  assert.doesNotMatch(render(PlayerHeader, 'Brooklyn Meyer', build(elsewhere)), /<img/);
+});
+
+test('the header takes its white from the color block', () => {
+  assert.doesNotMatch(render(PlayerHeader, 'Brooklyn Meyer', final, {branding: new Map()}), /#FFFFFF/i);
+});

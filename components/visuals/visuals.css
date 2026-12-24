@@ -1,7 +1,7 @@
 /* Colors for the visuals (D10). Stage 2 swaps these for design token names. */
 .cv-card {
   --cv-panel: #FFFFFF; --cv-text: #1B3A52; --cv-muted: #4F6D7A; --cv-border: #C5CDD1;
-  --cv-accent-color: #C88F5A; --cv-accent-text: #8A5F35; --cv-neutral: #4F6D7A;
+  --cv-white: #FFFFFF; --cv-accent-color: #C88F5A; --cv-accent-text: #8A5F35; --cv-neutral: #4F6D7A;
 }
 .booth .cv-card {
   --cv-panel: #16293A; --cv-text: #E9EEF0; --cv-muted: #9FB3BD; --cv-border: #22394C;
@@ -85,7 +85,7 @@
 /* V5a player header */
 .cv-player { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .cv-photo { flex: 0 0 auto; width: 88px; height: 88px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--cv-fill); color: var(--cv-ink); font-size: 28px; }
-.cv-photo img { width: 100%; height: 100%; object-fit: cover; background: #FFFFFF; }
+.cv-photo img { width: 100%; height: 100%; object-fit: cover; background: var(--cv-white); }
 .cv-who { flex: 1 1 200px; min-width: 0; }
 .cv-team { margin: 0; color: var(--cv-muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .cv-player h2 { font-size: 26px; line-height: 1.15; text-transform: uppercase; overflow-wrap: anywhere; }

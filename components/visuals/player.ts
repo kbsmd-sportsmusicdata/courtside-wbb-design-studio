@@ -8,5 +8,6 @@ export type PlayerData = {players: Player[]; scoresStarted: boolean};
 /** The screen says which player is picked. */
 export type PlayerProps = {data: PlayerData | null; playerId: string; updating?: boolean};
 
+/** With nobody picked yet, the first player. A pick that isn't in this data shows no one else in its place. */
 export const picked = (data: PlayerData, playerId: string): Player | undefined =>
-  data.players.find(player => player.id === playerId) ?? data.players[0];
+  playerId ? data.players.find(player => player.id === playerId) : data.players[0];

@@ -16,7 +16,7 @@ function Photo({src, name}: {src: string | null; name: string}) {
   const check = (image: HTMLImageElement | null) => { if (image?.complete && !image.naturalWidth) setFailed(true); };
   return <span className="cv-photo">{src && !failed
     // eslint-disable-next-line @next/next/no-img-element
-    ? <img ref={check} src={src} alt="" onError={() => setFailed(true)}/>
+    ? <img ref={check} src={src} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)}/>
     : <b aria-hidden="true">{initials(name)}</b>}</span>;
 }
 
@@ -25,7 +25,7 @@ export function PlayerHeader({data, branding, playerId, updating}: PlayerProps &
   if (!player) return null;
   const chips = player.chips;
   return <section className="cv-card cv-player" aria-label="Player header" style={{...teamStyle(branding, player.team_id),
-    ['--cv-ink' as string]: branding.get(player.team_id)?.ink ?? '#FFFFFF'}}>
+    ['--cv-ink' as string]: branding.get(player.team_id)?.ink ?? 'var(--cv-white)'}}>
     <Photo key={player.photo ?? player.id} src={player.photo} name={player.name}/>
     <div className="cv-who">
       <p className="cv-team">{[player.teamName, POSITIONS[player.position] ?? player.position].filter(Boolean).join(' • ')}</p>

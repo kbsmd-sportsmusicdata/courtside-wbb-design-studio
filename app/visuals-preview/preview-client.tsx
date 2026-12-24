@@ -2,6 +2,7 @@
 import { useState, type ComponentProps } from 'react';
 import { PointsByType, ShotDiet, StartersBench, UsageEfficiency } from '../../components/visuals';
 import type { TeamBrand } from '../../components/team-branding';
+import { boothVariables } from '../../components/booth-theme';
 import '../../components/visuals/visuals.css';
 
 // One state's data feeds all four visuals.
@@ -23,7 +24,7 @@ export function PreviewClient({games}: {games: Game[]}) {
   const choices = (name: string, labels: string[], active: number, choose: (i: number) => void) =>
     <div className="cvp-choices" role="group" aria-label={name}>{labels.map((label, i) =>
       <button type="button" key={label} aria-pressed={i === active} onClick={() => choose(i)}>{label}</button>)}</div>;
-  return <div className={`studio ${booth ? 'booth' : ''}`}>
+  return <div className={`studio ${booth ? 'booth' : ''}`} style={booth ? boothVariables : undefined}>
     <style>{`.cvp{max-width:960px;margin:0 auto;padding:16px 12px;display:grid;gap:16px;min-width:0}
       .cvp>*{min-width:0}.cvp-choices{display:flex;flex-wrap:wrap;gap:6px}
       .cvp-choices button[aria-pressed=true]{outline:3px solid #C88F5A}`}</style>

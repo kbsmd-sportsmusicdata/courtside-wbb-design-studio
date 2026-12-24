@@ -20,6 +20,12 @@ export const boothResponsiveCss = `
 html:has(.booth-console-shell), body:has(.booth-console-shell) {
   background: ${tokens.color.booth.page.value};
 }
+@media (width >= ${tokens.layout['booth-rail-breakpoint']}) {
+  /* The three columns take the whole first screen; the full-width slot follows below and scrolls into view. */
+  .booth-console-shell .booth-columns { grid-template-rows: minmax(100%, max-content) max-content; overflow-y: auto; }
+  /* The play feed scrolls inside its column, so it must not set the row's height. */
+  .booth-console-shell .booth-play-column { contain: size; }
+}
 @media (width < ${tokens.layout['booth-rail-breakpoint']}) {
   .studio.booth-console-shell { display: block; height: auto; min-height: 100dvh; }
   .booth-console-shell .booth-main { display: flex; flex-direction: column; }

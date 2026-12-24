@@ -267,3 +267,13 @@ test('Booth foul watch follows the displayed quarter when the summary is a quart
   assert.match(caughtUp,/1(<!-- -->)? team fouls/);
   assert.doesNotMatch(caughtUp,/booth-bonus/);
 });
+
+test('Booth puts Runs and droughts under the comparison slot so filled columns fit one screen', () => {
+  const html=renderToStaticMarkup(h(BoothConsole,{
+    model:null,box:null,score:null,state:{},now:0,branding,events:[],eventId,date:'2026-11-17',navigation:null,
+    comparisonExtra:'comparison-marker',choose:()=>{},changeDate:()=>{},refresh:()=>{},exit:()=>{},renderSpotlight:()=>null,
+  }));
+  const order=['aria-label="Team comparison"','comparison-marker','aria-label="Runs and droughts"','aria-label="Quarter splits"']
+    .map(text=>html.indexOf(text));
+  assert.ok(order.every((at,i)=>at>=0&&(!i||at>order[i-1])),String(order));
+});

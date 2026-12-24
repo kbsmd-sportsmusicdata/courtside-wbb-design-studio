@@ -255,10 +255,10 @@ export function BoothConsole({model, box, score, state, now, branding, events, e
       {navigation}
       {excluded ? <p className="empty" role="status">Courtside covers D-I vs D-I games only.</p> : <div className="booth-columns">
         <div className="booth-column"><BoothTeamComparison model={box} score={score} branding={branding} updating={boxUpdating}/>
-          <BoothSlot kind="comparison">{comparisonExtra}</BoothSlot></div>
+          <BoothSlot kind="comparison">{comparisonExtra}</BoothSlot>
+          <BoothMomentum model={model} updating={summaryLate}/></div>
         <div className="booth-column">
           <BoothQuarterSplits score={score} branding={branding} updating={scoreLate}/>
-          <BoothMomentum model={model} updating={summaryLate}/>
           {box ? renderSpotlight(boxUpdating,<BoothSlot kind="spotlight">{spotlightExtra}</BoothSlot>) :
             <Panel title="Player spotlight" updating={boxUpdating}><p className="booth-muted">Player box score unavailable.</p>
               <BoothSlot kind="spotlight">{spotlightExtra}</BoothSlot></Panel>}

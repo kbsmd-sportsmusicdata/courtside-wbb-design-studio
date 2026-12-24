@@ -1,10 +1,15 @@
 "use client";
 import { useState } from 'react';
-import { EXPORT_SIZES, drawExport } from '../lib/export-image.mjs';
+import type { CSSProperties } from 'react';
+import tokens from '../design/tokens.json';
+import { EXPORT_SIZES, drawExport, editedHeadline } from '../lib/export-image.mjs';
 
 type ExportTeam = {team_id: string; school?: string; team: string; logoUrl: string | null; logo: HTMLImageElement | null};
 export type ExportSpec = {kind: 'tracker' | 'margin'; teams: ExportTeam[]; state: string; date: string; headline: string; series?: unknown; breakdown?: unknown};
 export type ExportRecord = (entry: {size: string; gameState: string; clock: string}) => void;
+
+const {light} = tokens.color;
+const panelColors = {'--panel-bg': light.surface.value, '--panel-ink': light.text.value, '--panel-line': light.border.value} as CSSProperties;
 
 const HANDLE_KEY = 'courtside.handle';
 const savedHandle = () => { try { return window.localStorage.getItem(HANDLE_KEY) ?? ''; } catch { return ''; } };
@@ -37,10 +42,10 @@ async function render(spec: ExportSpec & {handle: string; size: (typeof EXPORT_S
 export function ExportButton({spec, clock, record, label}: {spec: ExportSpec; clock: string; record: ExportRecord; label: string}) {
   const [open, setOpen] = useState(false);
   const [size, setSize] = useState(EXPORT_SIZES[0].key);
-  const [typed, setTyped] = useState<string | null>(null);
+  const [typed, setTyped] = useState<{text: string; key: string} | null>(null);
   const [handle, setHandle] = useState('');
   const [notice, setNotice] = useState('');
-  const headline = typed ?? spec.headline;
+  const headline = editedHeadline(typed, spec);
   const chosen = EXPORT_SIZES.find(entry => entry.key === size)!;
 
   function toggle() {
@@ -72,10 +77,10 @@ export function ExportButton({spec, clock, record, label}: {spec: ExportSpec; cl
 
   return <div className="export">
     <button type="button" aria-expanded={open} aria-label={`Export the ${label}`} onClick={toggle}>Export</button>
-    {open && <div className="export-panel">
+    {open && <div className="export-panel" style={panelColors}>
       <label>Size<select value={size} onChange={event => setSize(event.target.value)}>
         {EXPORT_SIZES.map(entry => <option key={entry.key} value={entry.key}>{entry.label}</option>)}</select></label>
-      <label>Headline<textarea rows={2} value={headline} onChange={event => setTyped(event.target.value)}/></label>
+      <label>Headline<textarea rows={2} value={headline} onChange={event => setTyped(editedHeadline.keep(event.target.value, spec))}/></label>
       <label>Your handle<input value={handle} placeholder="@yourname" onChange={event => changeHandle(event.target.value)}/></label>
       {!handle.trim() && <p>Add your handle to export. It’s saved on this device.</p>}
       <div className="export-actions">

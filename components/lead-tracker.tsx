@@ -1,10 +1,12 @@
 "use client";
 import { useCallback, useId, useState } from 'react';
 import type { ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { periodEnd, periodName } from '../lib/game-flow.mjs';
 import { marginStats } from '../lib/margin.mjs';
 import { trackerPlot, trackerTiles } from '../lib/tracker-view.mjs';
 import { readableText } from '../lib/team-colors.mjs';
+import tokens from '../design/tokens.json';
 
 type Team = {team_id: string; team: string; home_away: string; largest_lead?: number | null; lead_changes?: number | null};
 type Tile = 'largest' | 'closest' | 'changes' | 'drought';
@@ -83,17 +85,18 @@ export function LeadTracker({series, teams, colors, updating, surface = 'light',
         })}
         <text className="lead-strong" x={PAD.left + 6} y={PAD.top + 14} style={{fill: readableText(colors[home.team_id], surface)}}>{home.team} lead ↑</text>
         <text className="lead-strong" x={PAD.left + 6} y={PAD.top + inner.height - 40} style={{fill: readableText(colors[away.team_id], surface)}}>{away.team} lead ↓{low ? '' : ' (never happened)'}</text>
-        {largest && <><circle className="lead-dot" cx={x(largest.t)} cy={largestY} r="4.5"/>
+        {largest && <><circle className="lead-dot" fill={tokens.color.light.accent.value} cx={x(largest.t)} cy={largestY} r="4.5"/>
           <text className="lead-callout" {...callout(largest.t, largestText)} y={largestY + (largest.margin > 0 ? -8 : 18)}>{largestText}</text></>}
-        {closest && <><circle className="lead-dot" cx={x(closest.t)} cy={closestY} r="4.5"/>
+        {closest && <><circle className="lead-dot" fill={tokens.color.light.accent.value} cx={x(closest.t)} cy={closestY} r="4.5"/>
           <text className="lead-callout" {...callout(closest.t, closest.text)} y={closestY + 18}>{closest.text}</text></>}
-        <circle className="lead-dot" cx={x(series.through)} cy={y(view.endMargin)} r="4.5"/>
+        <circle className="lead-dot" fill={tokens.color.light.accent.value} cx={x(series.through)} cy={y(view.endMargin)} r="4.5"/>
         <text className="lead-callout" x={width - PAD.right} y="14" textAnchor="end">{endLabel}</text>
       </svg>
     </div>;
   }
 
-  return <section className="lead-tracker" aria-label="Lead tracker">
+  return <section className="lead-tracker" aria-label="Lead tracker"
+    style={{'--lead-surface': tokens.color[surface === 'dark' ? 'booth' : 'light'].surface.value} as CSSProperties}>
     {(heading || updating || action) && <div className="lead-head">{heading && <h2>Lead tracker</h2>}{updating && <span className="warning" role="status">Updating</span>}{action}</div>}
     {chart}
     {shownTiles.length > 0 && <ul className="lead-tiles">{shownTiles.map(tile =>

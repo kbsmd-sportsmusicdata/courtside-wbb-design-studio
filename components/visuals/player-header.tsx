@@ -4,6 +4,7 @@ import type { TeamBranding } from '../team-branding';
 import { number } from '../../lib/display.mjs';
 import { initials } from '../../lib/visuals/format.mjs';
 import { teamStyle } from './card';
+import { visualColors } from './theme';
 import { picked, type PlayerProps } from './player';
 
 const POSITIONS: Record<string, string> = {G: 'Guard', F: 'Forward', C: 'Center'};
@@ -24,7 +25,7 @@ export function PlayerHeader({data, branding, playerId, updating}: PlayerProps &
   const player = data && picked(data, playerId);
   if (!player) return null;
   const chips = player.chips;
-  return <section className="cv-card cv-player" aria-label="Player header" style={{...teamStyle(branding, player.team_id),
+  return <section className="cv-card cv-player" aria-label="Player header" style={{...visualColors, ...teamStyle(branding, player.team_id),
     ['--cv-ink' as string]: branding.get(player.team_id)?.ink ?? 'var(--cv-white)'}}>
     <Photo key={player.photo ?? player.id} src={player.photo} name={player.name}/>
     <div className="cv-who">

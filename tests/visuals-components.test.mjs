@@ -77,8 +77,8 @@ test('V6c draws 13 selectable players, counts the rest and marks the Updating ba
 
 test('V6h writes each share with makes and attempts', () => {
   for (const [id, expected] of [
-    ['401915894', [['IUIN','Rim 50% · 11-25','Midrange 4% · 0-2','3 46% · 8-23'], ['SDST','Rim 44% · 15-26','Midrange 14% · 2-8','3 42% · 9-25']]],
-    ['401918851', [['FGCU','Rim 37% · 9-22','Midrange 17% · 3-10','3 47% · 7-28'], ['SC','Rim 43% · 24-39','Midrange 33% · 15-30','3 24% · 8-22']]],
+    ['401915894', [['IU Indianapolis','Rim 50% · 11-25','Midrange 4% · 0-2','3 46% · 8-23'], ['South Dakota State','Rim 44% · 15-26','Midrange 14% · 2-8','3 42% · 9-25']]],
+    ['401918851', [['Florida Gulf Coast','Rim 37% · 9-22','Midrange 17% · 3-10','3 47% · 7-28'], ['South Carolina','Rim 43% · 24-39','Midrange 33% · 15-30','3 24% · 8-22']]],
   ]) {
     const html = render(ShotDiet, load(id));
     assert.deepEqual(rows(html).slice(1), expected.map(([team, ...zones]) =>

@@ -15,11 +15,11 @@ export function MirroredBars({teams, branding, rows}: {teams: Team[]; branding: 
   };
   return <div className="cv-mirror">
     <div className="cv-mirror-row cv-mirror-head">
-      <span className="cv-away-name" style={teamStyle(branding, away.team_id)}>{away.team}</span><span/>
-      <span className="cv-home-name" style={teamStyle(branding, home.team_id)}>{home.team}</span>
+      <span className="cv-away-name" style={teamStyle(branding, away.team_id)}>{away.school}</span><span/>
+      <span className="cv-home-name" style={teamStyle(branding, home.team_id)}>{home.school}</span>
     </div>
     {rows.map(row => <div className="cv-mirror-row" key={row.label} role="group"
-      aria-label={`${row.label}: ${away.team} ${row.text[0]}, ${home.team} ${row.text[1]}`}>
+      aria-label={`${row.label}: ${away.school} ${row.text[0]}, ${home.school} ${row.text[1]}`}>
       {side(row, 0)}
       <span className="cv-label">{row.label}{row.note && <small>{row.note}</small>}</span>
       {side(row, 1)}

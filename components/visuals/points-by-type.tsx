@@ -19,7 +19,7 @@ export function PointsByType({data, branding, updating}: {data: Data | null; bra
       return {label, note, values, text: values.map(number), max};
     })}/>
     <p className="cv-note">These overlap, so they don&apos;t add up to the final score.</p>
-    <ShowNumbers head={['Points', ...teams.map(team => team.team)]}
+    <ShowNumbers head={['Points', ...teams.map(team => team.school)]}
       rows={TYPES.map(([label, key]) => [label, ...teams.map(team => number(read(team, key)))])}/>
   </Card>;
 }

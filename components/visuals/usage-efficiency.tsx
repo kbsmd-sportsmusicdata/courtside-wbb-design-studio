@@ -55,11 +55,11 @@ export function UsageEfficiency({data, branding, updating, selectedId, onSelect}
   const drawn = [...bubbles].sort((a, b) => b.size - a.size);
   const shown = bubbles.find(bubble => bubble.id === active);
   const selected = selectedId ?? picked;
-  const teamName = (id: string) => data.teams.find(team => team.team_id === id)?.team ?? '';
+  const teamName = (id: string) => data.teams.find(team => team.team_id === id)?.school ?? '';
   return <Card title="Usage vs efficiency" updating={updating}>
     <div className="cv-legend">{data.teams.map((team, i) => <span key={team.team_id} style={teamStyle(branding, team.team_id)}>
       <i className={`cv-mark ${i ? 'cv-diamond' : 'cv-circle'}`}/><TeamMark team={team} brand={branding.get(team.team_id)} compact/>
-      {team.team} {i ? 'diamonds' : 'circles'}</span>)}<span className="cv-muted">Size: minutes</span></div>
+      {team.school} {i ? 'diamonds' : 'circles'}</span>)}<span className="cv-muted">Size: minutes</span></div>
     <div className="cv-plot" ref={plot} style={{height}}>
       {points.length > 0 && <>
         <div className="cv-area" style={{left: PAD.left, top: PAD.top, width: inner.width, height: inner.height}}>

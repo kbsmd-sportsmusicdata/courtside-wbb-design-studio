@@ -22,13 +22,13 @@ export function ShotDiet({data, branding, updating}: {data: Data | null; brandin
   if (rows.every(row => !row.total)) return null;
   return <Card title="Shot diet" updating={updating}>
     {rows.map(({team, total, zones}) => <div className="cv-diet" key={team.team_id} style={teamStyle(branding, team.team_id)}>
-      <div className="cv-diet-team"><TeamMark team={team} brand={branding.get(team.team_id)} compact/><b>{team.team}</b>
+      <div className="cv-diet-team"><TeamMark team={team} brand={branding.get(team.team_id)} compact/><b>{team.school}</b>
         {team.fga !== null && team.fga !== total && <span className="cv-muted">From {total} of {team.fga} shots</span>}</div>
       <div className="cv-stack" aria-hidden="true">{zones.map((zone, i) => zone.share > 0 &&
         <span key={zone.label} className={`cv-zone-${i}`} style={{width: `${100 * zone.share}%`}}/>)}</div>
       <ul className="cv-key">{zones.map((zone, i) => <li key={zone.label}><i className={`cv-zone-${i}`}/>{`${zone.label} ${zone.text}`}</li>)}</ul>
     </div>)}
     <ShowNumbers head={['Team', ...ZONES.map(([label]) => label)]}
-      rows={rows.map(({team, zones}) => [team.team, ...zones.map(zone => zone.text)])}/>
+      rows={rows.map(({team, zones}) => [team.school, ...zones.map(zone => zone.text)])}/>
   </Card>;
 }

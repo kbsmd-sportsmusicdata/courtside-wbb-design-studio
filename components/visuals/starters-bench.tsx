@@ -33,7 +33,7 @@ export function StartersBench({data, branding, updating}: {data: Data | null; br
     </div>)}</div>
     <p className="cv-note">Compare bars within a row, not between rows.</p>
     <p className="cv-note">Team rebounds and team turnovers aren&apos;t credited to a player, so these can add up to less than the team total.</p>
-    <ShowNumbers head={['Stat', ...teams.flatMap(team => GROUPS.map(([, title]) => `${team.team} ${title.toLowerCase()}`))]}
+    <ShowNumbers head={['Stat', ...teams.flatMap(team => GROUPS.map(([, title]) => `${team.school} ${title.toLowerCase()}`))]}
       rows={STATS.map(([label, key]) => [label,
         ...teams.flatMap(team => GROUPS.map(([group]) => write(key, groups[team.team][group][key])))])}/>
   </Card>;

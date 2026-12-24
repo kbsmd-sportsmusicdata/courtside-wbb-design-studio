@@ -6,7 +6,8 @@ import { tsImport } from 'tsx/esm/api';
 import { LivePoller } from '../lib/poller.mjs';
 import { adaptSummary } from '../lib/statpack.mjs';
 
-const { ScorePanel, QuarterSplits } = await tsImport('../components/statpack.tsx', import.meta.url);
+const { ScorePanel, Spotlight } = await tsImport('../components/statpack.tsx', import.meta.url);
+const { BoothScoreStrip, BoothQuarterSplits, BoothTeamComparison, BoothSlot } = await tsImport('../components/booth-console.tsx', import.meta.url);
 const { HeadToHead } = await tsImport('../components/design-studio.tsx', import.meta.url);
 const eventId = '401918851';
 const status = (period = 3, clock = '7:33') => ({
@@ -49,19 +50,23 @@ const notice = 'Scores differ between feeds. Box stats are catching up.';
 function render(state, booth = true) {
   const model = state.boxSummary ? adaptSummary(state.boxSummary) : null;
   const shared = {score: state.score, boxUpdating: state.boxUpdating, branding};
-  const header = renderToStaticMarkup(h(ScorePanel, {
-    ...shared, state, now: state.scoreboard.fetchedAt, booth, teamContext: new Map()
-  }));
-  const split = renderToStaticMarkup(h(QuarterSplits, {teams: state.score?.teams ?? [], branding}));
-  const points = renderToStaticMarkup(h(HeadToHead, {...shared, model}));
+  const header = renderToStaticMarkup(booth ? h(BoothScoreStrip, {
+    ...shared, state, now: state.scoreboard.fetchedAt, model, refresh: () => {}, exit: () => {},
+  }) : h(ScorePanel, {...shared,state,now:state.scoreboard.fetchedAt,booth:false,teamContext:new Map()}));
+  const split = renderToStaticMarkup(h(BoothQuarterSplits, {score: state.score, branding}));
+  const points = renderToStaticMarkup(booth ? h(BoothTeamComparison, {
+    ...shared, model, updating:state.boxUpdating,
+  }) : h(HeadToHead, {...shared, model}));
   return {header, split, points};
 }
 function assertScore(state, points, currentQuarter) {
   const {header, split, points: comparison} = render(state);
   assert.match(header, new RegExp('class="score-value">'+points+'<'));
   assert.doesNotMatch(header, /aria-label="Quarter scores"/);
-  assert.match(split, new RegExp('<td>'+currentQuarter+'</td><td>—</td><td class="bold">'+points+'</td>'));
-  assert.match(comparison, new RegExp('scope="row">Points</th><td[^>]*>'+points+'</td>'));
+  assert.match(split, new RegExp('aria-label="Q3".*?aria-label="HOME '+currentQuarter+'"'));
+  assert.match(split, /aria-label="Q4".*?aria-label="HOME —"/);
+  assert.match(split, new RegExp('aria-label="HOME total '+points+'"'));
+  assert.match(comparison, new RegExp('scope="row">Points</th><td[^>]*>42</td><td[^>]*>'+points+'</td>'));
 }
 for (const [board, summary] of [[46, 49], [49, 46]]) {
   test('Booth and Overview use scoreboard '+board+' while summary has '+summary, async () => {
@@ -73,14 +78,14 @@ for (const [board, summary] of [[46, 49], [49, 46]]) {
     const {header, points} = render(state);
     assert.ok(header.includes(notice));
     assert.match(points, /Updating/);
-    assert.match(points, /scope="row">Turnovers<\/th><td[^>]*>8<\/td>/);
-    assert.doesNotMatch(points, /scope="row">Turnovers<\/th><td[^>]*>12<\/td>/);
+    assert.match(points, /scope="row">Turnovers<\/th><td>—<\/td><td[^>]*>8<\/td>/);
+    assert.doesNotMatch(points, /scope="row">Turnovers<\/th><td>—<\/td><td[^>]*>12<\/td>/);
     const overview = render(state, false);
     assert.match(overview.header, /aria-label="Quarter scores"/);
     assert.match(overview.points, new RegExp('scope="row">Points</th><td[^>]*>'+board+'</td>'));
     await poll(board, board, {turnovers: 12});
     assert.doesNotMatch(render(latest()).points, /Updating/);
-    assert.match(render(latest()).points, /scope="row">Turnovers<\/th><td[^>]*>12<\/td>/);
+    assert.match(render(latest()).points, /scope="row">Turnovers<\/th><td>—<\/td><td[^>]*>12<\/td>/);
   });
 }
 
@@ -90,7 +95,8 @@ test('pregame zero with blank quarter cells produces no mismatch notice', async 
   const {header, split, points} = render(latest());
   assert.doesNotMatch(header, /Scores differ between feeds|Updating/);
   assert.match(header, /class="score-value">0</);
-  assert.match(split, /<td>—<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td class="bold">0/);
+  for (const q of [1,2,3,4]) assert.match(split, new RegExp('aria-label="Q'+q+'".*?aria-label="HOME —"'));
+  assert.match(split, /aria-label="HOME total 0"/);
   assert.match(points, /scope="row">Points<\/th><td[^>]*>0/);
 });
 
@@ -137,7 +143,7 @@ test('a matching summary header cannot admit a box whose own point total still l
   await poll(49, 49, {turnovers: 12, boxPoints: 46});
   assertScore(latest(), 49, 9);
   assert.match(render(latest()).points, /Updating/);
-  assert.match(render(latest()).points, /scope="row">Turnovers<\/th><td[^>]*>8<\/td>/);
+  assert.match(render(latest()).points, /scope="row">Turnovers<\/th><td>—<\/td><td[^>]*>8<\/td>/);
   await poll(49, 49, {turnovers: 12, boxPoints: 49});
   assert.doesNotMatch(render(latest()).points, /Updating/);
 });
@@ -163,4 +169,15 @@ test('final headers keep polling until the final box totals agree', async () => 
   assert.equal(latest().boxUpdating, false);
   assert.equal(latest().final, true);
   assert.deepEqual(scheduled, [30000, 30000]);
+});
+
+
+test('Spotlight stats render with optional views hidden until present', () => {
+  const model={teams:[],players:[],insights:{tallies:{}}};
+  const props={model,playerId:'',onSelect:()=>{}};
+  const hidden=renderToStaticMarkup(h(Spotlight,{...props,extra:h(BoothSlot,{kind:'spotlight'})}));
+  assert.match(hidden,/Player spotlight/);
+  assert.doesNotMatch(hidden,/booth-slot/);
+  const supplied=renderToStaticMarkup(h(Spotlight,{...props,extra:h(BoothSlot,{kind:'spotlight'},'Sample view')}));
+  assert.match(supplied,/booth-slot-spotlight.*Sample view/);
 });

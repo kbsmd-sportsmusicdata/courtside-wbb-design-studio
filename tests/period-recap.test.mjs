@@ -10,11 +10,19 @@ test('a confirmed final uses current box totals and incorporates corrections',()
 });
 test('late opening and switching games cannot leak current stats into a completed period',()=>{
  const mid={...model,status:{period:3,state:'in',clock:'7:00',detail:'7:00 - 3rd'}};
- const r=periodRecap(mid,false,null);assert.equal(r.through,2);assert.equal(r.box,false);assert.equal(r.teams[0].ast,undefined);assert.ok(r.last.every(p=>p.period.number<=2));
+ const r=periodRecap({...mid,teams:mid.teams.map(t=>({...t,ast:999}))},false,null);assert.equal(r.through,2);assert.equal(r.stats_source,'rebuilt');assert.notEqual(r.teams[0].ast,999);assert.ok(r.last.every(p=>p.period.number<=2));
  const teams=r.teams.map(t=>({...t,ast:5}));
  const half={...mid,teams,status:{period:2,clock:'0:00',detail:'Halftime',state:'in'},plays:mid.plays.filter(p=>p.period.number<=2)};
  const saved=periodRecap(half,false,null);assert.ok(saved.box);
  assert.equal(periodRecap(mid,false,saved),saved);
- assert.equal(periodRecap({...mid,eventId:'different'},false,saved).box,false);
+ assert.equal(periodRecap({...mid,eventId:'different'},false,saved).stats_source,'rebuilt');
  assert.equal(periodRecap({...mid,status:{...mid.status,period:1}},false,null),null);
+});
+
+test('confirmed final recaps preserve team totals when quarter splits lag',()=>{
+ const teams=model.teams.map((team,i)=>i?team:{...team,lines:[team.lines[0]-1,...team.lines.slice(1)]});
+ const result=periodRecap({...model,teams},true,null);
+ assert.equal(result.final,true);
+ assert.deepEqual(result.teams.map(team=>team.ppg),model.teams.map(team=>team.ppg));
+ assert.deepEqual(result.teams[0].lines,teams[0].lines);
 });

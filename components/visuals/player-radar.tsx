@@ -1,6 +1,7 @@
 "use client";
 import { useState } from 'react';
 import type { TeamBranding } from '../team-branding';
+import { number } from '../../lib/display.mjs';
 import { PLAYER_VIEWS, radarValues, toggleHalf } from '../../lib/visuals/radar.mjs';
 import { Card } from './card';
 import { Radar } from './radar';
@@ -25,7 +26,9 @@ export function PlayerRadar({data, branding, playerId, surface = 'light', updati
     why: key === 'h2' && !data.secondHalfStarted ? 'Starts in Q3' : !player.halves?.[key] ? 'Under 5 minutes' : null}));
   const available = halves.filter(item => !item.why).map(item => item.key);
   const showing = available.some(key => on[key]) ? available.filter(key => on[key]) : available.slice(0, 1);
-  const series = view === 'halves'
+  // Halves are worked out only for players who meet the whole-game minimum.
+  const tooFew = view === 'halves' && !player.halves;
+  const series = tooFew ? [] : view === 'halves'
     ? halves.filter(item => showing.includes(item.key)).map(({key, label, half}) => ({
       name: label, dashed: key === 'h2',
       color: key === 'h2' ? secondColor(branding, player, surface) : teamAccent(branding, player),
@@ -35,13 +38,13 @@ export function PlayerRadar({data, branding, playerId, surface = 'light', updati
   return <Card title="Player radar" updating={updating}>
     <div className="cv-switch" role="group" aria-label="Radar view">{views.map(key =>
       <button type="button" key={key} aria-pressed={key === view} onClick={() => setView(key)}>{PLAYER_VIEWS[key].label}</button>)}</div>
-    {view === 'halves' && <div className="cv-switch" role="group" aria-label="Halves shown">{halves.map(({key, label, why}) =>
+    {view === 'halves' && !tooFew && <div className="cv-switch" role="group" aria-label="Halves shown">{halves.map(({key, label, why}) =>
       <button type="button" key={key} disabled={Boolean(why)} aria-pressed={showing.includes(key)}
-        onClick={() => setOn(toggleHalf({h1: showing.includes('h1'), h2: showing.includes('h2')}, key, available))}>
+        onClick={() => setOn(toggleHalf(on, key, available) as typeof on)}>
         {label}{why && <small>{why}</small>}</button>)}</div>}
     {series.length
       ? <Radar axes={axes} series={series} ring={ring} circles={view === 'all'} label={`${PLAYER_VIEWS[view].label} radar for ${player.name}`}/>
-      : <p className="cv-empty">Not enough minutes or shots yet</p>}
+      : <p className="cv-empty">{tooFew ? `Halves need ${number(data.minutesNeeded)} minutes played in the game` : 'Not enough minutes or shots yet'}</p>}
     <p className="cv-note">{view === 'halves' ? 'Each half is scored against the qualified players’ full-game rates.' : 'Compared with players in this game'}</p>
   </Card>;
 }

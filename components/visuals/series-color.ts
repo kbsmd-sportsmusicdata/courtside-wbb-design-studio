@@ -10,5 +10,8 @@ export const teamAccent = (branding: TeamBranding, player: Player) => branding.g
 /** A second shape from the same team takes the team's other color, or the neutral one. */
 export function secondColor(branding: TeamBranding, player: Player, surface: Surface) {
   const other = player.alternateColor ? singleTeamColors(player.alternateColor, null, surface).mark : null;
-  return other && other !== teamAccent(branding, player) ? other : 'var(--cv-neutral)';
+  const accent = teamAccent(branding, player);
+  if (other && other !== accent) return other;
+  // A team with no colors is already drawn in the neutral gray.
+  return accent === singleTeamColors(null, null, surface).mark ? 'var(--cv-accent-color)' : 'var(--cv-neutral)';
 }

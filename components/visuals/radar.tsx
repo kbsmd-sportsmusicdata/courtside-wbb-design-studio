@@ -1,7 +1,7 @@
 "use client";
 import { useState, type CSSProperties } from 'react';
 import { number } from '../../lib/display.mjs';
-import { RADAR, radarPoint } from '../../lib/visuals/radar.mjs';
+import { RADAR, radarPoint, tooltipEntries } from '../../lib/visuals/radar.mjs';
 import { ShowNumbers } from './card';
 
 export type Axis = {label: string; help?: string};
@@ -16,10 +16,10 @@ export function Radar({axes, series, ring, circles, label}: {axes: Axis[]; serie
   const points = (score: number) => axes.map((_, i) => radarPoint(i, count, score)).map(({x, y}) => `${x},${y}`).join(' ');
   if (!shapes.length) return <p className="cv-empty">Not enough minutes or shots yet</p>;
   return <>
-    {series.length > 1 && <div className="cv-legend">{series.map(item =>
-      <span key={item.name} style={{'--cv-series': item.color} as CSSProperties}>
+    {series.length > 1 && <div className="cv-legend">{series.map((item, index) =>
+      <span key={index} style={{'--cv-series': item.color} as CSSProperties}>
         <i className={`cv-line${item.dashed ? ' cv-dashed' : ''}`}/>{item.name}</span>)}</div>}
-    {series.filter(item => !drawn(item)).map(item => <p key={item.name} className="cv-muted">Not enough minutes or shots yet for {item.name}</p>)}
+    {series.filter(item => !drawn(item)).map((item, index) => <p key={index} className="cv-muted">Not enough minutes or shots yet for {item.name}</p>)}
     <div className="cv-radar">
       <svg viewBox={`0 0 ${RADAR.width} ${RADAR.height}`} role="img" aria-label={label}>
         {[25, 50, 75, 100].map(level => circles
@@ -30,7 +30,7 @@ export function Radar({axes, series, ring, circles, label}: {axes: Axis[]; serie
           return <line key={axis.label} className="cv-grid" x1={RADAR.cx} y1={RADAR.cy} x2={end.x} y2={end.y}/>;
         })}
         {ring && <polygon className="cv-ring" points={points(50)}/>}
-        {shapes.map(item => <polygon key={item.name} className={`cv-shape${item.dashed ? ' cv-dashed' : ''}`}
+        {shapes.map((item, index) => <polygon key={index} className={`cv-shape${item.dashed ? ' cv-dashed' : ''}`}
           style={{'--cv-series': item.color} as CSSProperties}
           points={item.values.flatMap((value, i) => value.score === null ? [] : [radarPoint(i, count, value.score)])
             .map(({x, y}) => `${x},${y}`).join(' ')}/>)}
@@ -41,9 +41,9 @@ export function Radar({axes, series, ring, circles, label}: {axes: Axis[]; serie
         return <span key={axis.label} className={`cv-axis${missing ? ' cv-missing' : ''}`} title={axis.help}
           style={{left: `${at.x}%`, top: top(at.y)}}>{axis.label}{missing && <small>—</small>}</span>;
       })}
-      {shapes.flatMap(item => item.values.map((value, i) => {
+      {shapes.flatMap((item, index) => item.values.map((value, i) => {
         if (value.score === null) return null;
-        const at = radarPoint(i, count, value.score), key = `${item.name}:${i}`;
+        const at = radarPoint(i, count, value.score), key = `${index}:${i}`;
         const words = `${axes[i].label}: ${value.detail} · score ${number(value.score)}`;
         return <button type="button" key={key} className={`cv-dot${item.dashed ? ' cv-hollow' : ''}`}
           style={{'--cv-series': item.color, left: `${at.x}%`, top: top(at.y)} as CSSProperties}
@@ -52,14 +52,15 @@ export function Radar({axes, series, ring, circles, label}: {axes: Axis[]; serie
           onFocus={() => setShown(key)} onBlur={() => setShown(null)} onClick={() => setShown(key)}
           onKeyDown={event => { if (event.key === 'Escape') setShown(null); }}/>;
       }))}
-      {/* Dots can sit on top of each other, so the tooltip lists everyone on that stat. */}
-      {shapes.flatMap(item => item.values.map((value, i) => {
-        if (shown !== `${item.name}:${i}` || value.score === null) return null;
-        const at = radarPoint(i, count, value.score);
+      {/* Dots can sit on top of each other, so the tooltip covers everything under this one. */}
+      {shapes.flatMap((item, index) => item.values.map((value, i) => {
+        if (shown !== `${index}:${i}` || value.score === null) return null;
+        const at = radarPoint(i, count, value.score), entries = tooltipEntries(shapes, index, i);
+        const helps = [...new Set(entries.flatMap(([, a]) => axes[a].help ?? []))];
         return <span key="tip" className="cv-tip" style={{left: `clamp(0px, calc(${at.x}% - 90px), calc(100% - 180px))`, top: top(at.y + 4)}}>
-          {shapes.flatMap(other => other.values[i].score === null ? [] : [<span key={other.name}>
-            <b>{other.name}</b><br/>{axes[i].label}: {other.values[i].detail} · score {number(other.values[i].score)}</span>])}
-          {axes[i].help && <span className="cv-muted">{axes[i].help}</span>}
+          {entries.map(([s, a]) => <span key={`${s}:${a}`}>
+            <b>{shapes[s].name}</b><br/>{axes[a].label}: {shapes[s].values[a].detail} · score {number(shapes[s].values[a].score)}</span>)}
+          {helps.map(help => <span key={help} className="cv-muted">{help}</span>)}
         </span>;
       }))}
     </div>

@@ -12,8 +12,12 @@ type Props = {data: PlayerData | null; branding: TeamBranding; surface?: Surface
   /** Where the chart starts; the reader's own picks and view then stay put. */
   view?: View; players?: [string, string]};
 
-const best = (players: Player[], side: number) => players.filter(player => player.side === side)
-  .reduce<Player | undefined>((top, player) => !top || (player.gameScore ?? -Infinity) > (top.gameScore ?? -Infinity) ? player : top, undefined);
+// The side's top game score among players with enough minutes to be scored, or among all of them before anyone has.
+const best = (players: Player[], side: number) => {
+  const team = players.filter(player => player.side === side), scored = team.filter(player => player.scores);
+  return (scored.length ? scored : team)
+    .reduce<Player | undefined>((top, player) => !top || (player.gameScore ?? -Infinity) > (top.gameScore ?? -Infinity) ? player : top, undefined);
+};
 
 export function CompareRadar({data, branding, surface = 'light', updating, view: firstView = 'style', players}: Props) {
   const [view, setView] = useState<View>(firstView);
@@ -36,7 +40,7 @@ export function CompareRadar({data, branding, surface = 'light', updating, view:
       <label key={label}>{label}<select value={chosen[i] ? ids[i] : ''}
         onChange={event => setPicks(ids.map((id, j) => j === i ? event.target.value : id))}>
         {!chosen[i] && <option value="">Not in this game</option>}
-        {data.players.map(player => <option key={player.id} value={player.id}>{`${player.teamName}: ${player.name}`}</option>)}
+        {data.players.map(player => <option key={player.id} value={player.id} disabled={player.id === ids[1 - i]}>{`${player.teamName}: ${player.name}`}</option>)}
       </select></label>)}</div>
     {series.length < 2 && <p className="cv-muted">Not in this game yet: pick another player.</p>}
     {series.length > 0 && <Radar axes={axes} series={series} ring={ring} label={`${title}: ${series.map(item => item.name).join(' and ')}`}/>}

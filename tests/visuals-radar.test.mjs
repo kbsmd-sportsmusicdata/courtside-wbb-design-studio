@@ -8,10 +8,12 @@ import { adaptSummary } from '../lib/statpack.mjs';
 import { periodRecaps } from '../lib/period-recap.mjs';
 import { visualInput } from '../lib/visuals/input.mjs';
 import { visualData } from '../lib/visuals/view.mjs';
-import { radarPoint, toggleHalf } from '../lib/visuals/radar.mjs';
+import { radarPoint, toggleHalf, tooltipEntries } from '../lib/visuals/radar.mjs';
+
 import { matchupBranding } from '../lib/team-branding.mjs';
 
 const { CompareRadar, PlayerRadar } = tsRequire('../components/visuals/index.ts', import.meta.url);
+const { secondColor } = tsRequire('../components/visuals/series-color.ts', import.meta.url);
 
 const raw = JSON.parse(fs.readFileSync(new URL('./fixtures/visuals/401915894.json', import.meta.url)));
 const branding = matchupBranding(raw.header.competitions[0], raw).byTeam;
@@ -129,4 +131,59 @@ test('teammates get two different colors, and a pick that is not in the game is 
   const html = compare({players: ['nobody', id('Audrey Shindelar')]});
   assert.match(html, /Not in this game/);
   assert.equal(rows(html)[0].length, 2);
+});
+
+test('with no play-by-play, play counts are missing rather than zero and there are no halves', () => {
+  const data = build([]);
+  const html = compare({data});
+  assert.deepEqual(scores(html, 1).slice(0, 2), ['—', '—']);
+  assert.equal(scores(html, 1)[4], '—');
+  assert.doesNotMatch(html, /0 of 0 made|0 bad-pass/);
+  assert.doesNotMatch(single('Brooklyn Meyer', {data}), />Halves</);
+});
+
+test('a player short of the game minimum is told that, not that each half was short', () => {
+  // Behrens played 6 first-half minutes and 7 in all; the game asks for 10.
+  const html = single('Hilary Behrens', {view: 'halves'});
+  assert.match(clean(html), /Halves need 10 minutes played in the game/);
+  assert.doesNotMatch(html, /Under 5 minutes/);
+  assert.equal(dots(html), 0);
+});
+
+test('one player cannot be picked twice', () => {
+  const meyer = id('Brooklyn Meyer'), smith = id('Hailey Smith');
+  const [first, second] = compare({players: [meyer, smith]}).split('Second player');
+  assert.match(first, new RegExp(`<option value="${smith}" disabled=""`));
+  assert.match(second, new RegExp(`<option value="${meyer}" disabled=""`));
+});
+
+test('two shapes from a team with no colors still differ', () => {
+  for (const surface of ['light', 'dark']) {
+    const plain = matchupBranding({competitors: []}, {}, surface).byTeam;
+    const accent = plain.get('x')?.accent ?? (surface === 'dark' ? '#C9D5DB' : '#4F6D7A');
+    const second = secondColor(new Map([['x', {accent}]]), {team_id: 'x', alternateColor: null}, surface);
+    assert.equal(second, 'var(--cv-accent-color)', surface);
+  }
+});
+
+test('the chart opens on players who have scores', () => {
+  const data = structuredClone(final);
+  const bench = data.players.find(player => player.side === 0 && player.scores === null);
+  bench.gameScore = 99;
+  assert.equal(rows(compare({data}))[0][1], 'Hailey Smith');
+});
+
+test('refusing to hide the only half leaves the other one as it was', () => {
+  assert.deepEqual(toggleHalf({h1: true, h2: true}, 'h1', ['h1']), {h1: true, h2: true});
+});
+
+test('a tooltip covers every dot under it, across stats too', () => {
+  const series = [{values: [{score: 0}, {score: 0}, {score: 80}]}, {values: [{score: 60}, {score: null}, {score: 80}]}];
+  assert.deepEqual(tooltipEntries(series, 0, 0), [[0, 0], [0, 1], [1, 0]]);
+  assert.deepEqual(tooltipEntries(series, 0, 2), [[0, 2], [1, 2]]);
+});
+
+test('each half carries its shooting percentage from the derived layer', () => {
+  const half = final.players.find(player => player.name === 'Brooklyn Meyer').halves.h1;
+  assert.equal(half.ts_pct, half.pts / (2 * (half.fga + 0.44 * half.fta)));
 });

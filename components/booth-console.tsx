@@ -211,11 +211,12 @@ type ConsoleProps = {
   choose: (id: string) => void; changeDate: (date: string) => void; renderSpotlight: (updating: boolean, extra: ReactNode) => ReactNode;
   refresh: () => void; exit: () => void; navigation: ReactNode; variables?: CSSProperties;
   excluded?: boolean; colorNotice?: string | null; comparisonExtra?: ReactNode; spotlightExtra?: ReactNode; fullWidthExtra?: ReactNode;
+  renderFull?: (updating: boolean) => ReactNode;
 };
 
 export function BoothConsole({model, box, score, state, now, branding, events, eventId, date,
   choose, changeDate, renderSpotlight, refresh, exit, navigation, variables, excluded, colorNotice,
-  comparisonExtra, spotlightExtra, fullWidthExtra}: ConsoleProps) {
+  comparisonExtra, spotlightExtra, fullWidthExtra, renderFull}: ConsoleProps) {
   const [filter,setFilter] = useState<Filters>('All');
   const filtered = events.filter(event=>{
     if (filter === 'All') return true;
@@ -270,7 +271,7 @@ export function BoothConsole({model, box, score, state, now, branding, events, e
           </ul></Panel>}
           <BoothPlayFeed model={model} branding={branding} updating={summaryLate}/>
         </div>
-        <BoothSlot kind="full">{fullWidthExtra}</BoothSlot>
+        <BoothSlot kind="full">{renderFull ? renderFull(summaryLate || !!state?.boxUpdating) : fullWidthExtra}</BoothSlot>
       </div>}
     </main>
   </div>;

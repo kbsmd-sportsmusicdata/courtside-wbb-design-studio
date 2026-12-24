@@ -1,6 +1,9 @@
 "use client";
 import { boothPeriodLabel } from '../lib/booth.mjs';
-import { GameFlow } from './game-flow';
+import { boothVariables } from './booth-theme';
+import { LeadTracker } from './lead-tracker';
+import { singleTeamColors } from '../lib/team-colors.mjs';
+import { marginSeries, trackerTeams } from '../lib/margin.mjs';
 import { periodName } from '../lib/game-flow.mjs';
 import { chronological } from '../lib/statpack.mjs';
 import { spotlightPlayers } from '../lib/player-spotlight.mjs';
@@ -34,12 +37,14 @@ function ScoreTeam({ team, brand, context, home = false }: { team: BrandableTeam
 function TeamAccent({ name, brand }: { name: string; brand?: TeamBrand }) {
   return <span className="team-accent-label"><span className="team-accent-line" style={accentStyle(brand)} aria-hidden="true" />{name}</span>;
 }
-export function ScorePanel({ score, booth, state, now, branding, teamContext }: {
-  score: any; booth: boolean; state: any; now: number; branding: TeamBranding; teamContext: ReadonlyMap<string, ScoreTeamContext>;
+export function ScorePanel({ score, booth, state, now, branding, teamContext, tracker }: {
+  tracker?: {plays: object[]; boxTeams: object[]; updating: boolean}; score: any; booth: boolean; state: any; now: number; branding: TeamBranding; teamContext: ReadonlyMap<string, ScoreTeamContext>;
 }) {
   const teams = score?.teams ?? [];
   const status = score?.status;
-  // The running-score chart still uses the legacy adapter shape.
+  // The hero is dark in both looks, so the tracker takes the brightened team colors.
+  const trackerColors = Object.fromEntries(teams.map((team: {team_id: string}) => [team.team_id, singleTeamColors(branding.get(team.team_id)?.color,null,'dark').color]));
+  // Quarter cells use the legacy adapter shape.
   const flowTeams = teams.map((team:any) => ({...team, ppg: team.pts}));
   const periods=Array.from({length:Math.max(4,...teams.map((team:any)=>team.lines.length))},(_,i)=>i);
   const scoreSource=score ? {...state?.[score.source],fetchedAt:score.fetchedAt} : null;
@@ -51,11 +56,12 @@ export function ScorePanel({ score, booth, state, now, branding, teamContext }: 
           <strong className="score-value">{number(team.pts)}</strong></div>)}
         <div className="hero-center"><strong className={status?.live ? 'game-status-pill live' : 'game-status-pill'}>{status?.label ?? 'Scheduled'}</strong>
           {state?.scoreUpdating&&<span className="warning" role="status">Updating</span>}
-          <GameFlow teams={flowTeams} status={status} branding={branding}/>
           {!booth&&<div className="hero-quarters"><table aria-label="Quarter scores"><thead><tr><th>Team</th>{periods.map(i=><th key={i}>{periodName(i+1)}</th>)}<th>T</th></tr></thead>
           <tbody>{flowTeams.map((t:any,side:number)=><tr key={t.team_id}><th>{t.team}</th>{periods.map(i=>{
             const v=t.lines[i],other=flowTeams[1-side]?.lines[i];
             return <td key={i}>{Number.isFinite(v)&&Number.isFinite(other)&&v>other?<b>{number(v)}</b>:number(v)}</td>})}<td><b>{number(t.ppg)}</b></td></tr>)}</tbody></table></div>}</div>
+        {tracker && status?.state !== 'pre' && <div className="hero-tracker" style={boothVariables}><LeadTracker series={marginSeries(tracker.plays, teams, status)}
+          teams={trackerTeams(teams, tracker.boxTeams)} surface="dark" colors={trackerColors} updating={tracker.updating}/></div>}
       </> : <div className="empty">Select a game to load its score and stat pack.</div>}
     </section>
     <div className="sources">

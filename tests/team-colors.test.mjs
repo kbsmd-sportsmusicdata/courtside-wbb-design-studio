@@ -16,10 +16,10 @@ test('Duke and Columbia retain their distinct light-surface primaries with legib
   assert.equal(away.tint, 'rgb(219,231,241)');
 });
 
-test('Duke lifts to the first accessible 5% step on the dark card', () => {
+test('Duke lifts to the first accessible HSL lightness step', () => {
   const result = resolveTeamColors(dukeColumbia, 'dark');
   assert.equal(result.swapped, null);
-  assert.equal(result.away.color, '#3375AF');
+  assert.equal(result.away.color, '#006ECE');
   assert.equal(result.home.color, '#6CACE4');
 });
 
@@ -92,5 +92,15 @@ test('two fallback neutrals distinguish the teams and meet contrast requirements
     }
     assert.equal(resolveTeamColors({away:'FF0000'}, surface).home.color, awayNeutral);
     assert.equal(resolveTeamColors({homeAlt:'FF0000'}, surface).home.color, '#FF0000');
+  }
+});
+
+test('D6 hue-preserving Booth colors match the three handoff samples', () => {
+  for (const [primary, expected] of [['500000','#E90000'],['A81F30','#D3273C'],['0033A0','#0756FF']]) {
+    const {away} = resolveTeamColors({away:primary,home:'FFFF00'},'dark');
+    const channels = value => value.slice(1).match(/../g).map(byte=>parseInt(byte,16));
+    assert.ok(channels(away.color).every((value,i)=>Math.abs(value-channels(expected)[i])<=1), primary+' became '+away.color);
+    assert.ok(contrast('#0F1E2B',away.color)>=3);
+    assert.ok(contrast(away.color,away.ink)>=4.5);
   }
 });

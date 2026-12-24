@@ -1,4 +1,5 @@
 "use client";
+import { boothPeriodLabel } from '../lib/booth.mjs';
 import { GameFlow } from './game-flow';
 import { periodName } from '../lib/game-flow.mjs';
 import { chronological } from '../lib/statpack.mjs';
@@ -15,7 +16,7 @@ export function Table({ headers, children, label, scrollable = false }: { header
     <table aria-label={label}><thead><tr>{headers.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead><tbody>{children}</tbody></table>
   </div>;
 }
-export function SourceStamp({label,source,now}:{label:string,source:any,now:number,final?:boolean}) {const stale=!source?.fetchedAt||now-source.fetchedAt>75000;return <div className={`source-stamp ${source?.error||stale?'warn':''}`}><strong>{label}</strong><span>{source?.fetchedAt?`Fetched ${age(source.fetchedAt,now)}`:'Waiting for feed'}{source?.error?' · Retry pending':stale&&source?.fetchedAt?' · Stale':''}</span></div>;}
+export function SourceStamp({label,source,now,final}:{label:string,source:any,now:number,final?:boolean}) {const stale=!source?.fetchedAt||(!final&&now-source.fetchedAt>75000);return <div className={`source-stamp ${source?.error||stale?'warn':''}`}><strong>{label}</strong><span>{source?.fetchedAt?`Fetched ${age(source.fetchedAt,now)}`:'Waiting for feed'}{source?.error?' · Retry pending':stale&&source?.fetchedAt?' · Stale':''}</span></div>;}
 type ScoreTeamContext = { school: string | null; rank: number | null; conference: string | null; overall: string | null };
 
 function ScoreTeam({ team, brand, context, home = false }: { team: BrandableTeam; brand?: TeamBrand; context?: ScoreTeamContext; home?: boolean }) {
@@ -58,8 +59,8 @@ export function ScorePanel({ score, booth, state, now, branding, teamContext }: 
       </> : <div className="empty">Select a game to load its score and stat pack.</div>}
     </section>
     <div className="sources">
-      <SourceStamp label={score?.source === 'summary' ? 'Score & clock · Summary fallback' : 'Score & clock · Scoreboard'} source={scoreSource} now={now} />
-      <SourceStamp label="Box score & plays · Summary" source={state?.summary} now={now} />
+      <SourceStamp label={score?.source === 'summary' ? 'Score & clock · Summary fallback' : 'Score & clock · Scoreboard'} source={scoreSource} now={now} final={booth&&state?.final} />
+      <SourceStamp label="Box score & plays · Summary" source={state?.summary} now={now} final={booth&&state?.final} />
     </div>
     {state?.scoresDiffer && <div className="warning" role="status">Scores differ between feeds. Box stats are catching up.</div>}
   </>;
@@ -78,7 +79,7 @@ export function TeamComparison({teams,branding,boxUpdating=false}:{teams:any[],b
 export function QuarterSplits({teams,branding}:{teams:any[],branding:TeamBranding}) {const n=Math.max(4,...teams.map(t=>t.lines.length));return <section className="panel"><h2>Quarter splits</h2><Table label="Quarter splits" headers={['Team',...Array.from({length:n},(_,i)=>i<4?`Q${i+1}`:`OT${i-3}`),'Total']}>{teams.map(t=><tr key={t.team_id}><th scope="row"><TeamAccent name={t.team} brand={branding.get(t.team_id)}/></th>{Array.from({length:n},(_,i)=><td key={i}>{number(t.lines[i])}</td>)}<td className="bold">{number(t.pts)}</td></tr>)}</Table></section>;}
 type SpotlightGroup = {team: BrandableTeam; players: {id: string; name: string}[]};
 
-export function Spotlight({model,playerId,onSelect,boxUpdating=false}:{model:any,playerId:string,onSelect:(id:string)=>void;boxUpdating?:boolean}) {
+export function Spotlight({model,playerId,onSelect,boxUpdating=false,extra}:{model:any,playerId:string,onSelect:(id:string)=>void;boxUpdating?:boolean;extra?:React.ReactNode}) {
  const {groups, player:p, selectedId}=spotlightPlayers(model.teams,model.players,playerId);
  const t=model.insights.tallies[p?.athlete_id]??{},rules=[['Q1 PTS','q1_points',8,1],['1H AST','half_assists',3,2],['Q1 REB','q1_rebounds',3,1]] as const;
  return <section className="panel"><h2>Player spotlight</h2>{boxUpdating&&<span className="warning" role="status">Updating</span>}{(model.players.length>0||selectedId)&&<>
@@ -89,7 +90,7 @@ export function Spotlight({model,playerId,onSelect,boxUpdating=false}:{model:any
        {players.map(player=><option key={player.id} value={player.id}>{player.name}</option>)}
      </optgroup>)}
    </select>
- </>}{p?<><div className="spotline"><span>#{p.jersey} {p.starter?'Starter':'Reserve'}</span><span>{number(p.min)} MIN</span></div><div className="player-metrics">{[['PTS',number(p.ppg)],['REB',number(p.rpg)],['AST',number(p.apg)],['TS%',percent(p.ts_pct)],['Usage',percent(p.usage == null ? null : p.usage / 100)]].map(([l,v])=><div key={l}><strong>{v}</strong><span>{l}</span></div>)}</div><details><summary>Watch tallies</summary><div className="watch-list">{rules.map(([label,key,goal,q])=>{const value=t[key]??0,closed=model.status.state==='post'||model.status.period>q;return <div key={key}><span>{label}</span><strong>{value} / {goal}</strong><span className={value>=goal?'hit':'muted'}>{value>=goal?'Hit':closed?'Closed':'Tracking'}</span></div>;})}</div><p className="note">Derived from play-by-play; Q1 rebounds proxy the existing first-shift rule. No season watch assignment loaded.</p></details></>:<p className="empty">{selectedId?'Selected player is unavailable in this feed snapshot.':'Player box score not available yet.'}</p>}</section>;
+ </>}{p?<><div className="spotline"><span>#{p.jersey} {p.starter?'Starter':'Reserve'}</span><span>{number(p.min)} MIN</span></div><div className="player-metrics">{[['PTS',number(p.ppg)],['REB',number(p.rpg)],['AST',number(p.apg)],['TS%',percent(p.ts_pct)],['Usage',percent(p.usage == null ? null : p.usage / 100)]].map(([l,v])=><div key={l}><strong>{v}</strong><span>{l}</span></div>)}</div><details><summary>Watch tallies</summary><div className="watch-list">{rules.map(([label,key,goal,q])=>{const value=t[key]??0,closed=model.status.state==='post'||model.status.period>q;return <div key={key}><span>{label}</span><strong>{value} / {goal}</strong><span className={value>=goal?'hit':'muted'}>{value>=goal?'Hit':closed?'Closed':'Tracking'}</span></div>;})}</div><p className="note">Derived from play-by-play; Q1 rebounds proxy the existing first-shift rule. No season watch assignment loaded.</p></details></>:<p className="empty">{selectedId?'Selected player is unavailable in this feed snapshot.':'Player box score not available yet.'}</p>}{extra}</section>;
 }
 function gameDuration(seconds: number) {
   const wholeSeconds = Math.floor(Math.max(0, seconds));
@@ -126,7 +127,7 @@ export function ScoringRuns({ model, branding }: { model: any; branding: TeamBra
 export function PlayList({model,delta,search,setSearch,period,setPeriod,recent=false}:{model:any,delta:any,search:string,setSearch:(s:string)=>void,period:string,setPeriod:(s:string)=>void,recent?:boolean}) {
  let plays=chronological(model.plays).reverse().filter((p:any)=>(!period||String(p.period?.number)===period)&&(!search||p.text?.toLowerCase().includes(search.toLowerCase())));if(recent)plays=plays.slice(0,8);
  const changed=new Set(delta?.changed?.map((p:any)=>String(p.id))??[]);
- return <section className="panel"><div className="section-heading"><h2>{recent?'Recent plays':'Play-by-play'}</h2>{!recent&&<div className="play-controls"><label className="sr-only" htmlFor="play-search">Search plays</label><input id="play-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search plays…"/><label className="sr-only" htmlFor="period">Period</label><select id="period" value={period} onChange={e=>setPeriod(e.target.value)}><option value="">All periods</option>{Array.from({length:Math.max(4,model.status.period)},(_,i)=><option key={i} value={i+1}>{i<4?`Q${i+1}`:`OT${i-3}`}</option>)}</select></div>}</div><Table label="Play-by-play activity" headers={['Period','Clock','Play','Away–Home']}>{plays.map((p:any)=><tr key={p.id} className={changed.has(String(p.id))?'corrected':''}><td>{p.period?.number?`Q${p.period.number}`:'—'}</td><td>{p.clock?.displayValue??'—'}</td><td className="play-text">{p.text??'Event detail unavailable'}{changed.has(String(p.id))&&<span className="correction"> · Corrected</span>}</td><td className="bold">{number(p.awayScore)}–{number(p.homeScore)}</td></tr>)}</Table>{!plays.length&&<p className="empty">No plays match this view.</p>}<p className="note">{model.plays.length} unique plays · Snapshot is authoritative; edited and removed plays are reconciled.</p></section>;
+ return <section className="panel"><div className="section-heading"><h2>{recent?'Recent plays':'Play-by-play'}</h2>{!recent&&<div className="play-controls"><label className="sr-only" htmlFor="play-search">Search plays</label><input id="play-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search plays…"/><label className="sr-only" htmlFor="period">Period</label><select id="period" value={period} onChange={e=>setPeriod(e.target.value)}><option value="">All periods</option>{Array.from({length:Math.max(4,model.status.period)},(_,i)=><option key={i} value={i+1}>{boothPeriodLabel(i+1)}</option>)}</select></div>}</div><Table label="Play-by-play activity" headers={['Period','Clock','Play','Away–Home']}>{plays.map((p:any)=><tr key={p.id} className={changed.has(String(p.id))?'corrected':''}><td>{boothPeriodLabel(p.period?.number)}</td><td>{p.clock?.displayValue??'—'}</td><td className="play-text">{p.text??'Event detail unavailable'}{changed.has(String(p.id))&&<span className="correction"> · Corrected</span>}</td><td className="bold">{number(p.awayScore)}–{number(p.homeScore)}</td></tr>)}</Table>{!plays.length&&<p className="empty">No plays match this view.</p>}<p className="note">{model.plays.length} unique plays · Snapshot is authoritative; edited and removed plays are reconciled.</p></section>;
 }
 export function FeedStatus({state,eventId,date,model,now}:{state:any,eventId:string,date:string,model:any,now:number}) {
  const latest=chronological(model?.plays??[]).at(-1);

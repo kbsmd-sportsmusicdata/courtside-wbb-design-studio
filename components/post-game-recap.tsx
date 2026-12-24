@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { rateNumber } from '../lib/display.mjs';
 import { periodName } from '../lib/game-flow.mjs';
+import { LeadTracker } from './lead-tracker';
 import { TeamComparison, number, percent } from './statpack';
 import type { TeamBranding } from './team-branding';
 
@@ -23,7 +24,6 @@ export function PostGameRecap({recaps,branding,context,overview,allPlays,select}
  const periods=Array.from({length:through},(_,i)=>i);
  let margin:number|null=0;
  const margins=periods.map(i=>margin=margin!==null&&Number.isFinite(a.lines[i])&&Number.isFinite(b.lines[i])?margin+a.lines[i]-b.lines[i]:null);
- const scale=Math.max(1,...margins.map(v=>Math.abs(v??0)));
  const last=margins.at(-1);
  const unavailable='Stats not captured for this quarter';
  const provenance=r.stats_source==='rebuilt'?'Rebuilt':r.stats_source==='score_only'?'Score only':null;
@@ -51,7 +51,7 @@ export function PostGameRecap({recaps,branding,context,overview,allPlays,select}
  const cells=vals.map((v:any)=>key==='ppp'?rateNumber(v):key.endsWith('_pct')?percent(v):number(v));
  const better=vals.every(Number.isFinite)&&vals[0]!==vals[1]?((vals[0]>vals[1])!==['to','tov_pct'].includes(key)?0:1):-1;
  return <div className="recap-factor" key={key}>{[0,1].map(i=><div key={i} className={'factor-side f'+i}><span style={{fontWeight:better===i?800:400}}>{cells[i]}</span>{Number.isFinite(vals[i])&&<div className="track"><i style={{width:(max?100*vals[i]/max:0)+'%',background:color(i)}}/></div>}</div>)}<strong>{name}</strong></div>})}<p className="note">Bold marks the edge. Lower is better for turnovers and turnover rate.</p><details><summary>Show full box score</summary><TeamComparison teams={teams} branding={branding}/></details></>:<p>Box stats unavailable.</p>}</section>
- <section className="panel"><h2>Game flow</h2><p>{a.shortName} margin at the end of each period.</p><div className="margin-chart">{margins.map((v,i)=><div key={i}><b>{v==null?'—':v===0?'Tied':v>0?'+'+v:v}</b><i style={{height:Math.max(3,Math.abs(v??0)/scale*84),background:v?color(v>0?0:1):'#c5cdd1'}}/><small>{periodName(i+1)}</small></div>)}</div>
+ <section className="panel"><h2>Game flow</h2>{r.margin?<LeadTracker heading={false} series={r.margin} teams={teams} colors={Object.fromEntries(teams.map((t:{team_id:string},i:number)=>[t.team_id,branding.get(t.team_id)?.accent||color(i)]))}/>:<p className="note">{box?'Play-by-play isn’t available for the lead tracker.':unavailable}</p>}
  {box&&<table aria-label="Recap runs"><thead><tr><th>Runs</th>{teams.map((t:any)=><th key={t.team_id}>{t.team}</th>)}</tr></thead><tbody>{[['Longest run','longestRun'],['Largest lead','largestLead'],['Longest drought','longestDrought']].map(([name,k])=><tr key={k}><th>{name}</th>{teams.map((t:any)=>{const v=r.metrics?.[t.team_id]?.[k];return <td key={t.team_id}>{k==='longestDrought'?duration(v):v==null?'—':k==='longestRun'?v+'–0':v}</td>})}</tr>)}</tbody></table>}</section></div>
  {box&&<div className="recap-columns"><section><h2>Top performers</h2><div className="recap-stars">{teams.map((t:any,i:number)=>{const p=r.stars[i];return <article className="panel" style={{borderLeft:'5px solid '+color(i)}} key={t.team_id}><small>{t.team}{p?' · '+[p.position,number(p.min)+' MIN'].filter(Boolean).join(' · '):''}</small><h3>{p?.name??'Player totals unavailable'}</h3>{p&&<><div className="star-line">{[['PTS',number(p.ppg)],['REB',number(p.rpg)],['AST',number(p.apg)],['TS%',percent(p.ts_pct)],['USG%',number(p.usage)]].map(([l,v])=><div key={l}><b>{v}</b><small>{l}</small></div>)}</div>{r.stats_source!=='rebuilt'&&<button onClick={()=>select(p.id)}>Full line</button>}</>}</article>})}</div></section>
  <section className="panel"><h2>Last plays</h2><button onClick={allPlays}>Open play-by-play</button><ol className="recap-plays">{r.last.map((p:any)=><li key={p.id}><small>{periodName(p.period?.number)} {p.clock?.displayValue}</small><span>{p.text}</span><b>{number(p.awayScore)}–{number(p.homeScore)}</b></li>)}</ol>{!r.last.length&&<p>Play-by-play is unavailable.</p>}</section></div>}</section>

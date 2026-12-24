@@ -1,6 +1,6 @@
 'use client';
 import { USAGE_MAP_MINIMUM, usageMapEligibility } from '../lib/usage-map.mjs';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { number, percent } from './statpack';
 import { TeamMark, type TeamBranding } from './team-branding';
 
@@ -41,14 +41,11 @@ export function PlayerExplorer({model,branding,select,view}:{view:string}&Props)
  return <g key={p.id} role="button" tabIndex={0} aria-label={p.name+' '+number(p.usage)+'% usage, '+percent(p.ts_pct)+' true shooting'} onClick={()=>select(p.id)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(p.id)}}}><title>{p.name} · {percent(p.ts_pct)} TS</title>{p.team_id===model.teams[0].team_id?<circle cx={x} cy={y} r={r} fill={color}/>:<rect x={x-r} y={y-r} width={2*r} height={2*r} fill={color} transform={'rotate(45 '+x+' '+y+')'}/>}</g>;
  })}</svg><p className="note">{points.length?'Select a mark for the player spotlight. Size reflects minutes played.':'Waiting for eligible players with both rates available.'}</p><p className="note">{belowMinimum} {belowMinimum===1?'player':'players'} below the minimum of {minimumMinutes===null?percent(USAGE_MAP_MINIMUM.elapsedMinutesShare)+' of elapsed game time':number(minimumMinutes)+' minutes'} and {USAGE_MAP_MINIMUM.trueShotAttempts} true shot attempts.</p></>:<div className="table-scroll"><table><thead><tr><th>Player</th>{cols.map(([title,k])=><th key={k} aria-sort={sort===k?(ascending?'ascending':'descending'):undefined}><button onClick={()=>{setAscending(sort===k?!ascending:false);setSort(k)}}>{title}{sort===k?(ascending?' ↑':' ↓'):''}</button></th>)}</tr></thead><tbody>{rows.map((p:any)=><tr key={p.id}><th><button className="text-button" onClick={()=>select(p.id)}>{p.name}</button><small>{p.team} · {p.position}</small></th>{cols.map(([,k])=><td key={k}>{k==='ts_pct'?percent(p[k]):number(p[k])}</td>)}</tr>)}</tbody></table></div>}</section>
 }
-export function BroadcastLines({model,score}:{model:any;score:any}) {
- const [copied,setCopied]=useState('');
- const top=[...model.players].filter(p=>p.ppg!=null).sort((a,b)=>b.ppg-a.ppg)[0];
- const lines=(score?.teams??[]).filter((t:any)=>t.pts!=null).flatMap((t:any)=>{
-  const box=model.teams.find((entry:any)=>entry.team_id===t.team_id);
-  return box?[{name:t.shortName,line:t.shortName+' · '+number(t.pts)+' points, '+number(box.reb)+' rebounds, '+number(box.ast)+' assists.'}]:[];
- });
- if(top)lines.push({name:top.name,line:top.name+' · '+number(top.ppg)+' PTS · '+number(top.rpg)+' REB · '+number(top.apg)+' AST.'});
- async function copy(line:string){try{await navigator.clipboard.writeText(line);setCopied('Copied to clipboard.')}catch{setCopied('Select the text to copy it manually.')}}
- return <section className="panel calls"><h2>On-air lines</h2><div>{lines.map((row:any)=><button key={row.name} onClick={()=>copy(row.line)}><small>{row.name}</small>{row.line}</button>)}</div><span role="status">{copied}</span></section>
+export function BroadcastLines({lines}:{lines:{key:string;label:string;text:string}[]}) {
+ const [copied,setCopied]=useState({key:'',failed:false});
+ useEffect(()=>{if(!copied.key)return;const timer=setTimeout(()=>setCopied({key:'',failed:false}),2000);return()=>clearTimeout(timer);},[copied]);
+ if(!lines.length)return null;
+ async function copy(key:string,text:string){try{await navigator.clipboard.writeText(text);setCopied({key,failed:false})}catch{setCopied({key,failed:true})}}
+ return <section className="panel calls"><h2>On-air lines</h2><p className="sr-only" role="status">{!copied.key?'':copied.failed?'Couldn’t copy. Select the line to copy it.':'Line copied'}</p><ul>{lines.map(line=><li key={line.key}><small>{line.label}</small><span>{line.text}</span>
+  <button type="button" aria-label={'Copy the '+line.label.toLowerCase()+' line'} onClick={()=>copy(line.key,line.text)}>{copied.key!==line.key?'Copy':copied.failed?'Select to copy':'Copied'}</button></li>)}</ul></section>
 }

@@ -1,6 +1,11 @@
 import { notFound } from 'next/navigation';
+import { PreviewClient } from './preview-client';
 
-export default function VisualsPreview() {
-  if (process.env.NODE_ENV === 'production') notFound();
-  return <main className="studio"><h1>Visuals preview</h1><p>No visuals have been added yet.</p></main>;
+export default async function VisualsPreview() {
+  // The test games are imported inside this branch, so a production build leaves them out.
+  if (process.env.NODE_ENV !== 'production') {
+    const { previewGames } = await import('./states.mjs');
+    return <PreviewClient games={previewGames()}/>;
+  }
+  notFound();
 }

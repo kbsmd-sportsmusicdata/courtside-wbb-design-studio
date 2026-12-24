@@ -26,6 +26,7 @@ export default function Home() {
  useEffect(()=>{if(!selection.id&&events.length){const e=events.find((e:any)=>e.status?.type?.state==='in')??events[0];setSelection(s=>({...s,id:String(e.id)}));}},[events,selection.id]);
  const model=useMemo(()=>state?.summary.data?adaptSummary(state.summary.data):null,[state?.summary.data]);
  const score=state?.score;
+ const finalScore=state?.final ? score : null;
  const boxUpdating=!!state?.boxUpdating;
  const boxModel=useMemo(()=>state?.boxSummary?adaptSummary(state.boxSummary):null,[state?.boxSummary]);
  const priorRecaps=useRef<{eventId:string; snapshots:Record<string,any>}|null>(null);
@@ -44,8 +45,8 @@ export default function Home() {
        }
      } catch { saved=null; }
    }
-   return periodRecaps(model,!!state?.final,saved??{});
- },[model,state?.final]);
+   return periodRecaps(model,!!state?.final,saved??{},finalScore);
+ },[model,state?.final,finalScore]);
  useEffect(()=>{
    if(!model?.eventId||!Object.keys(recaps).length)return;
    priorRecaps.current={eventId:model.eventId,snapshots:recaps};

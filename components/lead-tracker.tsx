@@ -1,9 +1,11 @@
 "use client";
 import { useCallback, useId, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { periodEnd, periodName } from '../lib/game-flow.mjs';
 import { marginStats } from '../lib/margin.mjs';
 import { number } from '../lib/display.mjs';
 import { readableText } from '../lib/team-colors.mjs';
+import tokens from '../design/tokens.json';
 
 type Team = {team_id: string; team: string; home_away: string; largest_lead?: number | null; lead_changes?: number | null};
 type Tile = 'largest' | 'closest' | 'changes' | 'drought';
@@ -37,7 +39,9 @@ export function LeadTracker({series, teams, colors, updating, surface = 'light',
   if (stats) {
     const {largest, closest, drought} = stats;
     if (largest) values.largest = [number(largest.margin), `${name(largest.team_id)} largest lead`];
-    values.closest = [closest ? number(closest.margin) : '—', `Closest ${largest ? other(largest.team_id).team : away.team} got`];
+    const passed = !!largest && series!.points.slice(series!.points.findIndex(point => point.t === largest.t) + 1)
+      .some(point => (point.home - point.away) * (largest.team_id === home.team_id ? 1 : -1) < 0);
+    if (!passed) values.closest = [closest ? number(closest.margin) : '—', `Closest ${largest ? other(largest.team_id).team : away.team} got`];
     values.changes = [number(stats.leadChanges), 'Lead changes'];
     if (drought) values.drought = [duration(drought.seconds), `${name(drought.team_id)} drought, ${periodName(drought.from.period)}${
       drought.to.period === drought.from.period ? '' : `–${periodName(drought.to.period)}`}`];
@@ -114,17 +118,18 @@ export function LeadTracker({series, teams, colors, updating, surface = 'light',
         })}
         <text className="lead-strong" x={PAD.left + 6} y={PAD.top + 14} style={{fill: readableText(colors[home.team_id], surface)}}>{home.team} lead ↑</text>
         <text className="lead-strong" x={PAD.left + 6} y={PAD.top + inner.height - 40} style={{fill: readableText(colors[away.team_id], surface)}}>{away.team} lead ↓{low ? '' : ' (never happened)'}</text>
-        {largest && <><circle className="lead-dot" cx={x(largest.t)} cy={largestY} r="4.5"/>
+        {largest && <><circle className="lead-dot" fill={tokens.color.light.accent.value} cx={x(largest.t)} cy={largestY} r="4.5"/>
           <text className="lead-callout" {...callout(largest.t, largestText)} y={largestY + (signed(largest) > 0 ? -8 : 18)}>{largestText}</text></>}
-        {closest && <><circle className="lead-dot" cx={x(closest.t)} cy={closestY} r="4.5"/>
+        {closest && <><circle className="lead-dot" fill={tokens.color.light.accent.value} cx={x(closest.t)} cy={closestY} r="4.5"/>
           <text className="lead-callout" {...callout(closest.t, closestText)} y={closestY + 18}>{closestText}</text></>}
-        <circle className="lead-dot" cx={x(series.through)} cy={y(last.margin)} r="4.5"/>
+        <circle className="lead-dot" fill={tokens.color.light.accent.value} cx={x(series.through)} cy={y(last.margin)} r="4.5"/>
         <text className="lead-callout" x={width - PAD.right} y="14" textAnchor="end">{endLabel}</text>
       </svg>
     </div>;
   }
 
-  return <section className="lead-tracker" aria-label="Lead tracker">
+  return <section className="lead-tracker" aria-label="Lead tracker"
+    style={{'--lead-surface': tokens.color[surface === 'dark' ? 'booth' : 'light'].surface.value} as CSSProperties}>
     {(heading || updating) && <div className="lead-head">{heading && <h2>Lead tracker</h2>}{updating && <span className="warning" role="status">Updating</span>}</div>}
     {chart}
     {shownTiles.length > 0 && <ul className="lead-tiles">{shownTiles.map(tile =>

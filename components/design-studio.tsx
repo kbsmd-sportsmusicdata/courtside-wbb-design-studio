@@ -46,6 +46,6 @@ export function BroadcastLines({lines}:{lines:{key:string;label:string;text:stri
  useEffect(()=>{if(!copied.key)return;const timer=setTimeout(()=>setCopied({key:'',failed:false}),2000);return()=>clearTimeout(timer);},[copied]);
  if(!lines.length)return null;
  async function copy(key:string,text:string){try{await navigator.clipboard.writeText(text);setCopied({key,failed:false})}catch{setCopied({key,failed:true})}}
- return <section className="panel calls"><h2>On-air lines</h2><ul>{lines.map(line=><li key={line.key}><small>{line.label}</small><span>{line.text}</span>
+ return <section className="panel calls"><h2>On-air lines</h2><p className="sr-only" role="status">{!copied.key?'':copied.failed?'Couldn’t copy. Select the line to copy it.':'Line copied'}</p><ul>{lines.map(line=><li key={line.key}><small>{line.label}</small><span>{line.text}</span>
   <button type="button" aria-label={'Copy the '+line.label.toLowerCase()+' line'} onClick={()=>copy(line.key,line.text)}>{copied.key!==line.key?'Copy':copied.failed?'Select to copy':'Copied'}</button></li>)}</ul></section>
 }

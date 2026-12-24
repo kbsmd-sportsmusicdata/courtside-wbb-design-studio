@@ -72,3 +72,38 @@ test('a live capture keeps its stats; Final refresh corrects historical line sco
  assert.equal(corrected[key(2)].scoreCorrected,true);
  assert.equal(corrected[event+'_FINAL'].final,true);
 });
+
+test('saved rebuilds are revalidated when scoring plays disappear and recover',()=>{
+ const saved=periodRecaps(late,false);
+ const missing=late.plays.find(p=>p.period.number===2&&p.scoringPlay);
+ const revised={...late,plays:late.plays.filter(p=>p.id!==missing.id)};
+ const corrected=periodRecaps(revised,false,saved);
+ assert.equal(corrected[key(1)].stats_source,'rebuilt');
+ for(const n of [2,3]){
+  assert.equal(corrected[key(n)].stats_source,'score_only');
+  assert.deepEqual(corrected[key(n)].players,[]);
+ }
+ assert.deepEqual(corrected[key(3)].teams.map(t=>t.ppg),[42,49]);
+ assert.equal(periodRecaps(late,false,corrected)[key(3)].stats_source,'rebuilt');
+});
+
+test('saved rebuilds update when ESPN corrects a non-scoring play',()=>{
+ const saved=periodRecaps(late,false);
+ const turnover=late.plays.find(p=>p.period.number===2&&p.team?.id===late.teams[0].team_id&&/turnover/i.test(p.type?.text));
+ assert.ok(turnover);
+ const revised={...late,status:{...late.status,clock:'5:11'},plays:late.plays.filter(p=>p.id!==turnover.id)};
+ const corrected=periodRecaps(revised,false,saved);
+ assert.equal(corrected[key(3)].stats_source,'rebuilt');
+ assert.equal(corrected[key(3)].teams[0].to,saved[key(3)].teams[0].to-1);
+ assert.equal(corrected[key(3)].minutesAsOf,'Q4 5:11');
+});
+
+test('a final line-score correction invalidates an incompatible saved rebuild',()=>{
+ const saved=periodRecaps(late,false);
+ const final={...model,teams:model.teams.map((t,i)=>i?t:{...t,lines:[10,...t.lines.slice(1)],ppg:t.ppg+1})};
+ const corrected=periodRecaps(final,true,saved);
+ assert.equal(corrected[key(3)].stats_source,'score_only');
+ assert.deepEqual(corrected[key(3)].teams.map(t=>t.ppg),[43,49]);
+ assert.equal(corrected[key(3)].teams[0].fga,undefined);
+ assert.equal(corrected[event+'_FINAL'].final,true);
+});

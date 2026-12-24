@@ -74,3 +74,14 @@ test('Booth box, play and slate adapters expose normalized names', () => {
   assert.equal(item.ranked,true);
   assert.ok(!('competitions' in item));
 });
+
+test('foul watch hides team fouls and the bonus until there are plays for the displayed period', () => {
+  const fouls = period => Array.from({length:5},()=>play('2',period,'5:00','PersonalFoul'));
+  const counts = (plays, period) => boothFoulWatch(teams,[],adaptBoothGame({teams,plays,insights:{},status:{period}}).plays,period)
+    .map(row=>[row.teamFouls,row.bonus]);
+  const hidden = [[null,null],[null,null]];
+  assert.deepEqual(counts(fouls(1),2),hidden);
+  assert.deepEqual(counts([...fouls(1),play('1',2,'9:40','Jump Shot')],2),[[0,false],[0,false]]);
+  assert.deepEqual(counts(fouls(4),5),hidden);
+  assert.deepEqual(counts([...fouls(4),play('1',5,'4:40','Jump Shot')],5),[[0,true],[5,false]]);
+});

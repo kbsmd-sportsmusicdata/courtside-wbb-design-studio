@@ -180,7 +180,7 @@ function BoothMomentum({model, updating}: {model: Model | null; updating: boolea
 
 function BoothFoulPanel({model, box, score, updating}: {model: Model | null; box: Box | null; score: Score; updating: boolean}) {
   const teams = score?.teams ?? model?.teams ?? [];
-  const rows: {teamId: string; players: Player[]; teamFouls: number | null; bonus: boolean | null}[] = boothFoulWatch(teams,box?.players ?? [],model?.plays ?? [],model?.period ?? 0);
+  const rows: {teamId: string; players: Player[]; teamFouls: number | null; bonus: boolean | null}[] = boothFoulWatch(teams,box?.players ?? [],model?.plays ?? [],score?.status.period ?? model?.period ?? 0);
   return <Panel title="Foul watch" updating={updating}>
     <div className="booth-foul-teams">{rows.map(row=><div key={row.teamId}>
       <b>{teams.find(team=>team.team_id === row.teamId)?.team}</b>

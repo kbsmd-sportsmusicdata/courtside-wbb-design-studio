@@ -249,3 +249,21 @@ test('the strip flags a score mismatch while the scoreboard catches up to a fina
     model:null,refresh:()=>{},exit:()=>{}}));
   assert.match(html,/Updating/);
 });
+
+test('Booth foul watch follows the displayed quarter when the summary is a quarter behind', () => {
+  const teams=[{team_id:'1',team:'AWAY',shortName:'Away',home_away:'away'},{team_id:'2',team:'HOME',shortName:'Home',home_away:'home'}]
+    .map(team=>({...team,pts:20,lines:[20]}));
+  const foul=(id,period)=>({id,period,clock:'5:00',team_id:'2',text:'Foul',isFoul:true});
+  const q1=['1','2','3','4','5'].map(id=>foul(id,1));
+  const props={
+    box:null,state:{},now:0,branding,events:[],eventId,date:'2026-11-17',navigation:null,
+    score:{teams,status:{period:2,label:'Q2',state:'in'},source:'scoreboard',fetchedAt:0},
+    choose:()=>{},changeDate:()=>{},refresh:()=>{},exit:()=>{},renderSpotlight:()=>null,
+  };
+  const render=plays=>renderToStaticMarkup(h(BoothConsole,{...props,
+    model:{teams,plays,period:1,winProbability:null,insights:{teamMetrics:{},droughts:{}}}}));
+  assert.doesNotMatch(render(q1),/team fouls|booth-bonus/);
+  const caughtUp=render([...q1,foul('6',2)]);
+  assert.match(caughtUp,/1(<!-- -->)? team fouls/);
+  assert.doesNotMatch(caughtUp,/booth-bonus/);
+});

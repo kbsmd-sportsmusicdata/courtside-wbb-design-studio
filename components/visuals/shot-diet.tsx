@@ -1,4 +1,5 @@
 import { TeamMark, type TeamBranding } from '../team-branding';
+import { wholePercent } from '../../lib/display.mjs';
 import { Card, ShowNumbers, teamStyle, type Team } from './card';
 
 type Shots = {made: number; att: number};
@@ -14,7 +15,7 @@ export function ShotDiet({data, branding, updating}: {data: Data | null; brandin
     const zones = ZONES.map(([label, key]) => {
       const {made, att} = diet[key];
       // Shares are written as whole numbers; the bar uses the exact share.
-      return {label, share: total ? att / total : 0, text: total ? `${Math.round(100 * att / total)}% · ${made}-${att}` : '—'};
+      return {label, share: total ? att / total : 0, text: total ? `${wholePercent(att / total)} · ${made}-${att}` : '—'};
     });
     return {team, total, zones};
   });

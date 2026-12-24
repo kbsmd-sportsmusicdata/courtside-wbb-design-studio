@@ -44,3 +44,26 @@ test('a rebuilt snapshot with unclean lineups hides the usage chart, and a score
   assert.equal(visualData(visualInput(snapshot, raw), broken, 3).usage, null);
   assert.equal(visualData(visualInput({...snapshot, stats_source: 'score_only'}, raw), raw.plays, 3), null);
 });
+
+const raw401915894 = () => JSON.parse(fs.readFileSync(new URL('./fixtures/visuals/401915894.json', import.meta.url)));
+const view = (raw, plays = raw.plays) => visualData(visualInput(adaptSummary(raw), raw), plays);
+
+test('a listed reserve with blank stats who never played leaves the bench totals alone', () => {
+  const raw = raw401915894(), before = view(raw).groups.IUIN.bench;
+  raw.boxscore.players[0].statistics[0].athletes.push({athlete: {id: 'unused', displayName: 'Unused Reserve'}, didNotPlay: false, stats: []});
+  assert.deepEqual(view(raw).groups.IUIN.bench, before);
+});
+
+test('with no plays, points counted from plays are missing, not zero', () => {
+  const raw = raw401915894(), {types} = view(raw, []);
+  for (const team of ['IUIN', 'SDST']) assert.equal(types[team].second_chance, null);
+});
+
+test('players whose usage cannot be worked out are counted, not dropped silently', () => {
+  const raw = raw401915894();
+  for (const team of raw.boxscore.teams)
+    team.statistics = team.statistics.filter(stat => !/turnovers/i.test(stat.name));
+  const {usage} = view(raw);
+  assert.equal(usage.points.length, 0);
+  assert.equal(usage.unavailable, 13);
+});

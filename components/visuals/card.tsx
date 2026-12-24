@@ -24,7 +24,7 @@ export function ShowNumbers({head, rows}: {head: string[]; rows: string[][]}) {
     <summary>Show numbers</summary>
     <div className="cv-scroll"><table>
       <thead><tr>{head.map(cell => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
-      <tbody>{rows.map(([label, ...cells]) => <tr key={label}><th scope="row">{label}</th>
+      <tbody>{rows.map(([label, ...cells], row) => <tr key={row}><th scope="row">{label}</th>
         {cells.map((cell, i) => <td key={i}>{cell}</td>)}</tr>)}</tbody>
     </table></div>
   </details>;

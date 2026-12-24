@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { TeamMark, type TeamBranding } from '../team-branding';
 import { number, percent } from '../../lib/display.mjs';
 import { USAGE_MAP_MINIMUM } from '../../lib/visuals/config.mjs';
@@ -7,9 +7,11 @@ import { placeLabels } from '../../lib/visuals/labels.mjs';
 import { Card, ShowNumbers, teamStyle, type Team } from './card';
 
 type Point = {id: string; name: string; shortName: string | null; team_id: string; usg: number; ts: number; min: number; gameScore: number | null};
-type Data = {teams: Team[]; usage: {points: Point[]; belowMinimum: number; minimumMinutes: number | null} | null};
+type Data = {teams: Team[]; usage: {points: Point[]; belowMinimum: number; unavailable?: number; minimumMinutes: number | null} | null};
 
 const PAD = {left: 40, right: 8, top: 8, bottom: 40};
+// A diamond's side that gives it the same area as a circle of radius 1.
+const DIAMOND_SIDE = Math.sqrt(Math.PI);
 
 // Whole tens around the values, so the bubbles use the plot instead of starting at zero.
 function domain(values: number[]) {
@@ -26,16 +28,15 @@ export function UsageEfficiency({data, branding, updating, selectedId, onSelect}
   const [width, setWidth] = useState(640);
   const [active, setActive] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
-  const plot = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const node = plot.current;
+  // A callback ref, so the plot is measured even when it first appears after data arrives.
+  const plot = useCallback((node: HTMLDivElement | null) => {
     if (!node) return;
     const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
   if (!data?.usage) return null;
-  const {points, belowMinimum, minimumMinutes} = data.usage;
+  const {points, belowMinimum, unavailable = 0, minimumMinutes} = data.usage;
   const height = width < 480 ? 360 : 400;
   const inner = {width: Math.max(1, width - PAD.left - PAD.right), height: height - PAD.top - PAD.bottom};
   const x = domain(points.map(point => point.usg)), y = domain(points.map(point => point.ts));
@@ -46,7 +47,7 @@ export function UsageEfficiency({data, branding, updating, selectedId, onSelect}
     const home = point.team_id === data.teams[1]?.team_id;
     const size = 2.2 * Math.sqrt(point.min);
     const at = {x: px(point.usg), y: py(point.ts)};
-    return {...point, ...at, home, size, r: home ? size * 1.15 : size,
+    return {...point, ...at, home, size, r: home ? size * DIAMOND_SIDE / Math.SQRT2 : size,
       distance: Math.abs(at.x - guide.x) / inner.width + Math.abs(at.y - guide.y) / inner.height};
   });
   const labels = placeLabels(bubbles, inner);
@@ -71,7 +72,7 @@ export function UsageEfficiency({data, branding, updating, selectedId, onSelect}
             onPointerEnter={() => setActive(bubble.id)} onPointerLeave={() => setActive(null)}
             onFocus={() => setActive(bubble.id)} onBlur={() => setActive(null)}
             onClick={() => {setPicked(bubble.id); setActive(bubble.id); onSelect?.(bubble.id);}}>
-            <i style={{width: (bubble.home ? 1.6 : 2) * bubble.size, height: (bubble.home ? 1.6 : 2) * bubble.size}}/>
+            <i style={{width: (bubble.home ? DIAMOND_SIDE : 2) * bubble.size, height: (bubble.home ? DIAMOND_SIDE : 2) * bubble.size}}/>
           </button>)}
           {labels.map(label => <span key={label.id} className="cv-name" style={{left: label.x, top: label.y, width: label.width}}>{label.text}</span>)}
           {shown && <div className="cv-tip" role="status" style={{
@@ -83,11 +84,12 @@ export function UsageEfficiency({data, branding, updating, selectedId, onSelect}
         {[0, 1].map(i => <span key={`x${i}`} className={`cv-tick-x cv-tick-${i}`} style={i ? {right: PAD.right} : {left: PAD.left}}>{percent(x[i])}</span>)}
         <span className="cv-axis-x">Usage rate →</span><span className="cv-axis-y">TS% ↑</span>
       </>}
-      {!points.length && <p className="cv-empty">No players meet the minimum yet</p>}
+      {!points.length && <p className="cv-empty">{unavailable ? "Usage can't be worked out: a team total is missing" : 'No players meet the minimum yet'}</p>}
     </div>
     <p className="cv-note">Dashed lines are the average of the players shown. Select a mark to keep a player highlighted.</p>
     <p className="cv-note">{belowMinimum} {belowMinimum === 1 ? 'player' : 'players'} below the minimum of {minimumMinutes === null
       ? `${percent(USAGE_MAP_MINIMUM.elapsedMinutesShare)} of elapsed game time` : `${number(minimumMinutes)} minutes`} and {USAGE_MAP_MINIMUM.trueShotAttempts} true shot attempts.</p>
+    {points.length > 0 && unavailable > 0 && <p className="cv-note">{unavailable} {unavailable === 1 ? 'player is' : 'players are'} left out because a stat is missing.</p>}
     <ShowNumbers head={['Player', 'Team', 'Usage', 'TS%', 'MIN']}
       rows={points.map(point => [point.name, teamName(point.team_id), percent(point.usg), percent(point.ts), number(point.min)])}/>
   </Card>;

@@ -107,3 +107,20 @@ test('V6c draws larger bubbles first, so a smaller one is never hidden under a l
   assert.equal(minutes.length, 13);
   assert.deepEqual(minutes, [...minutes].sort((a, b) => b - a));
 });
+
+test('V6c says usage is unavailable, not that nobody qualified, when a team total is missing', () => {
+  const props = load('401915894');
+  props.data.usage = {points: [], belowMinimum: 5, unavailable: 13, minimumMinutes: 10};
+  const html = text(render(UsageEfficiency, props));
+  assert.match(html, /Usage can(&#x27;|')t be worked out/);
+  assert.doesNotMatch(html, /No players meet the minimum/);
+});
+
+test('V6c gives a circle and a diamond the same area for the same minutes', () => {
+  const props = load('401915894');
+  for (const point of props.data.usage.points) point.min = 25;
+  const sizes = [...render(UsageEfficiency, props).matchAll(/cv-bubble cv-(circle|diamond)[\s\S]*?<i style="width:([\d.]+)px/g)];
+  const side = shape => Number(sizes.find(match => match[1] === shape)[2]);
+  const circle = Math.PI * (side('circle') / 2) ** 2, diamond = side('diamond') ** 2;
+  assert.ok(Math.abs(diamond / circle - 1) < .01, `${diamond} vs ${circle}`);
+});

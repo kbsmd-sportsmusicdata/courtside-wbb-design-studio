@@ -35,7 +35,7 @@ export function PreviewClient({games}: {games: Game[]}) {
       {choices('State', game.states.map(item => item.label), stateIndex, setState)}
       <StartersBench {...props}/>
       <PointsByType {...props}/>
-      <UsageEfficiency key={`${game.id}-${stateIndex}`} {...props}/>
+      <UsageEfficiency {...props}/>
       <ShotDiet {...props}/>
       {!state.data && <p>No visuals: this snapshot has only a score.</p>}
     </div>

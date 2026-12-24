@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { rateNumber } from '../lib/display.mjs';
 import { periodName } from '../lib/game-flow.mjs';
 import { TeamComparison, number, percent } from './statpack';
 import type { TeamBranding } from './team-branding';
@@ -44,10 +45,10 @@ export function PostGameRecap({recaps,branding,context,overview,allPlays,select}
  <h2>Storylines for the booth</h2><div className="recap-stories">
  <article className="panel"><small>Momentum</small><h3>{last==null?'Period scoring unavailable':scoreLabel(a.ppg,b.ppg,teams)}</h3><p>{through>=2&&margins[1]!=null?'Halftime: '+scoreLabel(a.lines[0]+a.lines[1],b.lines[0]+b.lines[1],teams)+'. ':''}{periodName(through)} scoring · {number(a.lines.at(-1))}–{number(b.lines.at(-1))}</p></article>
  {box&&<><article className="panel"><small>Ball security</small><h3>{Number.isFinite(a.to)&&Number.isFinite(b.to)?(a.to===b.to?'Even on turnovers':teams[a.to<b.to?0:1].shortName+' committed '+Math.abs(a.to-b.to)+' fewer turnovers'):'Turnover comparison unavailable'}</h3><p>{teams.map((t:any)=>t.team+' '+number(t.to)+' TO · '+percent(t.tov_pct)+' TOV%').join(' / ')}</p></article>
- <article className="panel"><small>Efficiency</small><h3>{number(rate(a))} vs {number(rate(b))} points per possession</h3><p>{teams.map((t:any)=>t.team+' '+number(t.poss_est)+' estimated possessions').join(' / ')}</p></article></>}</div>
+ <article className="panel"><small>Efficiency</small><h3>{rateNumber(rate(a))} vs {rateNumber(rate(b))} points per possession</h3><p>{teams.map((t:any)=>t.team+' '+number(t.poss_est)+' estimated possessions').join(' / ')}</p></article></>}</div>
  <div className="recap-columns"><section className="panel"><h2>Team comparison</h2><div className="recap-key">{teams.map((t:any,i:number)=><b key={t.team_id} style={{borderColor:color(i)}}>{t.team}</b>)}</div>{box?<>{factors.map(([name,key])=>{
  const vals=teams.map((t:any)=>key==='ppp'?rate(t):t[key]);const max=Math.max(0,...vals.filter(Number.isFinite));
- const cells=vals.map((v:any)=>key.endsWith('_pct')?percent(v):number(v));
+ const cells=vals.map((v:any)=>key==='ppp'?rateNumber(v):key.endsWith('_pct')?percent(v):number(v));
  const better=vals.every(Number.isFinite)&&vals[0]!==vals[1]?((vals[0]>vals[1])!==['to','tov_pct'].includes(key)?0:1):-1;
  return <div className="recap-factor" key={key}>{[0,1].map(i=><div key={i} className={'factor-side f'+i}><span style={{fontWeight:better===i?800:400}}>{cells[i]}</span>{Number.isFinite(vals[i])&&<div className="track"><i style={{width:(max?100*vals[i]/max:0)+'%',background:color(i)}}/></div>}</div>)}<strong>{name}</strong></div>})}<p className="note">Bold marks the edge. Lower is better for turnovers and turnover rate.</p><details><summary>Show full box score</summary><TeamComparison teams={teams} branding={branding}/></details></>:<p>Box stats unavailable.</p>}</section>
  <section className="panel"><h2>Game flow</h2><p>{a.shortName} margin at the end of each period.</p><div className="margin-chart">{margins.map((v,i)=><div key={i}><b>{v==null?'—':v===0?'Tied':v>0?'+'+v:v}</b><i style={{height:Math.max(3,Math.abs(v??0)/scale*84),background:v?color(v>0?0:1):'#c5cdd1'}}/><small>{periodName(i+1)}</small></div>)}</div>

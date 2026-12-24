@@ -6,7 +6,7 @@ import { spotlightPlayers } from '../lib/player-spotlight.mjs';
 import { endpoint } from '../lib/feed.mjs';
 import { accentStyle, TeamMark } from './team-branding';
 import type { BrandableTeam, TeamBrand, TeamBranding } from './team-branding';
-import { number, percent } from '../lib/display.mjs';
+import { number, percent, rateNumber } from '../lib/display.mjs';
 export { number, percent };
 export const time=(v:any)=>v?new Date(v).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}):'Not fetched';
 export const age=(v:any,now:number)=>v?`${Math.max(0,Math.floor((now-v)/1000))}s ago`:'Never';
@@ -68,12 +68,12 @@ const shooting=(t:any,m:string,a:string)=>t[m]===null||t[a]===null?'—':`${t[m]
 export function TeamComparison({teams,branding,boxUpdating=false}:{teams:any[],branding:TeamBranding;boxUpdating?:boolean}) {
  const rows:any[]=[['FG',(t:any)=>shooting(t,'fgm','fga')],['3PT',(t:any)=>shooting(t,'tpm','tpa')],['FT',(t:any)=>shooting(t,'ftm','fta')],
   ['Bench Points',(t:any)=>number(t.bench_points)],['REB (O / D)',(t:any)=>`${number(t.reb)} (${number(t.oreb)} / ${number(t.dreb)})`],['AST',(t:any)=>number(t.ast)],['TO',(t:any)=>number(t.to)],['eFG%',(t:any)=>percent(t.efg_pct)],['TS%',(t:any)=>percent(t.ts_pct)],['TOV%',(t:any)=>percent(t.tov_pct)],['OREB%',(t:any)=>percent(t.orb_pct)],['Estimated possessions',(t:any)=>number(t.poss_est)]];
- const more:any[]=[['Paint points','pitp_pg'],['Fast-break points','fast_break_pg'],['Points off turnovers','points_off_turnovers_pg'],['Steals','stl'],['Blocks','blk'],['Fouls','pf'],['Largest lead','largest_lead'],['Lead changes','lead_changes'],['FT attempt rate','ft_rate',true],['3PT attempt rate','three_pa_rate',true],['Points from 3PT','pct_points_3p',true]];
+ const more:any[]=[['Paint points','pitp_pg'],['Fast-break points','fast_break_pg'],['Points off turnovers','points_off_turnovers_pg'],['Steals','stl'],['Blocks','blk'],['Fouls','pf'],['Largest lead','largest_lead'],['Lead changes','lead_changes'],['FT attempt rate','ft_rate',rateNumber],['3PT attempt rate','three_pa_rate',percent],['Points from 3PT','pct_points_3p',percent]];
  const teamHeaders = teams.map(team => <span key={team.team_id} className="team-accent-label">
    <TeamMark team={team} brand={branding.get(team.team_id)} compact />
    {team.team || team.shortName}
  </span>);
- return <section className="panel team-comparison"><h2>Team comparison</h2>{boxUpdating&&<span className="warning" role="status">Updating</span>}<Table label="Team comparison" headers={['Metric',...teamHeaders]}>{rows.map(([label,f])=><tr key={label}><th scope="row">{label}</th>{teams.map(t=><td key={t.team_id}>{f(t)}</td>)}</tr>)}</Table><details><summary>More team metrics</summary><Table label="Additional team metrics" headers={['Metric',...teamHeaders]}>{more.map(([label,key,pct])=><tr key={label}><th scope="row">{label}</th>{teams.map(t=><td key={t.team_id}>{pct?percent(t[key]):number(t[key])}</td>)}</tr>)}</Table></details></section>;
+ return <section className="panel team-comparison"><h2>Team comparison</h2>{boxUpdating&&<span className="warning" role="status">Updating</span>}<Table label="Team comparison" headers={['Metric',...teamHeaders]}>{rows.map(([label,f])=><tr key={label}><th scope="row">{label}</th>{teams.map(t=><td key={t.team_id}>{f(t)}</td>)}</tr>)}</Table><details><summary>More team metrics</summary><Table label="Additional team metrics" headers={['Metric',...teamHeaders]}>{more.map(([label,key,format=number])=><tr key={label}><th scope="row">{label}</th>{teams.map(t=><td key={t.team_id}>{format(t[key])}</td>)}</tr>)}</Table></details></section>;
 }
 export function QuarterSplits({teams,branding}:{teams:any[],branding:TeamBranding}) {const n=Math.max(4,...teams.map(t=>t.lines.length));return <section className="panel"><h2>Quarter splits</h2><Table label="Quarter splits" headers={['Team',...Array.from({length:n},(_,i)=>i<4?`Q${i+1}`:`OT${i-3}`),'Total']}>{teams.map(t=><tr key={t.team_id}><th scope="row"><TeamAccent name={t.team} brand={branding.get(t.team_id)}/></th>{Array.from({length:n},(_,i)=><td key={i}>{number(t.lines[i])}</td>)}<td className="bold">{number(t.pts)}</td></tr>)}</Table></section>;}
 type SpotlightGroup = {team: BrandableTeam; players: {id: string; name: string}[]};

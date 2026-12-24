@@ -1,0 +1,42 @@
+"use client";
+import { useState, type ComponentProps } from 'react';
+import { PointsByType, ShotDiet, StartersBench, UsageEfficiency } from '../../components/visuals';
+import type { TeamBrand } from '../../components/team-branding';
+import '../../components/visuals/visuals.css';
+
+// One state's data feeds all four visuals.
+type VisualData = NonNullable<ComponentProps<typeof StartersBench>['data'] & ComponentProps<typeof PointsByType>['data']
+  & ComponentProps<typeof UsageEfficiency>['data'] & ComponentProps<typeof ShotDiet>['data']>;
+
+type Game = {
+  id: string; label: string;
+  // Each state is the plain result of visualData(), so it can cross from the server.
+  states: {label: string; data: VisualData | null; updating: boolean}[];
+  branding: Record<'light' | 'dark', [string, TeamBrand][]>;
+};
+
+export function PreviewClient({games}: {games: Game[]}) {
+  const [gameIndex, setGame] = useState(0), [stateIndex, setState] = useState(0), [booth, setBooth] = useState(false);
+  const game = games[gameIndex], state = game.states[stateIndex];
+  const branding = new Map(game.branding[booth ? 'dark' : 'light']);
+  const props = {data: state.data, branding, updating: state.updating};
+  const choices = (name: string, labels: string[], active: number, choose: (i: number) => void) =>
+    <div className="cvp-choices" role="group" aria-label={name}>{labels.map((label, i) =>
+      <button type="button" key={label} aria-pressed={i === active} onClick={() => choose(i)}>{label}</button>)}</div>;
+  return <div className={`studio ${booth ? 'booth' : ''}`}>
+    <style>{`.cvp{max-width:960px;margin:0 auto;padding:16px 12px;display:grid;gap:16px;min-width:0}
+      .cvp>*{min-width:0}.cvp-choices{display:flex;flex-wrap:wrap;gap:6px}
+      .cvp-choices button[aria-pressed=true]{outline:3px solid #C88F5A}`}</style>
+    <div className="cvp">
+      <h1>Visuals preview</h1>
+      {choices('Game', games.map(item => item.label), gameIndex, setGame)}
+      {choices('Look', ['Light', 'Booth'], booth ? 1 : 0, i => setBooth(i === 1))}
+      {choices('State', game.states.map(item => item.label), stateIndex, setState)}
+      <StartersBench {...props}/>
+      <PointsByType {...props}/>
+      <UsageEfficiency key={`${game.id}-${stateIndex}`} {...props}/>
+      <ShotDiet {...props}/>
+      {!state.data && <p>No visuals: this snapshot has only a score.</p>}
+    </div>
+  </div>;
+}

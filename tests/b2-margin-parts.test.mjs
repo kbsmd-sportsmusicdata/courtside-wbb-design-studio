@@ -54,7 +54,7 @@ test('B2: the headline names the biggest part behind the leader', () => {
   assert.equal(marginHeadline(result, {final: true}), "Shooting was the biggest part of South Dakota State's 8-point margin");
   assert.equal(marginHeadline(result, {final: false}), "Shooting was the biggest part of South Dakota State's 8-point lead");
   // The screens' box records carry no school name; it comes from the team lookup.
-  const bare = marginBreakdown(teams.map(({school, ...team}) => ({...team, shortName: 'S Dakota St'})));
+  const bare = marginBreakdown(teams.map(team => ({...team, school: undefined, shortName: 'S Dakota St'})));
   assert.equal(marginHeadline(bare, {final: true, teams}), "Shooting was the biggest part of South Dakota State's 8-point margin");
   const plural = {...result, parts: result.parts.filter(part => part.key !== 'shooting')};
   assert.equal(marginHeadline(plural, {final: true}), "Offensive rebounds were the biggest part of South Dakota State's 8-point margin");

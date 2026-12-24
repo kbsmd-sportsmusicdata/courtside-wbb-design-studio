@@ -112,3 +112,43 @@ test('player shot zones account for field goal attempts', () => {
     assert.equal(total, count, player.name);
   }
 });
+
+test('real rebuilt recaps retain full lineups for both games and all three quarters', async () => {
+  const {periodRecaps} = await import('../lib/period-recap.mjs');
+  for (const event of ['401918851', '401915894']) {
+    const raw = read(event === '401918851' ? './fixtures/401918851.json' : './fixtures/visuals/401915894.json');
+    const model = adaptSummary(raw);
+    const snapshots = periodRecaps(model, true);
+    for (const quarter of [1, 2, 3]) {
+      const snapshot = snapshots[`${event}_Q${quarter}`];
+      assert.equal(snapshot.stats_source, 'rebuilt', `${event} Q${quarter}`);
+      const result = gameVisuals(visualInput(snapshot, raw), raw.plays, quarter);
+      assert.equal(result.lineups_always_five, true, `${event} Q${quarter}`);
+      if (quarter > 1) assert.ok(Object.values(result.players).some(player => player.score),
+        `${event} Q${quarter} has qualified scores`);
+    }
+  }
+});
+
+test('missing steals stay missing in rates and scores', () => {
+  const raw = read('./fixtures/visuals/401915894.json');
+  const model = adaptSummary(raw);
+  const player = model.boxScorePlayers.find(player => player.athlete_id === '5109985');
+  player.stl = null;
+  const result = gameVisuals(visualInput(model, raw), raw.plays);
+  assert.equal(result.players['5109985'].rates.stl_40, null);
+  assert.equal(result.players['5109985'].rates.stl_blk_40, null);
+  assert.equal(result.players['5109985'].score.stl_40, null);
+  assert.equal(result.players['5109985'].score.stl_blk_40, null);
+  assert.equal(result.V1_starters_bench.SDST.starters.stl, null);
+});
+
+test('real rebuilt Q3 recap returns play-counted paint points in V2', async () => {
+  const {periodRecaps} = await import('../lib/period-recap.mjs');
+  const raw = read('./fixtures/visuals/401915894.json');
+  const snapshot = periodRecaps(adaptSummary(raw), true)['401915894_Q3'];
+  assert.equal(snapshot.stats_source, 'rebuilt');
+  const result = gameVisuals(visualInput(snapshot, raw), raw.plays, 3);
+  assert.equal(result.V2_points_by_type.IUIN.paint, 16);
+  assert.equal(result.V2_points_by_type.SDST.paint, 22);
+});

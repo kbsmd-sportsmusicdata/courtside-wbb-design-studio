@@ -103,7 +103,43 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 .h2h tbody th{font-weight:500}.h2h .edge{background:#e6edef;font-weight:800;border-bottom:3px solid}
 .subviews{margin:10px 0 16px}.studio .content>.panel{margin-bottom:16px}.studio svg[role=group]{width:100%;max-height:420px}.studio svg[role=group] text{font:12px Inter,system-ui,sans-serif;fill:#344e5b}.studio svg g[role=button]{cursor:pointer}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;margin-top:16px}.flow>div{background:var(--soft);padding:14px;border-radius:5px}.flow strong,.flow span{display:block}.flow strong{font-size:24px}
-.studio.booth{--ink:#e8edf0;--line:#41596a;--soft:#233947;--muted:#c2d3dc;background:#0e1822;color:var(--ink)}.booth :is(.panel,.score-panel,.tabs,.toolbar){background:#162633;color:#e8edf0;border-color:#41596a}.booth :is(th,td,select,button,.current-run,.h2h .edge,.game-state,.source-stamp,.final-note,.note,.player-team-heading){background:#213848;color:#e8edf0}.booth .score-team strong,.booth .score-value,.booth .score-team-details span{color:#e8edf0}
+/* The Booth palette is supplied by design/tokens.json. */
+.studio.booth {
+  --ink: var(--booth-text);
+  --line: var(--booth-border);
+  --soft: var(--booth-surface-raised);
+  --muted: var(--booth-text-muted);
+  background: var(--booth-page);
+  color: var(--ink);
+}
+.booth :is(.panel,.score-panel,.toolbar,th,td,button,select,input,.source-stamp,.player-team-heading,.watch-list > div) {
+  background: var(--booth-surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.studio.booth :is(.tabs,.sidebar,.booth-rail) { background: var(--booth-rail); border-color: var(--line); }
+.booth :is(.tabs .active,.subviews [aria-pressed=true],.booth-filters [aria-pressed=true]) {
+  background: var(--booth-border);
+  color: var(--booth-selected-ink);
+}
+.booth input[type=date] { color-scheme: dark; }
+.booth input::placeholder, .booth :is(.note,.muted,.score-team-details span,.sidebar-note,.sidebar-foot) { color: var(--muted); }
+.booth :is(.note,.muted,.final-note,.watch-list .hit) { background: transparent; }
+.booth .final-note, .booth .watch-list .hit { color: var(--booth-positive); }
+.booth .palette-note { color: var(--booth-note); }
+.booth .recap-stories small, .booth .feed-view a { color: var(--booth-accent-text); }
+.booth :is(.score-team strong,.score-value,.watch-list strong,details summary) { color: var(--ink); }
+.booth .score-value { font-size: var(--booth-score-size); }
+.studio.booth svg[role=group] text { fill: var(--booth-text); }
+.booth svg[role=group] path { stroke: var(--booth-border); }
+.booth :is(.booth-rail-list .game-option,.sidebar .game-option) { border-color: var(--line); background: var(--booth-surface); color: var(--ink); }
+.booth :is(.booth-rail-list .game-option.selected,.sidebar .game-option.selected) { background: var(--booth-surface-raised); color: var(--ink); }
+.booth .booth-updating { background: var(--booth-border); color: var(--booth-note); }
+.booth .booth-bonus { color: var(--booth-positive); }
+.booth .team-mark { color: var(--booth-page); }
+.booth .source-stamp.warn span { color: var(--booth-note); }
+.booth .correction { color: var(--booth-note); }
+
 @media(max-width:760px){.studio main{padding:0 12px}.studio .toolbar{margin:0 -12px 12px;padding:10px 12px}.studio .toolbar-actions{width:100%;margin:0;gap:5px}.studio .toolbar-actions>*{flex:1 1 auto}.studio .mirror{grid-template-columns:1fr 1fr;gap:8px}.studio .h2h{grid-column:1/-1;grid-row:1}.studio .panel{padding:12px}.studio .score-panel{padding:14px 8px}.studio .tabs button{min-height:44px}.studio .tabs{overflow:visible}}
 @font-face {
   font-family: 'Inter';
@@ -140,7 +176,7 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 
 .studio-wordmark,.studio .score-value,.studio .leaders b,.flow strong{font-family:Montserrat,system-ui,sans-serif}.studio h2,.studio .score-team strong{font-family:Oswald,sans-serif;letter-spacing:.01em}
 .studio td{font-family:'JetBrains Mono',monospace}.calls{margin:16px 0}.calls>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.calls button{text-align:left;border-left:3px solid #b8956a}.calls small{display:block;font-weight:500;margin-bottom:5px}
-.studio .hero-quarters{grid-column:1/-1;justify-self:center;max-width:100%;overflow:auto}.hero-quarters table{width:auto}.hero-quarters td,.hero-quarters th{padding:3px 10px;text-align:center}.booth .score-panel{padding-block:8px}.booth .score-value{font-size:32px}.booth .overview-grid{grid-template-columns:1fr 1fr}
+.studio .hero-quarters{grid-column:1/-1;justify-self:center;max-width:100%;overflow:auto}.hero-quarters table{width:auto}.hero-quarters td,.hero-quarters th{padding:3px 10px;text-align:center}.booth .score-panel{padding-block:8px}.booth .overview-grid{grid-template-columns:1fr 1fr}
 @media(max-width:700px){.booth .overview-grid{grid-template-columns:1fr}.hero-quarters td,.hero-quarters th{padding:3px 5px}}
 .console-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}.console-grid>.panel:last-child{grid-column:1/-1}.fullbox{margin:12px 0 24px}.fullbox summary{font-weight:700;padding:12px 0}.studio .panel svg[role=group]{display:block;margin:auto}.studio .subviews{margin-top:0}.studio .team-mark{flex-shrink:0}
 @media(max-width:700px){.console-grid{grid-template-columns:1fr}.studio .toolbar-actions button,.studio .toolbar-actions select{min-height:42px}.studio .toolbar-actions{flex-shrink:1}}
@@ -160,3 +196,138 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 
 .game-status-pill{display:inline-block;padding:.2em .75em;border-radius:1em;font-variant-numeric:tabular-nums}
 .game-status-pill.live{background:#a52a39;color:#fff}
+
+/* Booth console */
+.studio.booth-console-shell {
+  display: grid;
+  grid-template-columns: var(--booth-rail-width) minmax(0, 1fr);
+  gap: var(--booth-space-2);
+  height: 100dvh;
+  min-height: 0;
+  padding: var(--booth-space-2);
+}
+.booth-console-shell .booth-main {
+  margin: 0;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: var(--booth-space-2);
+}
+.booth-rail, .booth-column, .booth-play-feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--booth-space-2);
+  min-height: 0;
+  min-width: 0;
+}
+.booth-rail {
+  padding: var(--booth-space-2);
+  border: var(--booth-divider-width) solid var(--line);
+  border-radius: var(--booth-radius-lg);
+  background: var(--booth-rail, var(--soft));
+}
+.booth-rail h1, .booth-panel h2 { margin: 0; }
+.booth-rail-list { min-height: 0; overflow-y: auto; display: grid; gap: var(--booth-space-1); align-content: start; }
+.booth-rail-list .game-option { min-width: 0; width: 100%; }
+.booth-rail label, .booth-mobile-games :is(label, .booth-game-select) { display: grid; gap: var(--booth-space-1); }
+.booth-filters { display: flex; flex-wrap: wrap; gap: var(--booth-space-1); }
+.booth-filters button { min-width: 0; padding: var(--booth-space-1) var(--booth-space-2); }
+.booth-filters [aria-pressed=true] { background: var(--line); }
+.booth-mobile-games { display: none; }
+.booth-score-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--booth-space-2) var(--booth-space-2);
+  padding: var(--booth-space-2);
+  border: var(--booth-divider-width) solid var(--line);
+  border-radius: var(--booth-radius-lg);
+  background: var(--booth-header, var(--soft));
+}
+.booth-score-teams, .booth-strip-actions, .booth-score-sources, .booth-score-team, .booth-panel-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--booth-space-2);
+}
+.booth-score-team {
+  font-weight: 700;
+  border-inline-start: var(--booth-space-1) solid var(--team-mark, var(--muted));
+  padding-inline: var(--booth-space-2);
+}
+.booth-score-team .score-value { font-size: var(--booth-score-size); line-height: 1; }
+.booth-score-sources { grid-column: 1/-1; gap: var(--booth-space-1) var(--booth-space-2); font-size: var(--booth-type-numeric-small); color: var(--muted); }
+.booth-probability { display: grid; font-size: var(--booth-type-numeric-small); color: var(--muted); }
+.booth-probability b, .booth-game-clock { color: var(--ink); }
+.booth-final-confirmed {
+  color: var(--booth-positive);
+  background: var(--booth-surface-raised);
+  padding: var(--booth-space-1) var(--booth-space-2);
+  border-radius: var(--booth-radius-pill);
+}
+.booth .booth-color-note { margin: var(--booth-space-1) 0 0; }
+.booth-strip-actions button { margin: 0; }
+.booth-console-shell .tabs { margin: 0; }
+.booth-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--booth-space-2);
+  min-height: 0;
+  padding-bottom: calc(var(--booth-space-1) / 2);
+}
+.booth-console-shell .booth-panel, .booth-console-shell .booth-column > .panel { min-width: 0; margin: 0; padding: var(--booth-space-2); }
+.booth-panel-title { justify-content: space-between; margin-bottom: var(--booth-space-1); }
+.booth-console-shell .booth-panel h2, .booth-console-shell .booth-column > .panel h2 { font-size: var(--booth-type-section-title); }
+.booth-console-shell table { width: 100%; table-layout: auto; margin: 0; }
+.booth-console-shell :is(th, td) { padding: var(--booth-space-1); text-align: end; white-space: nowrap; font-size: var(--booth-type-numeric-small); }
+.booth-console-shell :is(th, td):first-child { text-align: start; white-space: normal; }
+.booth-edge, .booth-updating, .booth-bonus {
+  display: inline-block;
+  border-radius: var(--booth-radius-pill);
+  font-size: var(--booth-type-label);
+  padding: calc(var(--booth-space-1) / 2) var(--booth-space-1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.booth-updating, .booth-bonus { background: var(--line); color: var(--ink); }
+.booth-splits { display: grid; gap: var(--booth-space-1); }
+.booth-split, .booth-split-total {
+  display: grid;
+  grid-template-columns: var(--booth-space-12) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--booth-space-2);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--booth-type-table);
+}
+.booth-split-value { display: grid; grid-template-columns: minmax(0, 1fr) 2.2ch; gap: var(--booth-space-1); align-items: center; text-align: end; }
+.booth-bar-track { min-width: 0; height: var(--booth-space-2); background: var(--line); border-radius: var(--booth-radius-bar); }
+.booth-bar-track i { display: block; min-width: 0; height: 100%; border-radius: inherit; }
+.booth-split-total { border-top: var(--booth-divider-width) solid var(--line); padding-top: var(--booth-space-1); text-align: end; }
+.booth-split-total b { text-align: start; }
+.booth-foul-teams { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--booth-space-2); font-size: var(--booth-type-numeric-small); }
+.booth-foul-teams ul, .booth-drought-list { margin: var(--booth-space-1) 0 0; padding: 0; list-style: none; }
+.booth-bonus { margin-inline-start: var(--booth-space-1); }
+.booth-muted { margin: var(--booth-space-1) 0 0; color: var(--muted); }
+.booth-play-feed { flex: 1 1 0; gap: 0; }
+.booth-play-feed ol { overflow-y: auto; padding: 0; min-height: 0; margin: 0; list-style: none; }
+.booth-play-feed li {
+  display: grid;
+  grid-template-columns: minmax(var(--booth-space-6),auto) minmax(var(--booth-space-8),auto) 1fr;
+  gap: var(--booth-space-2);
+  padding: var(--booth-space-1) var(--booth-space-1) var(--booth-space-1) var(--booth-space-2);
+  margin-bottom: var(--booth-space-1);
+  border-left: var(--booth-space-1) solid var(--team-mark, var(--muted));
+  border-bottom: var(--booth-divider-width) solid var(--line);
+  font-size: var(--booth-type-numeric-small);
+}
+.booth-play-feed time { font-variant-numeric: tabular-nums; }
+.booth-slot-comparison { min-height: var(--booth-comparison-slot-height); }
+.booth-slot-spotlight { min-height: var(--booth-spotlight-slot-height); }
+.booth-slot-full { grid-column: 1 / -1; }
+.booth-console-shell .player-metrics { grid-template-columns: repeat(auto-fit,minmax(var(--booth-space-10),1fr)); gap: var(--booth-space-1); }
+.booth-console-shell .player-metrics > div { padding: var(--booth-space-1) calc(var(--booth-space-1) / 2); }
+.booth-console-shell .player-metrics strong { font-size: var(--booth-type-section-title); }
+.booth-console-shell :focus-visible { outline: calc(2 * var(--booth-divider-width)) solid var(--booth-accent-text,var(--ink)); outline-offset: calc(2 * var(--booth-divider-width)); }

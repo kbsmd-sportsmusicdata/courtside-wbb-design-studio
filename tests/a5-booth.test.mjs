@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { boothEdge, boothFoulWatch, boothDroughts, boothFreshness, latestWinProbability, boothPeriodLabel } from '../lib/booth.mjs';
+import { adaptBoothBox, adaptBoothGame, adaptBoothSlate } from '../lib/booth-data.mjs';
 import { playInsights } from '../lib/statpack.mjs';
 
 const teams = [{team_id:'1',home_away:'away',ppg:2},{team_id:'2',home_away:'home',ppg:1}];
@@ -9,22 +10,22 @@ const play = (team,period,clock,type,points=0) => ({team:{id:team},period:{numbe
 
 test('edges start in Q2, skip possessions and missing values, and favor fewer turnovers', () => {
   assert.equal(boothEdge(1,'fg_pct',.5,.4),null);
-  assert.equal(boothEdge(2,'poss_est',70,60),null);
+  assert.equal(boothEdge(2,'poss',70,60),null);
   assert.equal(boothEdge(2,'fg_pct',null,.4),null);
   assert.equal(boothEdge(2,'fg_pct',.4,.4),'even');
   assert.equal(boothEdge(2,'fg_pct',.5,.4),'away');
-  assert.equal(boothEdge(2,'to',4,8),'away');
-  assert.equal(boothEdge(2,'tov_pct',.2,.1),'home');
+  assert.equal(boothEdge(2,'tov',4,8),'away');
+  assert.equal(boothEdge(2,'tov_rate',.2,.1),'home');
   assert.equal(boothPeriodLabel(5),'OT');
   assert.equal(boothPeriodLabel(6),'2OT');
 });
 
 test('foul watch resets each quarter, carries Q4 through overtime, and hides bonus without plays', () => {
-  const players = [{id:'a',team_id:'1',pf:3},{id:'b',team_id:'2',pf:2}];
+  const players = [{id:'a',team_id:'1',fouls:3},{id:'b',team_id:'2',fouls:2}];
   const fouls = [play('2',3,'9:00','PersonalFoul'), ...Array.from({length:4},()=>play('2',4,'5:00','PersonalFoul')),play('2',5,'4:00','Shooting Foul')];
-  const q4=boothFoulWatch(teams,players,fouls,4);
+  const q4=boothFoulWatch(teams,players,adaptBoothGame({teams,plays:fouls,insights:{},status:{period:4}}).plays,4);
   assert.deepEqual(q4.map(row=>[row.teamFouls,row.bonus]),[[0,false],[4,false]]);
-  const overtime=boothFoulWatch(teams,players,fouls,5);
+  const overtime=boothFoulWatch(teams,players,adaptBoothGame({teams,plays:fouls,insights:{},status:{period:5}}).plays,5);
   assert.deepEqual(overtime.map(row=>[row.teamFouls,row.bonus]),[[0,true],[5,false]]);
   assert.deepEqual(overtime[0].players,[players[0]]);
   assert.deepEqual(boothFoulWatch(teams,players,[],5)[0],{teamId:'1',players:[players[0]],teamFouls:null,bonus:null});
@@ -47,5 +48,29 @@ test('freshness distinguishes missing, current, late and delayed feeds', () => {
 
 test('win probability uses the latest valid ESPN sample and preserves a real zero', () => {
   assert.equal(latestWinProbability(undefined),null);
-  assert.deepEqual(latestWinProbability([{homeWinPercentage:.4},{homeWinPercentage:1},{homeWinPercentage:null}]),{home:100,away:0});
+  assert.deepEqual(latestWinProbability([{homeWinPercentage:.524}]),{home:.524,away:.476});
+  assert.equal(latestWinProbability([{homeWinPercentage:.999}]).home,.999);
+  assert.deepEqual(latestWinProbability([{homeWinPercentage:.4},{homeWinPercentage:1},{homeWinPercentage:null}]),{home:1,away:0});
+});
+
+
+test('Booth box, play and slate adapters expose normalized names', () => {
+  const box=adaptBoothBox({
+    teams:[{team_id:'1',team:'IUI',shortName:'IU Indianapolis',tov_pct:.24,orb_pct:0,to:4,poss_est:56.4}],
+    players:[{id:'player',team_id:'1',name:'Player',pf:3}],
+  });
+  assert.deepEqual([box.teams[0].tov_rate,box.teams[0].oreb_pct,box.teams[0].tov,box.teams[0].poss],[.24,0,4,56.4]);
+  assert.ok(!('tov_pct' in box.teams[0])&&!('poss_est' in box.teams[0]));
+  assert.equal(box.players[0].fouls,3);
+  const plays=[{...play('1',2,'4:00','PersonalFoul'),id:'987',text:'Personal foul'}];
+  const game=adaptBoothGame({teams,plays,insights:{},status:{period:2}});
+  assert.deepEqual(game.plays,[{id:'987',team_id:'1',period:2,clock:'4:00',text:'Personal foul',isFoul:true}]);
+  const [item]=adaptBoothSlate([{id:42,status:{type:{state:'in'}},shortName:'TEST',competitions:[{competitors:[
+    {team:{id:'1'},homeAway:'away',curatedRank:{current:8}}, {team:{id:'2'},homeAway:'home'},
+  ]}]}]);
+  assert.equal(item.id,'42');
+  assert.equal(item.label,'TEST');
+  assert.equal(item.state,'in');
+  assert.equal(item.ranked,true);
+  assert.ok(!('competitions' in item));
 });

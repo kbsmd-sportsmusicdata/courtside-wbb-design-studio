@@ -1,32 +1,31 @@
 "use client";
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { GameOption } from './game-option';
-import { Spotlight } from './statpack';
+import { boothResponsiveCss } from './booth-theme';
+import { GameOptionView, type GameOptionViewData } from './game-option';
 import { TeamMark, type TeamBranding } from './team-branding';
 import { boothDroughts, boothEdge, boothFoulWatch, boothFreshness, boothPeriodLabel } from '../lib/booth.mjs';
 import { number, percent } from '../lib/display.mjs';
-import { chronological } from '../lib/statpack.mjs';
-import { teamContextById } from '../lib/team-context.mjs';
 
-type TeamIdentity = {team_id: string; team: string; shortName: string; home_away: string};
-type StatKey = 'fgm' | 'fga' | 'tpm' | 'tpa' | 'ftm' | 'fta' | 'efg_pct' | 'ts_pct' | 'tov_pct'
-  | 'orb_pct' | 'reb' | 'oreb' | 'dreb' | 'ast' | 'to' | 'bench_points' | 'poss_est';
+type TeamIdentity = {team_id: string; team: string; shortName: string};
+type StatKey = 'fgm' | 'fga' | 'tpm' | 'tpa' | 'ftm' | 'fta' | 'efg_pct' | 'ts_pct' | 'tov_rate'
+  | 'oreb_pct' | 'reb' | 'oreb' | 'dreb' | 'ast' | 'tov' | 'bench_points' | 'poss';
 type Team = TeamIdentity & Partial<Record<StatKey, number | null>>;
-type Player = {id: string; team_id: string; name: string; pf: number | null};
-type Play = {id: string; period?: {number: number}; clock?: {displayValue: string}; text?: string; team?: {id: string}};
+type Player = {id: string; team_id: string; name: string; fouls: number | null};
+type Play = {id: string; period: number | null; clock: string | null; text: string | null; team_id: string | null; isFoul: boolean};
 type Momentum = {largestLead: number; longestRun: number; longestDrought: number};
+type Box = {teams: Team[]; players: Player[]};
 type Model = {
-  teams: Team[]; players: Player[]; plays: Play[];
-  status: {period: number}; winProbability: {home:number; away:number} | null;
+  teams: TeamIdentity[]; plays: Play[];
+  period: number; winProbability: {home:number; away:number} | null;
   insights: {teamMetrics: Record<string,Momentum>; droughts: Record<string,number>};
 };
 type Score = {
-  teams: (TeamIdentity & {pts: number | null; lines: number[]})[];
+  teams: (TeamIdentity & {pts: number | null; lines: number[]; home_away: string})[];
   status: {period: number; label: string}; source: string; fetchedAt: number;
 } | null;
 type Source = {fetchedAt?: number; error?: string};
 type Feed = {scoreboard?: Source; summary?: Source; scoreUpdating?: boolean; boxUpdating?: boolean; scoresDiffer?: boolean; busy?: boolean};
-type SlateGame = { id: string | number; name?: string; shortName?: string; competitions?: Parameters<typeof teamContextById>[0][]; status?: {type?: {state?: string}} };
+type SlateGame = GameOptionViewData & {ranked: boolean};
 type PanelStatus = ReturnType<typeof boothFreshness>;
 type SlotKind = 'comparison' | 'spotlight' | 'full';
 type Filters = 'All' | 'Live' | 'Final' | 'Ranked';
@@ -75,7 +74,7 @@ export function BoothScoreStrip({score, state, now, branding, model, refresh, ex
       {score && <strong className="booth-game-clock">{score.status.label}</strong>}
       {probability && score && <div className="booth-probability">
         <span>Win probability</span>
-        <b>{score.teams.map(team=>`${team.team} ${team.home_away === 'home' ? probability.home : probability.away}%`).join(' · ')}</b>
+        <b>{score.teams.map(team=>`${team.team} ${percent(team.home_away === 'home' ? probability.home : probability.away)}`).join(' · ')}</b>
       </div>}
     </div>
     <div className="booth-strip-actions">
@@ -103,16 +102,16 @@ const shooting = (label: string, made: 'fgm' | 'tpm' | 'ftm', attempts: 'fga' | 
 });
 const metrics: Metric[] = [
   shooting('FG', 'fgm', 'fga'), shooting('3PT', 'tpm', 'tpa'), shooting('FT', 'ftm', 'fta'),
-  ...([['eFG%','efg_pct'],['TS%','ts_pct'],['TOV%','tov_pct'],['OREB%','orb_pct']] as const)
+  ...([['eFG%','efg_pct'],['TS%','ts_pct'],['TOV%','tov_rate'],['OREB%','oreb_pct']] as const)
     .map(([label,key])=>({label,key,read:(team: Team | undefined): [number | null,string]=>[team?.[key] ?? null,percent(team?.[key])]})),
   {label:'REB (O/D)',key:'reb',read:team=>[team?.reb ?? null, team?.reb != null
     ? `${number(team.reb)} (${number(team.oreb)}/${number(team.dreb)})` : '—']},
-  ...([['Assists','ast'],['Turnovers','to'],['Bench points','bench_points'],['Possessions','poss_est']] as const)
+  ...([['Assists','ast'],['Turnovers','tov'],['Bench points','bench_points'],['Possessions','poss']] as const)
     .map(([label,key])=>({label,key,read:(team: Team | undefined): [number | null,string]=>[team?.[key] ?? null,number(team?.[key])]})),
 ];
 
 export function BoothTeamComparison({model, score, branding, updating}: {
-  model: Model | null; score: Score; branding: TeamBranding; updating?: boolean;
+  model: Box | null; score: Score; branding: TeamBranding; updating?: boolean;
 }) {
   const teams = score?.teams ?? model?.teams ?? [];
   const box = teams.map(team=>model?.teams.find(other=>other.team_id === team.team_id));
@@ -176,15 +175,15 @@ function BoothMomentum({model, updating}: {model: Model | null; updating: boolea
   </Panel>;
 }
 
-function BoothFoulPanel({model, box, score, updating}: {model: Model | null; box: Model | null; score: Score; updating: boolean}) {
+function BoothFoulPanel({model, box, score, updating}: {model: Model | null; box: Box | null; score: Score; updating: boolean}) {
   const teams = score?.teams ?? model?.teams ?? [];
-  const rows: {teamId: string; players: Player[]; teamFouls: number | null; bonus: boolean | null}[] = boothFoulWatch(teams,box?.players ?? [],model?.plays ?? [],model?.status.period ?? 0);
+  const rows: {teamId: string; players: Player[]; teamFouls: number | null; bonus: boolean | null}[] = boothFoulWatch(teams,box?.players ?? [],model?.plays ?? [],model?.period ?? 0);
   return <Panel title="Foul watch" updating={updating}>
     <div className="booth-foul-teams">{rows.map(row=><div key={row.teamId}>
       <b>{teams.find(team=>team.team_id === row.teamId)?.team}</b>
       {row.teamFouls !== null && <span> · {row.teamFouls} team fouls</span>}
       {row.bonus && <strong className="booth-bonus">Bonus</strong>}
-      {row.players.length > 0 && <ul>{row.players.map(player=><li key={player.id}>{player.name} · {player.pf}</li>)}</ul>}
+      {row.players.length > 0 && <ul>{row.players.map(player=><li key={player.id}>{player.name} · {player.fouls}</li>)}</ul>}
     </div>)}</div>
     {!box && <p className="booth-muted">Player fouls unavailable.</p>}
     {box && rows.every(row=>!row.players.length) && <p className="booth-muted">No players with 3+ fouls.</p>}
@@ -192,11 +191,11 @@ function BoothFoulPanel({model, box, score, updating}: {model: Model | null; box
 }
 
 function BoothPlayFeed({model, branding, updating}: {model: Model | null; branding: TeamBranding; updating: boolean}) {
-  const plays = chronological(model?.plays ?? []).reverse();
+  const plays = model?.plays ?? [];
   return <Panel title="Play feed" updating={updating} className="booth-play-feed">
     {plays.length ? <ol tabIndex={0} aria-label="Newest plays">
-      {plays.map(play=><li key={play.id} style={{'--team-mark':branding.get(String(play.team?.id))?.accent} as CSSProperties}>
-        <span>{boothPeriodLabel(play.period?.number)}</span><time>{play.clock?.displayValue ?? '—'}</time>
+      {plays.map(play=><li key={play.id} style={{'--team-mark':play.team_id ? branding.get(play.team_id)?.accent : undefined} as CSSProperties}>
+        <span>{boothPeriodLabel(play.period)}</span><time>{play.clock ?? '—'}</time>
         <span>{play.text ?? 'Event detail unavailable'}</span>
       </li>)}
     </ol> : <p className="booth-muted">Play-by-play unavailable.</p>}
@@ -204,29 +203,30 @@ function BoothPlayFeed({model, branding, updating}: {model: Model | null; brandi
 }
 
 type ConsoleProps = {
-  model: Model | null; box: Model | null; score: Score; state: Feed | null; now: number; branding: TeamBranding;
-  events: SlateGame[]; eventId: string; date: string; playerId: string;
-  choose: (id: string) => void; changeDate: (date: string) => void; selectPlayer: (id: string) => void;
+  model: Model | null; box: Box | null; score: Score; state: Feed | null; now: number; branding: TeamBranding;
+  events: SlateGame[]; eventId: string; date: string;
+  choose: (id: string) => void; changeDate: (date: string) => void; renderSpotlight: (updating: boolean, extra: ReactNode) => ReactNode;
   refresh: () => void; exit: () => void; navigation: ReactNode; variables?: CSSProperties;
   excluded?: boolean; comparisonExtra?: ReactNode; spotlightExtra?: ReactNode; fullWidthExtra?: ReactNode;
 };
 
-export function BoothConsole({model, box, score, state, now, branding, events, eventId, date, playerId,
-  choose, changeDate, selectPlayer, refresh, exit, navigation, variables, excluded,
+export function BoothConsole({model, box, score, state, now, branding, events, eventId, date,
+  choose, changeDate, renderSpotlight, refresh, exit, navigation, variables, excluded,
   comparisonExtra, spotlightExtra, fullWidthExtra}: ConsoleProps) {
   const [filter,setFilter] = useState<Filters>('All');
   const filtered = events.filter(event=>{
     if (filter === 'All') return true;
-    if (filter === 'Ranked') return [...teamContextById(event.competitions?.[0],null).values()].some(team=>team.rank);
-    return event.status?.type?.state === (filter === 'Live' ? 'in' : 'post');
+    if (filter === 'Ranked') return event.ranked;
+    return event.state === (filter === 'Live' ? 'in' : 'post');
   });
-  const picked = events.find(event=>String(event.id) === eventId);
+  const picked = events.find(event=>event.id === eventId);
   const summaryLate = late(boothFreshness(state?.summary?.fetchedAt, now));
   const scoreLate = late(boothFreshness(score?.fetchedAt, now)) || !!state?.scoreUpdating;
   const boxUpdating = summaryLate || !!state?.boxUpdating;
   const droughts: {teamId: string; seconds: number}[] = boothDroughts(model?.teams ?? [],model?.insights.droughts);
   const dateInput = (id: string) => <label htmlFor={id}>Date <input id={id} type="date" value={date} onChange={event=>{if(event.target.value)changeDate(event.target.value)}}/></label>;
   return <div className="studio booth booth-console-shell" style={variables}>
+    <style>{boothResponsiveCss}</style>
     <aside className="booth-rail" aria-label="Games rail">
       <h1>Games</h1>
       {dateInput('booth-rail-date')}
@@ -234,7 +234,7 @@ export function BoothConsole({model, box, score, state, now, branding, events, e
         .map(item=><button key={item} aria-pressed={item === filter} onClick={()=>setFilter(item)}>{item}</button>)}</div>
       {late(boothFreshness(state?.scoreboard?.fetchedAt,now)) && <Updating/>}
       <div className="booth-rail-list" tabIndex={0}>
-        {filtered.map(event=><GameOption key={event.id} event={event} selected={String(event.id) === eventId} choose={choose}/>)}
+        {filtered.map(event=><GameOptionView key={event.id} game={event} selected={event.id === eventId} choose={choose}/>)}
       </div>
       {!filtered.length && <p className="booth-muted">{state?.scoreboard?.fetchedAt ? 'No eligible games in this view.' : 'Game slate unavailable.'}</p>}
     </aside>
@@ -243,7 +243,7 @@ export function BoothConsole({model, box, score, state, now, branding, events, e
         {dateInput('booth-mobile-date')}
         <div className="booth-game-select"><label htmlFor="booth-game">Game</label><select id="booth-game" value={picked ? eventId : ''} onChange={event=>choose(event.target.value)}>
           <option value="" disabled>{events.length ? 'Choose a game' : 'Game slate unavailable'}</option>
-          {events.map(event=><option key={event.id} value={event.id}>{event.shortName || event.name || event.id}</option>)}
+          {events.map(event=><option key={event.id} value={event.id}>{event.label}</option>)}
         </select></div>
       </div>
       <BoothScoreStrip score={score} state={state} now={now} branding={branding} model={model} refresh={refresh} exit={exit}/>
@@ -254,8 +254,7 @@ export function BoothConsole({model, box, score, state, now, branding, events, e
         <div className="booth-column">
           <BoothQuarterSplits score={score} branding={branding} updating={scoreLate}/>
           <BoothMomentum model={model} updating={summaryLate}/>
-          {box ? <Spotlight model={box} playerId={playerId} onSelect={selectPlayer} boxUpdating={boxUpdating}
-            extra={<BoothSlot kind="spotlight">{spotlightExtra}</BoothSlot>}/> :
+          {box ? renderSpotlight(boxUpdating,<BoothSlot kind="spotlight">{spotlightExtra}</BoothSlot>) :
             <Panel title="Player spotlight" updating={boxUpdating}><p className="booth-muted">Player box score unavailable.</p>
               <BoothSlot kind="spotlight">{spotlightExtra}</BoothSlot></Panel>}
         </div>

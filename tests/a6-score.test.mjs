@@ -4,6 +4,7 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { tsImport } from 'tsx/esm/api';
 import { LivePoller } from '../lib/poller.mjs';
+import { adaptBoothBox, adaptBoothGame } from '../lib/booth-data.mjs';
 import { adaptSummary } from '../lib/statpack.mjs';
 
 const { ScorePanel, Spotlight } = await tsImport('../components/statpack.tsx', import.meta.url);
@@ -51,11 +52,11 @@ function render(state, booth = true) {
   const model = state.boxSummary ? adaptSummary(state.boxSummary) : null;
   const shared = {score: state.score, boxUpdating: state.boxUpdating, branding};
   const header = renderToStaticMarkup(booth ? h(BoothScoreStrip, {
-    ...shared, state, now: state.scoreboard.fetchedAt, model, refresh: () => {}, exit: () => {},
+    ...shared, state, now: state.scoreboard.fetchedAt, model: adaptBoothGame(model), refresh: () => {}, exit: () => {},
   }) : h(ScorePanel, {...shared,state,now:state.scoreboard.fetchedAt,booth:false,teamContext:new Map()}));
   const split = renderToStaticMarkup(h(BoothQuarterSplits, {score: state.score, branding}));
   const points = renderToStaticMarkup(booth ? h(BoothTeamComparison, {
-    ...shared, model, updating:state.boxUpdating,
+    ...shared, model: adaptBoothBox(model), updating:state.boxUpdating,
   }) : h(HeadToHead, {...shared, model}));
   return {header, split, points};
 }
@@ -180,4 +181,16 @@ test('Spotlight stats render with optional views hidden until present', () => {
   assert.doesNotMatch(hidden,/booth-slot/);
   const supplied=renderToStaticMarkup(h(Spotlight,{...props,extra:h(BoothSlot,{kind:'spotlight'},'Sample view')}));
   assert.match(supplied,/booth-slot-spotlight.*Sample view/);
+});
+
+
+test('Booth score strip formats win probability at display precision and hides a missing sample', async () => {
+  const {poll, latest} = harness();
+  await poll(46,46);
+  const base={score:latest().score,state:latest(),now:30000,branding,refresh:()=>{},exit:()=>{}};
+  const live=renderToStaticMarkup(h(BoothScoreStrip,{...base,model:{winProbability:{home:.524,away:.476}}}));
+  assert.match(live,/AWAY 47\.6% · HOME 52\.4%/);
+  const nearFinal=renderToStaticMarkup(h(BoothScoreStrip,{...base,model:{winProbability:{home:.999,away:.001}}}));
+  assert.match(nearFinal,/HOME 99\.9%/);
+  assert.doesNotMatch(renderToStaticMarkup(h(BoothScoreStrip,{...base,model:null})),/Win probability/);
 });

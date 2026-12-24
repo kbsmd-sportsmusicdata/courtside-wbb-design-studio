@@ -138,3 +138,5 @@
   width: auto; min-width: var(--cv-space-6); padding: 0 var(--cv-space-1); display: inline-grid; place-items: center;
 }
 .cv-card .team-mark.compact .team-mark-initials { font-size: var(--cv-type-small); }
+.cv-rows { display: grid; gap: var(--cv-space-4); margin-top: var(--cv-space-4); }
+.cv-rows .cv-pair { align-items: start; gap: var(--cv-space-4); }

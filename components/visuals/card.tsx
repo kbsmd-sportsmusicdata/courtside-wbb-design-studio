@@ -1,8 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { TeamBranding } from '../team-branding';
+import { visualColors } from './theme';
 import { NEUTRAL_TEAM_ACCENT } from '../../lib/team-branding.mjs';
 
-export type Team = {team_id: string; team: string; shortName: string; home_away: string; fga: number | null};
+export type Team = {team_id: string; team: string; shortName: string; school: string; home_away: string; fga: number | null};
 
 export function teamStyle(branding: TeamBranding, teamId: string): CSSProperties {
   const brand = branding.get(teamId);
@@ -13,7 +14,7 @@ export function teamStyle(branding: TeamBranding, teamId: string): CSSProperties
 }
 
 export function Card({title, updating, children}: {title: string; updating?: boolean; children: ReactNode}) {
-  return <section className="cv-card" aria-label={title}>
+  return <section className="cv-card" style={visualColors} aria-label={title}>
     <div className="cv-head"><h2>{title}</h2>{updating && <span className="cv-updating" role="status">Updating</span>}</div>
     {children}
   </section>;

@@ -41,7 +41,7 @@ test('signed whole numbers and initials', () => {
 
 test('V5a shows the photo, team, position and per-40 chips', () => {
   const html = render(PlayerHeader, 'Brooklyn Meyer');
-  assert.match(words(html), /S Dakota St • Forward\|/);
+  assert.match(words(html), /South Dakota State • Forward\|/);
   assert.match(words(html), /Brooklyn Meyer\|STL\/40\|1\.4\|BLK\/40\|5\.5\|AST\/40\|2\.8\|/);
   assert.match(html, /<img[^>]+headshots/);
   assert.doesNotMatch(html, /accuracy/i);

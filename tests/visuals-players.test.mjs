@@ -9,9 +9,11 @@ import {adaptSummary} from '../lib/statpack.mjs';
 import {visualInput} from '../lib/visuals/input.mjs';
 import {visualData, usageForTeam} from '../lib/visuals/view.mjs';
 
-const {PlayersVisuals} = tsRequire('../components/visuals/players.tsx', import.meta.url);
+const {PlayersVisuals, PlayersBench} = tsRequire('../components/visuals/players.tsx', import.meta.url);
+const {SpotlightHeader, SpotlightImpact} = tsRequire('../components/visuals/spotlight-parts.tsx', import.meta.url);
 const {appPlayerId, visualPlayerId} = tsRequire('../components/visuals/player-ids.ts', import.meta.url);
 const {PlayerExplorer} = tsRequire('../components/design-studio.tsx', import.meta.url);
+const {Spotlight} = tsRequire('../components/statpack.tsx', import.meta.url);
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const raw = JSON.parse(read('./fixtures/visuals/401915894.json'));
 const model = adaptSummary(raw);
@@ -23,15 +25,35 @@ const render = (props = {}) => renderToStaticMarkup(h(PlayersVisuals,
   {model, summary: raw, branding, playerId: id('Brooklyn Meyer'), ...props}));
 const cards = html => [...html.matchAll(/<section class="cv-card[^"]*"[^>]*aria-label="([^"]+)"/g)].map(match => match[1]);
 
-test('Players shows the picked player, both radars and starters vs bench', () => {
-  const html = render();
-  assert.deepEqual(cards(html), ['Player header', 'This game', 'Game scores', 'Player radar', 'Compare two players', 'Starters vs bench']);
+const spotlight = (playerId = id('Brooklyn Meyer')) => renderToStaticMarkup(h(Spotlight, {model, playerId, onSelect() {},
+  header: h(SpotlightHeader, {model, summary: raw, branding, playerId}),
+  impact: h(SpotlightImpact, {model, summary: raw, playerId})}));
+
+test('the player header and this game are joined into the spotlight, with usage and TS% once', () => {
+  const html = spotlight();
+  assert.equal(html.match(/<section class="panel"/g).length, 1);
+  assert.deepEqual(cards(html), ['Player header', 'This game']);
   assert.match(html, /<h2>Brooklyn Meyer<\/h2>/);
+  assert.match(html, />Net rating</);
+  assert.equal(html.match(/>Usage</g).length, 1);
+  assert.equal(html.match(/>TS%</g).length, 1);
+  assert.ok(html.indexOf('Player header') < html.indexOf('player-metrics'));
+  assert.ok(html.indexOf('player-metrics') < html.indexOf('This game'));
+});
+
+test('then game scores beside the player radar, then the comparison', () => {
+  const html = render();
+  assert.deepEqual(cards(html), ['Game scores', 'Player radar', 'Compare two players']);
   assert.match(html, /aria-pressed="true">Style</);
 });
 
 test('a pick with no minutes shows no one else in their place', () => {
-  assert.deepEqual(cards(render({playerId: 'not-in-this-game'})), ['Compare two players', 'Starters vs bench']);
+  assert.deepEqual(cards(render({playerId: 'not-in-this-game'})), ['Compare two players']);
+  assert.deepEqual(cards(spotlight('not-in-this-game')), []);
+});
+
+test('starters vs bench is its own block', () => {
+  assert.deepEqual(cards(renderToStaticMarkup(h(PlayersBench, {model, summary: raw, branding}))), ['Starters vs bench']);
 });
 
 test('nothing is shown before tip-off or without a box score', () => {
@@ -45,14 +67,17 @@ test('it says Updating when the box score is behind', () => {
 });
 
 test('the radars reopen where the reader left them', () => {
-  const html = render({choice: {radar: 'basics', compare: {view: 'overall', players: ['', '']}}});
-  assert.match(html, /aria-pressed="true">Basics</);
+  const html = render({choice: {radar: 'halves', compare: {view: 'overall', players: ['', '']}}});
+  assert.match(html, /aria-pressed="true">Halves</);
   assert.match(html, /aria-pressed="true">Overall</);
 });
 
-test('the page puts the cards below the box scores, for the spotlight\'s player', () => {
+test('the page follows the reviewed order', () => {
   const page = read('../app/page.tsx');
-  assert.ok(page.indexOf('<PlayerBoxScore') < page.indexOf('<PlayersVisuals'));
+  const order = ['<Spotlight model={boxModel} playerId={playerId} onSelect={setPlayerId} boxUpdating={boxUpdating} header=',
+    '<PlayersVisuals', 'aria-label="Player views"', '<PlayerBoxScore', '<PlayersBench'].map(part => page.indexOf(part));
+  assert.ok(order.every(at => at > 0), String(order));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.match(page, /<PlayersVisuals[^>]*playerId=\{spotlightPlayers\(boxModel\.teams,boxModel\.players,playerId\)\.selectedId\}/);
 });
 

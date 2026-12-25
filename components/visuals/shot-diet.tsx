@@ -5,7 +5,7 @@ import { Card, ShowNumbers, teamStyle, type Team } from './card';
 type Shots = {made: number; att: number};
 type Data = {teams: Team[]; shotDiet: Record<string, {rim: Shots; mid: Shots; three: Shots}>};
 
-const ZONES = [['Rim','rim'],['Midrange','mid'],['3','three']] as const;
+const ZONES = [['Rim','rim'],['Midrange','mid'],['3PT','three']] as const;
 
 export function ShotDiet({data, branding, updating}: {data: Data | null; branding: TeamBranding; updating?: boolean}) {
   if (!data) return null;

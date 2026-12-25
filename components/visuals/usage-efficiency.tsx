@@ -51,6 +51,11 @@ export function UsageEfficiency({data, branding, updating, selectedId, onSelect}
       distance: Math.abs(at.x - guide.x) / inner.width + Math.abs(at.y - guide.y) / inner.height};
   });
   const labels = placeLabels(bubbles, inner);
+  // Everyone without a name on the chart, in number order.
+  const unnamed = bubbles.map(bubble => ({bubble, label: labels.find(label => label.id === bubble.id)}))
+    .filter(({label}) => !label || label.number)
+    .map(({bubble, label}) => ({bubble, number: label?.number}))
+    .sort((a, b) => (a.number ?? Infinity) - (b.number ?? Infinity));
   // Larger first, so a small mark is drawn on top of a large one and stays reachable.
   const drawn = [...bubbles].sort((a, b) => b.size - a.size);
   const shown = bubbles.find(bubble => bubble.id === active);
@@ -74,7 +79,7 @@ export function UsageEfficiency({data, branding, updating, selectedId, onSelect}
             onClick={() => {setPicked(bubble.id); setActive(bubble.id); onSelect?.(bubble.id);}}>
             <i style={{width: (bubble.home ? DIAMOND_SIDE : 2) * bubble.size, height: (bubble.home ? DIAMOND_SIDE : 2) * bubble.size}}/>
           </button>)}
-          {labels.map(label => <span key={label.id} className="cv-name" style={{left: label.x, top: label.y, width: label.width}}>{label.text}</span>)}
+          {labels.map(label => <span key={label.id} className={`cv-name${label.number ? ' cv-number' : ''}`} style={{left: label.x, top: label.y, width: label.width}}>{label.text}</span>)}
           {shown && <div className="cv-tip" role="status" style={{
             left: Math.min(Math.max(shown.x - 90, 0), Math.max(0, inner.width - 180)),
             top: shown.y > 90 ? shown.y - shown.r - 76 : shown.y + shown.r + 6,
@@ -86,6 +91,9 @@ export function UsageEfficiency({data, branding, updating, selectedId, onSelect}
       </>}
       {!points.length && <p className="cv-empty">{unavailable ? "Usage can't be worked out: a team total is missing" : 'No players meet the minimum yet'}</p>}
     </div>
+    {unnamed.length > 0 && <ul className="cv-name-key">{unnamed.map(({bubble, number: mark}) =>
+      <li key={bubble.id} style={teamStyle(branding, bubble.team_id)}>
+        <b>{mark ?? '–'}</b><i className={`cv-mark ${bubble.home ? 'cv-diamond' : 'cv-circle'}`}/>{bubble.name}</li>)}</ul>}
     <p className="cv-note">Dashed lines are the average of the players shown. Select a mark to keep a player highlighted.</p>
     <p className="cv-note">{belowMinimum} {belowMinimum === 1 ? 'player' : 'players'} below the minimum of {minimumMinutes === null
       ? `${percent(USAGE_MAP_MINIMUM.elapsedMinutesShare)} of elapsed game time` : `${number(minimumMinutes)} minutes`} and {USAGE_MAP_MINIMUM.trueShotAttempts} true shot attempts.</p>

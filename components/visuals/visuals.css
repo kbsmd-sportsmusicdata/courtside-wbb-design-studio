@@ -32,6 +32,7 @@
 .cv-track { flex: 1; min-width: 0; height: 16px; display: flex; }
 .cv-away .cv-track { justify-content: flex-end; }
 .cv-bar { height: 100%; background: var(--cv-fill); border-radius: 2px; }
+.cv-bar.cv-faded { background: color-mix(in srgb, var(--cv-fill) 30%, var(--cv-panel)); }
 .cv-label { text-align: center; font-weight: 600; font-size: 12px; line-height: 1.2; }
 .cv-label small { display: block; color: var(--cv-muted); font-weight: 400; font-size: 12px; }
 

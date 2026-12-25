@@ -11,6 +11,16 @@ const STATS = [['PTS','pts'],['REB','reb'],['AST','ast'],['STL','stl'],['BLK','b
   ['FG%','fg_pct'],['3P%','tp_pct'],['FT%','ft_pct']] as const;
 const GROUPS = [['starters','Starters'],['bench','Bench']] as const;
 
+// Fewer is better for these.
+const LOWER_IS_BETTER = new Set<string>(['tov']);
+
+// The weaker side of a row. A tie or a missing value fades neither.
+const weaker = (key: string, [away, home]: (number | null)[]) => {
+  if (away === null || home === null || away === home) return [false, false];
+  const awayWeaker = LOWER_IS_BETTER.has(key) ? away > home : away < home;
+  return [awayWeaker, !awayWeaker];
+};
+
 const isShare = (key: string) => key.endsWith('_pct');
 const write = (key: string, value: number | null) =>
   isShare(key) ? percent(value === null ? null : value / 100) : number(value);
@@ -28,10 +38,10 @@ export function StartersBench({data, branding, updating}: {data: Data | null; br
       <h3>{title}</h3>
       <MirroredBars teams={teams} branding={branding} rows={STATS.map(([label, key]) => {
         const values = teams.map(team => groups[team.team][group][key]);
-        return {label, values, text: values.map(value => write(key, value)), max: max(key)};
+        return {label, values, text: values.map(value => write(key, value)), max: max(key), faded: weaker(key, values)};
       })}/>
     </div>)}</div>
-    <p className="cv-note">Compare bars within a row, not between rows.</p>
+    <p className="cv-note">Solid bar = the better side. Compare bars within a row, not between rows.</p>
     <p className="cv-note">Team rebounds and team turnovers aren&apos;t credited to a player, so these can add up to less than the team total.</p>
     <ShowNumbers head={['Stat', ...teams.flatMap(team => GROUPS.map(([, title]) => `${team.school} ${title.toLowerCase()}`))]}
       rows={STATS.map(([label, key]) => [label,

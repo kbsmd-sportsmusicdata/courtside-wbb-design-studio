@@ -12,3 +12,4 @@ export { PlayersVisuals } from './players';
 export { OverviewShotDiet } from './overview';
 export { PlayersBench } from './players';
 export { SpotlightHeader, SpotlightImpact } from './spotlight-parts';
+export { RecapVisuals } from './recap';

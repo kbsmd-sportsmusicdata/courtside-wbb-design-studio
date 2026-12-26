@@ -160,3 +160,5 @@
 .cv-name.cv-number { font-weight: 700; }
 .cv-name-key { display: flex; flex-wrap: wrap; gap: var(--cv-space-1) var(--cv-space-4); margin: var(--cv-space-2) 0 0; padding: 0; list-style: none; font-size: var(--cv-type-small); }
 .cv-name-key li { display: inline-flex; align-items: center; gap: var(--cv-space-1); }
+.cv-pick { display: grid; gap: var(--cv-space-1); font-size: var(--cv-type-small); font-weight: 700; }
+.cv-pick select { width: 100%; }

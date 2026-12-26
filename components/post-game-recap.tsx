@@ -70,6 +70,7 @@ export function PostGameRecap({recaps,branding,context,overview,allPlays,select,
  {!final&&<button onClick={overview}>Live overview</button>}
  </header>
  {r.pending&&<p className="warning" role="status">Updating: waiting for the box score to catch up with the score.</p>}
+ {r.playersShort&&<p className="warning" role="status">Player stats aren’t shown for this quarter: the plays don’t credit every basket to a player.</p>}
  {r.stats_source==='score_only'&&<p className="warning" role="status">{unavailable}</p>}
  <section className="recap-score panel" aria-label="Recap score">{teams.map((t:any,i:number)=>{const ctx=context.get(t.team_id);return <div className={'recap-side side-'+i} key={t.team_id} style={{borderColor:color(i)}}><small>{[i?'Home':'Away',ctx?.conference,ctx?.overall].filter(Boolean).join(' · ')}</small><h2>{ctx?.rank?'#'+ctx.rank+' ':''}{t.shortName}</h2><strong>{number(t.ppg)}</strong></div>})}
  <div className="recap-splits"><b>{label}</b><div className="table-scroll"><table aria-label="Recap quarter scores"><thead><tr><th>Team</th>{periods.map(i=><th key={i}>{periodName(i+1)}</th>)}</tr></thead><tbody>{teams.map((t:any)=><tr key={t.team_id}><th>{t.team}</th>{periods.map(i=><td key={i}>{number(t.lines[i])}</td>)}</tr>)}</tbody></table></div></div></section>
@@ -89,7 +90,7 @@ export function PostGameRecap({recaps,branding,context,overview,allPlays,select,
  </div>
  {visuals&&<RecapMix data={visuals} branding={branding} updating={late}/>}
  </Section>}
- {box&&<Section title="Who stood out"><div className="recap-row wide-second">
+ {box&&!r.playersShort&&<Section title="Who stood out"><div className="recap-row wide-second">
  <div className="recap-stars">{teams.map((t:any,i:number)=>{const p=r.stars[i];return <article className="panel" style={{borderLeft:'5px solid '+color(i)}} key={t.team_id}><small>{['Top performer',t.team,p?.position,p?number(p.min)+' MIN':null].filter(Boolean).join(' · ')}</small><h3>{p?.name??'Player totals unavailable'}</h3>{p&&<><div className="star-line">{[['PTS',number(p.ppg)],['REB',number(p.rpg)],['AST',number(p.apg)],['TS%',percent(p.ts_pct)],['USG%',number(p.usage)]].map(([l,v])=><div key={l}><b>{v}</b><small>{l}</small></div>)}</div>{r.stats_source!=='rebuilt'&&<button onClick={()=>select(p.id)}>Full line</button>}</>}</article>})}</div>
  {visuals&&<UsageEfficiency data={visuals} branding={branding} updating={late}/>}
  </div></Section>}

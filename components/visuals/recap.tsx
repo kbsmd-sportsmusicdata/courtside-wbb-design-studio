@@ -20,7 +20,7 @@ export function RecapMix({data, branding, updating}: {data: VisualData; branding
       <PointsByType data={data} branding={branding} updating={updating}/>
       <ShotDiet data={data} branding={branding} updating={updating}/>
     </div>
-    <StartersBench data={data} branding={branding} updating={updating}/>
+    {data.groups && <StartersBench data={{...data, groups: data.groups}} branding={branding} updating={updating}/>}
   </>;
 }
 

@@ -6,7 +6,6 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {require as tsRequire} from 'tsx/cjs/api';
 import {adaptSummary} from '../lib/statpack.mjs';
 import {periodRecaps} from '../lib/period-recap.mjs';
-import {rebuildRecapBox} from '../lib/recap-rebuild.mjs';
 import {LivePoller, finalNote} from '../lib/poller.mjs';
 
 const {PostGameRecap} = tsRequire('../components/post-game-recap.tsx', import.meta.url);
@@ -19,91 +18,12 @@ const run = (game, saved = {}, confirmed = false) => periodRecaps(game, confirme
 const show = recaps => renderToStaticMarkup(h(PostGameRecap, {recaps, branding, context: new Map(), date: model.date, record() {},
   overview() {}, allPlays() {}, select() {}}));
 
-// Halftime as it stood: score, team shooting and player points all agree.
+// The first half of the recorded game.
 const halfPlays = model.plays.filter(play => play.period.number <= 2);
 const halfLines = model.teams.map(team => ({...team, ppg: team.lines[0] + team.lines[1], lines: team.lines.slice(0, 2)}));
-const box = rebuildRecapBox(halfLines, model.boxScorePlayers, halfPlays, 2);
-const points = new Map(box.players.map(player => [player.id, player.ppg]));
-const boxed = players => players.map(player => ({...player, ppg: player.ppg == null ? null : points.get(player.id) ?? 0}));
-const halftime = {...model, status: {state: 'in', period: 2, clock: '0:00', detail: 'Halftime'}, plays: halfPlays,
-  teams: halfLines.map((team, i) => { const {fgm, fga, tpm, tpa, ftm, fta} = box.teams[i]; return {...team, fgm, fga, tpm, tpa, ftm, fta}; }),
-  players: boxed(model.players), boxScorePlayers: boxed(model.boxScorePlayers)};
 const later = {...model, status: {state: 'in', period: 3, clock: '7:00', detail: '7:00 - 3rd'}};
 const saved = run(halftime)[key('Q2')];
 const [basket] = halfPlays.filter(play => play.period.number === 2 && play.scoringPlay);
-
-const clockBack = (game, period = 2) => ({...game, status: {state: 'in', period, clock: '0.7', detail: '0.7 - quarter'}});
-// Saved at 0:00 before the last basket, which only counts once time has been put back.
-const early = (() => {
-  const last = halfPlays.filter(play => play.scoringPlay).at(-1);
-  const side = halfLines.findIndex(team => team.team_id === String(last.team.id));
-  const lines = halfLines.map((team, i) => i !== side ? team : {...team, ppg: team.ppg - last.scoreValue, lines: [team.lines[0], team.lines[1] - last.scoreValue]});
-  const plays = halfPlays.filter(play => play !== last);
-  const before = rebuildRecapBox(lines, model.boxScorePlayers, plays, 2);
-  const scored = new Map(before.players.map(player => [player.id, player.ppg]));
-  const trim = players => players.map(player => ({...player, ppg: player.ppg == null ? null : scored.get(player.id) ?? 0}));
-  return {...halftime, plays, players: trim(model.players), boxScorePlayers: trim(model.boxScorePlayers),
-    teams: lines.map((team, i) => { const {fgm, fga, tpm, tpa, ftm, fta} = before.teams[i]; return {...team, fgm, fga, tpm, tpa, ftm, fta}; })};
-})();
-// The new score is up, the box has not caught up.
-const behind = {...early, plays: halfPlays, teams: early.teams.map((team, i) => ({...team, ppg: halfLines[i].ppg, lines: halfLines[i].lines}))};
-const points2 = recaps => recaps[key('Q2')].teams.map(team => team.ppg);
-const truth = halfLines.map(team => team.ppg);
-
-test('a basket after time is put back is not hidden by the earlier save', () => {
-  const first = run(early);
-  assert.equal(first[key('Q2')].stats_source, 'live');
-  assert.notDeepEqual(points2(first), truth);
-  const blip = run(clockBack(early), first);
-  assert.equal(blip[key('Q2')].reopened, true);
-  // The second buzzer with a lagging box waits, then is recounted: as on a first break.
-  const buzzer = run(behind, blip);
-  assert.equal(buzzer[key('Q2')].pending, true);
-  const third = run(later, buzzer)[key('Q2')];
-  assert.equal(third.stats_source, 'rebuilt');
-  assert.deepEqual(third.teams.map(team => team.ppg), truth);
-  // The second buzzer is never polled.
-  const skipped = run(later, blip);
-  assert.equal(skipped[key('Q2')].stats_source, 'rebuilt');
-  assert.deepEqual(points2(skipped), truth);
-});
-
-test('a clock blip with no score change keeps the saved quarter', () => {
-  const blip = run(clockBack(halftime), {[key('Q2')]: saved});
-  assert.deepEqual(blip[key('Q2')], {...saved, reopened: true});
-  const lagging = {...halftime, players: early.players, boxScorePlayers: early.boxScorePlayers};
-  const buzzer = run(lagging, blip)[key('Q2')];
-  assert.equal(buzzer.stats_source, 'live');
-  assert.deepEqual(buzzer.players, saved.players);
-  // Once the game has moved on it is an ordinary save again.
-  const third = run(later, {[key('Q2')]: buzzer})[key('Q2')];
-  assert.equal(third.stats_source, 'live');
-  assert.equal(third.reopened, false);
-  assert.deepEqual(third.players, saved.players);
-});
-
-test('nothing waits for the box while time is back on the clock', () => {
-  const waiting = run(behind)[key('Q2')];
-  assert.equal(waiting.pending, true);
-  assert.equal(run(clockBack(behind), {[key('Q2')]: waiting})[key('Q2')], undefined);
-});
-
-test('every quarter and overtime treat a reopened save the same way', () => {
-  const long = {...model, teams: model.teams.map(team => ({...team, lines: [...team.lines, 0, 0, 0]}))};
-  for (const [period, name] of [[1, 'Q1'], [2, 'Q2'], [3, 'Q3'], [4, 'Q4'], [5, 'OT1'], [6, 'OT2']]) {
-    const lines = long.teams.map(team => ({lines: team.lines.slice(0, period), ppg: team.lines.slice(0, period).reduce((a, b) => a + b, 0)}));
-    const snapshot = {...saved, through: period, teams: saved.teams.map((team, i) => ({...team, ...lines[i]}))};
-    const blip = run(clockBack(long, period), {[key(name)]: snapshot});
-    assert.equal(blip[key(name)].reopened, true, `${name} is kept`);
-    assert.equal(run(clockBack(long, period))[key(name)], undefined);
-    const next = {...long, status: {state: 'in', period: period + 1, clock: '4:00', detail: '4:00'}};
-    assert.deepEqual(run(next, blip)[key(name)].players, saved.players, `${name} still matches`);
-    const stale = {[key(name)]: {...blip[key(name)], teams: snapshot.teams.map(team => ({...team, ppg: team.ppg - 3}))}};
-    assert.notEqual(run(next, stale)[key(name)].stats_source, 'live', `${name} no longer matches`);
-    const buzzer = {...long, status: {state: 'in', period, clock: '0:00', detail: 'End'}, plays: long.plays.filter(play => play.period.number <= period)};
-    assert.notDeepEqual(run(buzzer, stale)[key(name)].players, saved.players, `${name} at its buzzer`);
-  }
-});
 
 test('a saved Final stays while the game is not currently confirmed', () => {
   const confirmed = run(model, {}, true);

@@ -19,7 +19,7 @@ export function PlayersVisuals({model, summary, branding, playerId, surface = 'l
   if (!data) return null;
   const one = {data, playerId: visualPlayerId(model as never, playerId), updating};
   return <div className="cv-screen cv-rows" style={visualColors}>
-    <div className="cv-pair">
+    <div className="cv-pair cv-level">
       <ScoreBars {...one}/>
       <PlayerRadar {...one} branding={branding} surface={surface} view={choice?.radar}
         onView={radar => onChoice?.({...choice, radar})}/>

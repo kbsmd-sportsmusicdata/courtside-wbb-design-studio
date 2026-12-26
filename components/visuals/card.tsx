@@ -22,8 +22,8 @@ export function Card({title, updating, children}: {title: string; updating?: boo
   </section>;
 }
 
-export function ShowNumbers({head, rows}: {head: string[]; rows: string[][]}) {
-  return <details className="cv-numbers">
+export function ShowNumbers({head, rows, open}: {head: string[]; rows: string[][]; open?: boolean}) {
+  return <details className="cv-numbers" open={open}>
     <summary>Show numbers</summary>
     <div className="cv-scroll"><table>
       <thead><tr>{head.map(cell => <th key={cell} scope="col">{cell}</th>)}</tr></thead>

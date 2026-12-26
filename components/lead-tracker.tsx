@@ -59,6 +59,9 @@ export function LeadTracker({series, teams, colors, updating, surface = 'light',
     const largestText = largest ? (narrow ? largest.short : largest.text) : '';
     const largestY = largest ? y(largest.margin) : 0;
     const closestY = closest ? y(closest.margin) : 0;
+    // Under its dot, unless that would set it across the zero line: then just past the line, on the empty side.
+    let closestText = closestY + 18;
+    if (closest && closestText - 10 <= y(0) && closestText + 3 >= y(0)) closestText = closest.margin < 0 ? y(0) - 6 : y(0) + 14;
     chart = <div className="lead-plot" ref={plot}>
       <svg width={width} height={height} role="img"
         aria-label={`Score margin by game clock. ${largest ? `${name(stats.largest!.team_id)} led by as many as ${stats.largest!.margin}.` : 'The score stayed level.'} ${endLabel}.`}>
@@ -88,7 +91,7 @@ export function LeadTracker({series, teams, colors, updating, surface = 'light',
         {largest && <><circle className="lead-dot" fill={tokens.color.light.accent.value} cx={x(largest.t)} cy={largestY} r="4.5"/>
           <text className="lead-callout" {...callout(largest.t, largestText)} y={largestY + (largest.margin > 0 ? -8 : 18)}>{largestText}</text></>}
         {closest && <><circle className="lead-dot" fill={tokens.color.light.accent.value} cx={x(closest.t)} cy={closestY} r="4.5"/>
-          <text className="lead-callout" {...callout(closest.t, closest.text)} y={closestY + 18}>{closest.text}</text></>}
+          <text className="lead-callout" {...callout(closest.t, closest.text)} y={closestText}>{closest.text}</text></>}
         <circle className="lead-dot" fill={tokens.color.light.accent.value} cx={x(series.through)} cy={y(view.endMargin)} r="4.5"/>
         <text className="lead-callout" x={width - PAD.right} y="14" textAnchor="end">{endLabel}</text>
       </svg>

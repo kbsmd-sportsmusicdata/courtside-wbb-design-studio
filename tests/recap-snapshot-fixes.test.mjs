@@ -7,7 +7,7 @@ import {require as tsRequire} from 'tsx/cjs/api';
 import {adaptSummary} from '../lib/statpack.mjs';
 import {periodRecaps} from '../lib/period-recap.mjs';
 import {rebuildRecapBox} from '../lib/recap-rebuild.mjs';
-import {LivePoller} from '../lib/poller.mjs';
+import {LivePoller, finalNote} from '../lib/poller.mjs';
 
 const {PostGameRecap} = tsRequire('../components/post-game-recap.tsx', import.meta.url);
 const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -50,10 +50,10 @@ test('a saved quarter that never added up is recounted from plays', () => {
   }
 });
 
-test('but it is kept when it cannot be recounted, or its score was rewritten on purpose', () => {
+test('but it is kept when it cannot be recounted', () => {
   assert.equal(run(gapped, stored(shortPlayers))[key('Q2')].stats_source, 'live');
-  const corrected = {...shortPlayers, scoreCorrected: true};
-  assert.equal(run(later, stored(corrected))[key('Q2')], corrected);
+  // A corrected score does not stop a wrong one from being recounted.
+  assert.equal(run(later, stored({...shortPlayers, scoreCorrected: true}))[key('Q2')].stats_source, 'rebuilt');
   assert.equal(run(later, stored(saved))[key('Q2')], saved);
 });
 
@@ -77,14 +77,19 @@ test('a quarter saved before its last basket is recounted once the line score mo
   const fixed = run(later, stored(early))[key('Q2')];
   assert.equal(fixed.stats_source, 'rebuilt');
   assert.deepEqual(fixed.teams.map(team => team.ppg), halfLines.map(team => team.ppg));
-  // Still at halftime with the box behind: wait, as for any lagging break.
+  // Still at halftime with the box behind: keep the old stats under the new score, then capture.
   const behind = {...earlyPlays, plays: halfPlays, teams: earlyPlays.teams.map((team, i) => ({...team, ppg: halfLines[i].ppg, lines: halfLines[i].lines}))};
-  assert.equal(run(behind, stored(early))[key('Q2')].pending, true);
+  const waiting = run(behind, stored(early))[key('Q2')];
+  assert.equal(waiting.scoreCorrected, true);
+  assert.deepEqual(waiting.players, early.players);
   assert.equal(run(halftime, stored(early))[key('Q2')].stats_source, 'live');
 });
 
-test('an early save that cannot be recounted is kept, and Final still only corrects its score', () => {
-  assert.equal(run(gapped, stored(early))[key('Q2')].stats_source, 'live');
+test('an early save that cannot be recounted keeps its stats and shows the corrected score', () => {
+  const kept = run(gapped, stored(early))[key('Q2')];
+  assert.equal(kept.stats_source, 'live');
+  assert.equal(kept.scoreCorrected, true);
+  assert.deepEqual(kept.teams.map(team => team.ppg), halfLines.map(team => team.ppg));
   const final = run(model, stored(early), true)[key('Q2')];
   assert.equal(final.stats_source, 'live');
   assert.equal(final.scoreCorrected, true);
@@ -114,6 +119,49 @@ test('a basket that names no shooter leaves the player stats out and says so', (
   assert.deepEqual(Object.values(snapshot.visuals.types).map(type => type.bench), [null, null]);
   // A quarter whose baskets are all credited keeps them.
   assert.equal(run(later)[key('Q2')].playersShort, undefined);
+});
+
+// ESPN takes a basket off the home side's second quarter, in the line score first.
+const lowered = game => ({...game, teams: game.teams.map((team, i) => i ? team : {...team, ppg: team.ppg - 2,
+  lines: team.lines.map((points, q) => q === 1 ? points - 2 : points)})});
+const full = (snapshot, from = saved) => {
+  assert.equal(snapshot.box, true);
+  assert.equal(snapshot.players.length, from.players.length);
+  assert.ok(snapshot.stars.every(Boolean));
+};
+
+test('a score that moves during the break does not throw away the saved quarter', () => {
+  const moved = run(lowered(halftime), stored(saved))[key('Q2')];
+  assert.equal(moved.pending, undefined);
+  assert.equal(moved.stats_source, 'live');
+  assert.equal(moved.scoreCorrected, true);
+  assert.equal(moved.teams[0].ppg, saved.teams[0].ppg - 2);
+  assert.deepEqual(moved.players, saved.players);
+  // The third quarter starts before the plays catch up.
+  full(run(lowered(later), stored(moved))[key('Q2')]);
+});
+
+test('a full quarter is not replaced by a recount that would hide its players', () => {
+  const nameless = {...later, plays: model.plays.map(play => play === basket ? {...play, participants: []} : play)};
+  // The saved one is wrong (a basket short), so a recount is tried.
+  const kept = run(nameless, stored(shortPlayers))[key('Q2')];
+  assert.equal(kept.playersShort, undefined);
+  full(kept);
+  assert.equal(kept.stats_source, 'live');
+});
+
+test('a recounted quarter is not traded for a score-only one, in any state', () => {
+  const rebuilt = run(later)[key('Q2')];
+  assert.equal(rebuilt.stats_source, 'rebuilt');
+  const overtime = {...later, status: {state: 'in', period: 5, clock: '2:00', detail: '2:00 - OT'}};
+  for (const [game, confirmed] of [[later, false], [overtime, false], [model, false], [model, true], [halftime, false]]) {
+    // The halftime game is at this quarter's own break, with the box behind.
+    const changed = lowered(game === halftime ? {...halftime, players: shortPlayers.players, boxScorePlayers: shortPlayers.players} : game);
+    const kept = run(changed, stored(rebuilt), confirmed)[key('Q2')];
+    full(kept, rebuilt);
+    assert.equal(kept.scoreCorrected, true);
+    assert.equal(kept.teams[0].ppg, rebuilt.teams[0].ppg - 2);
+  }
 });
 
 // A poller over a finished game, with a clock and timers the test moves itself.
@@ -167,11 +215,37 @@ test('a failed Final check keeps polling until it gets through, and does not rep
   poller.stop();
 });
 
+test('the Final check still fetches when a refresh or an Auto switch comes just before it', async () => {
+  for (const interrupt of [async poller => poller.refresh(true),
+    async (poller, world) => { await poller.refresh(true); poller.pause(true); world.time += 2000; poller.pause(false); await new Promise(done => setImmediate(done)); }]) {
+    const {poller, world} = finished();
+    let calls = 0;
+    const fetcher = poller.fetcher;
+    poller.fetcher = (...args) => { calls++; return fetcher(...args); };
+    await poller.refresh();
+    world.time += half - 10000;
+    await interrupt(poller, world);
+    assert.equal(poller.state.finalCheckPending, true);
+    const before = calls;
+    world.time = 1000 + half;
+    await world.timers.shift().fn();
+    assert.equal(calls, before + 2);
+    assert.equal(poller.state.finalCheckPending, false);
+    assert.deepEqual(world.timers, []);
+    poller.stop();
+  }
+});
+
+test('the note promises the Final check only when it will happen', () => {
+  assert.match(finalNote(true, true), /one more automatic check/i);
+  for (const note of [finalNote(true, false), finalNote(false, true)]) assert.doesNotMatch(note, /one more|30 minutes/);
+  assert.match(read('../app/page.tsx'), /finalNote\(state\.finalCheckPending, ?auto\)/);
+});
+
 test('with Auto off there is no Final check', async () => {
   const {poller, world} = finished();
   poller.paused = true;
   await poller.refresh();
   assert.deepEqual(world.timers, []);
   poller.stop();
-  assert.match(read('../app/page.tsx'), /Final confirmed · Auto-refresh stopped after one more check 30 minutes later\./);
 });

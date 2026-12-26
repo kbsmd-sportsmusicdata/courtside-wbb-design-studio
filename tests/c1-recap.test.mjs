@@ -86,9 +86,10 @@ test('saved rebuilds are revalidated when scoring plays disappear and recover',(
  const revised={...late,plays:late.plays.filter(p=>p.id!==missing.id)};
  const corrected=periodRecaps(revised,false,saved);
  assert.equal(corrected[key(1)].stats_source,'rebuilt');
+ // A saved quarter with stats is never traded for a score-only one.
  for(const n of [2,3]){
-  assert.equal(corrected[key(n)].stats_source,'score_only');
-  assert.deepEqual(corrected[key(n)].players,[]);
+  assert.equal(corrected[key(n)].stats_source,'rebuilt');
+  assert.deepEqual(corrected[key(n)].players,saved[key(n)].players);
  }
  assert.deepEqual(corrected[key(3)].teams.map(t=>t.ppg),[42,49]);
  assert.equal(periodRecaps(late,false,corrected)[key(3)].stats_source,'rebuilt');
@@ -105,12 +106,13 @@ test('saved rebuilds update when ESPN corrects a non-scoring play',()=>{
  assert.equal(corrected[key(3)].minutesAsOf,'Q4 5:11');
 });
 
-test('a final line-score correction invalidates an incompatible saved rebuild',()=>{
+test('a final line-score correction keeps a saved rebuild and marks its score corrected',()=>{
  const saved=periodRecaps(late,false);
  const final={...model,teams:model.teams.map((t,i)=>i?t:{...t,lines:[10,...t.lines.slice(1)],ppg:t.ppg+1})};
  const corrected=periodRecaps(final,true,saved);
- assert.equal(corrected[key(3)].stats_source,'score_only');
+ assert.equal(corrected[key(3)].stats_source,'rebuilt');
+ assert.equal(corrected[key(3)].scoreCorrected,true);
  assert.deepEqual(corrected[key(3)].teams.map(t=>t.ppg),[43,49]);
- assert.equal(corrected[key(3)].teams[0].fga,undefined);
+ assert.equal(corrected[key(3)].teams[0].fga,saved[key(3)].teams[0].fga);
  assert.equal(corrected[event+'_FINAL'].final,true);
 });

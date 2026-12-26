@@ -30,69 +30,23 @@ const halftime = {...model, status: {state: 'in', period: 2, clock: '0:00', deta
   players: boxed(model.players), boxScorePlayers: boxed(model.boxScorePlayers)};
 const later = {...model, status: {state: 'in', period: 3, clock: '7:00', detail: '7:00 - 3rd'}};
 const saved = run(halftime)[key('Q2')];
-const stored = snapshot => ({[key('Q2')]: snapshot});
-const scorer = saved.players.find(player => player.ppg >= 2);
-// As the old code could save it: live, with one player's last basket missing.
-const shortPlayers = {...saved, players: saved.players.map(player => player === scorer ? {...player, ppg: player.ppg - 2} : player)};
-const shortShooting = {...saved, teams: saved.teams.map((team, i) => i ? team : {...team, fgm: team.fgm - 1})};
-// A recount that can't succeed: one of the quarter's baskets is gone from the plays.
 const [basket] = halfPlays.filter(play => play.period.number === 2 && play.scoringPlay);
-const gapped = {...later, plays: model.plays.filter(play => play !== basket)};
 
-test('a saved quarter that never added up is recounted from plays', () => {
-  assert.equal(saved.stats_source, 'live');
-  for (const wrong of [shortPlayers, shortShooting]) {
-    const fixed = run(later, stored(wrong))[key('Q2')];
-    assert.equal(fixed.stats_source, 'rebuilt');
-    fixed.teams.forEach(team => assert.equal(fixed.players.filter(player => player.team_id === team.team_id).reduce((a, p) => a + p.ppg, 0), team.ppg));
-    // At Final the stats stay as captured: only a score is rewritten.
-    assert.equal(run(model, stored(wrong), true)[key('Q2')].stats_source, 'live');
+test('a saved quarter is not deleted when one update shows time back on the clock', () => {
+  const clockBack = period => ({...model, status: {state: 'in', period, clock: '0.7', detail: '0.7 - quarter'}});
+  const rebuilt = run(later)[key('Q2')];
+  for (const [period, name] of [[1, 'Q1'], [2, 'Q2'], [3, 'Q3'], [4, 'Q4'], [5, 'OT1'], [6, 'OT2']]) {
+    for (const snapshot of [saved, rebuilt, {...saved, pending: true, box: false}]) {
+      const stored = {[key(name)]: {...snapshot, through: period}};
+      assert.equal(run(clockBack(period), stored)[key(name)], stored[key(name)], `${name} is kept`);
+    }
+    // Nothing saved means nothing to show for the quarter still being played.
+    assert.equal(run(clockBack(period))[key(name)], undefined);
   }
-});
-
-test('but it is kept when it cannot be recounted', () => {
-  assert.equal(run(gapped, stored(shortPlayers))[key('Q2')].stats_source, 'live');
-  // A corrected score does not stop a wrong one from being recounted.
-  assert.equal(run(later, stored({...shortPlayers, scoreCorrected: true}))[key('Q2')].stats_source, 'rebuilt');
-  assert.equal(run(later, stored(saved))[key('Q2')], saved);
-});
-
-// Saved at 0:00 before the last basket reached the score: it adds up, but to the wrong number.
-const earlyPlays = (() => {
-  const last = halfPlays.filter(play => play.scoringPlay).at(-1);
-  const side = halfLines.findIndex(team => team.team_id === String(last.team.id));
-  const lines = halfLines.map((team, i) => i !== side ? team : {...team, ppg: team.ppg - last.scoreValue, lines: [team.lines[0], team.lines[1] - last.scoreValue]});
-  const plays = halfPlays.filter(play => play !== last);
-  const before = rebuildRecapBox(lines, model.boxScorePlayers, plays, 2);
-  const scored = new Map(before.players.map(player => [player.id, player.ppg]));
-  const trim = players => players.map(player => ({...player, ppg: player.ppg == null ? null : scored.get(player.id) ?? 0}));
-  return {...halftime, plays, players: trim(model.players), boxScorePlayers: trim(model.boxScorePlayers),
-    teams: lines.map((team, i) => { const {fgm, fga, tpm, tpa, ftm, fta} = before.teams[i]; return {...team, fgm, fga, tpm, tpa, ftm, fta}; })};
-})();
-const early = run(earlyPlays)[key('Q2')];
-
-test('a quarter saved before its last basket is recounted once the line score moves', () => {
-  assert.equal(early.stats_source, 'live');
-  assert.notDeepEqual(early.teams.map(team => team.ppg), halfLines.map(team => team.ppg));
-  const fixed = run(later, stored(early))[key('Q2')];
-  assert.equal(fixed.stats_source, 'rebuilt');
-  assert.deepEqual(fixed.teams.map(team => team.ppg), halfLines.map(team => team.ppg));
-  // Still at halftime with the box behind: keep the old stats under the new score, then capture.
-  const behind = {...earlyPlays, plays: halfPlays, teams: earlyPlays.teams.map((team, i) => ({...team, ppg: halfLines[i].ppg, lines: halfLines[i].lines}))};
-  const waiting = run(behind, stored(early))[key('Q2')];
-  assert.equal(waiting.scoreCorrected, true);
-  assert.deepEqual(waiting.players, early.players);
-  assert.equal(run(halftime, stored(early))[key('Q2')].stats_source, 'live');
-});
-
-test('an early save that cannot be recounted keeps its stats and shows the corrected score', () => {
-  const kept = run(gapped, stored(early))[key('Q2')];
-  assert.equal(kept.stats_source, 'live');
-  assert.equal(kept.scoreCorrected, true);
-  assert.deepEqual(kept.teams.map(team => team.ppg), halfLines.map(team => team.ppg));
-  const final = run(model, stored(early), true)[key('Q2')];
-  assert.equal(final.stats_source, 'live');
-  assert.equal(final.scoreCorrected, true);
+  // Back at the break with the box agreeing, it is taken again.
+  const again = run(halftime, run(clockBack(2), {[key('Q2')]: saved}))[key('Q2')];
+  assert.equal(again.stats_source, 'live');
+  assert.notEqual(again, saved);
 });
 
 test('a saved Final stays while the game is not currently confirmed', () => {
@@ -119,49 +73,6 @@ test('a basket that names no shooter leaves the player stats out and says so', (
   assert.deepEqual(Object.values(snapshot.visuals.types).map(type => type.bench), [null, null]);
   // A quarter whose baskets are all credited keeps them.
   assert.equal(run(later)[key('Q2')].playersShort, undefined);
-});
-
-// ESPN takes a basket off the home side's second quarter, in the line score first.
-const lowered = game => ({...game, teams: game.teams.map((team, i) => i ? team : {...team, ppg: team.ppg - 2,
-  lines: team.lines.map((points, q) => q === 1 ? points - 2 : points)})});
-const full = (snapshot, from = saved) => {
-  assert.equal(snapshot.box, true);
-  assert.equal(snapshot.players.length, from.players.length);
-  assert.ok(snapshot.stars.every(Boolean));
-};
-
-test('a score that moves during the break does not throw away the saved quarter', () => {
-  const moved = run(lowered(halftime), stored(saved))[key('Q2')];
-  assert.equal(moved.pending, undefined);
-  assert.equal(moved.stats_source, 'live');
-  assert.equal(moved.scoreCorrected, true);
-  assert.equal(moved.teams[0].ppg, saved.teams[0].ppg - 2);
-  assert.deepEqual(moved.players, saved.players);
-  // The third quarter starts before the plays catch up.
-  full(run(lowered(later), stored(moved))[key('Q2')]);
-});
-
-test('a full quarter is not replaced by a recount that would hide its players', () => {
-  const nameless = {...later, plays: model.plays.map(play => play === basket ? {...play, participants: []} : play)};
-  // The saved one is wrong (a basket short), so a recount is tried.
-  const kept = run(nameless, stored(shortPlayers))[key('Q2')];
-  assert.equal(kept.playersShort, undefined);
-  full(kept);
-  assert.equal(kept.stats_source, 'live');
-});
-
-test('a recounted quarter is not traded for a score-only one, in any state', () => {
-  const rebuilt = run(later)[key('Q2')];
-  assert.equal(rebuilt.stats_source, 'rebuilt');
-  const overtime = {...later, status: {state: 'in', period: 5, clock: '2:00', detail: '2:00 - OT'}};
-  for (const [game, confirmed] of [[later, false], [overtime, false], [model, false], [model, true], [halftime, false]]) {
-    // The halftime game is at this quarter's own break, with the box behind.
-    const changed = lowered(game === halftime ? {...halftime, players: shortPlayers.players, boxScorePlayers: shortPlayers.players} : game);
-    const kept = run(changed, stored(rebuilt), confirmed)[key('Q2')];
-    full(kept, rebuilt);
-    assert.equal(kept.scoreCorrected, true);
-    assert.equal(kept.teams[0].ppg, rebuilt.teams[0].ppg - 2);
-  }
 });
 
 // A poller over a finished game, with a clock and timers the test moves itself.

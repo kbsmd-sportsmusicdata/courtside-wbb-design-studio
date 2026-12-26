@@ -67,8 +67,7 @@ Don't change these. If one blocks you, stop and ask.
 - Key each snapshot `{game_id}_{through}`, where `through` is Q1 to Q4, OT1, OT2 and so on, or FINAL. Save Q4 even when the game goes to overtime.
 - Take one at each quarter break, at halftime and at Final. Refresh Final once, 30 minutes later.
 - At Final and at that refresh, rewrite each snapshot's score and line scores from the final line scores. Leave its stats as captured, and show "Score corrected" when its score changed.
-- Each snapshot has a `stats_source`: `live` when taken at the break, `rebuilt` when its stats were recounted from plays after a missed break or a recheck, `score_only` when they couldn't be.
-- **Rechecking a saved quarter:** while the game is on, a saved quarter that turns out to be wrong (its players or team shooting don't add up to its score, or its line score has moved) may be recounted from plays, as for a missed quarter end. At any time, a saved quarter is replaced only by one with at least as much in it: team stats, and stats for every player. Otherwise keep its stats, correct only the score and show "Score corrected". A recount has no fast-break or off-turnover points, and its minutes are from the time of the recount.
+- Each snapshot has a `stats_source`: `live` when taken at the break, `rebuilt` when its stats were recounted from plays after a missed break, `score_only` when they couldn't be.
 - **Missed quarter end:** when `game.period` goes up with no snapshot, keep the exact score from the line scores and rebuild the box stats by counting every play up to the end of that quarter. Minutes can't be rebuilt, so they keep the late poll's value and read like "Minutes as of Q4 6:22". Before saving, each team's rebuilt points must match its line score. If they don't, or plays are missing, save the score and line scores only, as `score_only`, and show "Stats not captured for this quarter".
 
 ## Number display

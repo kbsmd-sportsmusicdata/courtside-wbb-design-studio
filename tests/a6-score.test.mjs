@@ -169,7 +169,8 @@ test('final headers keep polling until the final box totals agree', async () => 
   assert.equal(latest().boxSummary.header.competitions[0].competitors[1].score, '49');
   assert.equal(latest().boxUpdating, false);
   assert.equal(latest().final, true);
-  assert.deepEqual(scheduled, [30000, 30000]);
+  // Polling stops, apart from the one Final check 30 minutes later.
+  assert.deepEqual(scheduled, [30000, 30000, 30 * 60 * 1000]);
 });
 
 

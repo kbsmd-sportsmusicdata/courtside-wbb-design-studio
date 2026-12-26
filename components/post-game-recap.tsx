@@ -88,7 +88,7 @@ export function PostGameRecap({recaps,branding,context,overview,allPlays,select,
  </div></Section>}
  {visuals&&visuals.players.length>0&&<>
  <Section title="Player close-up"><RecapPlayer data={visuals} branding={branding} surface={surface} updating={late}/></Section>
- <Section title="Compare two players"><div className="recap-compare"><CompareRadar data={visuals} branding={branding} surface={surface} updating={late} view="overall" openNumbers/></div></Section>
+ <Section title="Compare two players"><div className="recap-compare"><CompareRadar data={visuals} branding={branding} surface={surface} updating={late} view="overall"/></div></Section>
  </>}
  {box&&<section className="panel recap-last" aria-label="Last plays"><details><summary>Last plays</summary><ol className="recap-plays">{r.last.map((p:any)=><li key={p.id}><small>{periodName(p.period?.number)} {p.clock?.displayValue}</small><span>{p.text}</span><b>{number(p.awayScore)}–{number(p.homeScore)}</b></li>)}</ol>{!r.last.length&&<p>Play-by-play is unavailable.</p>}</details><button onClick={allPlays}>Open play-by-play</button></section>}
  </section>

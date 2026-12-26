@@ -1,15 +1,19 @@
-/* The Post-game recap's layout. Space, type, radius and color come from the design tokens set on .post-recap. */
-.post-recap { --cv-border: var(--cv-light-border); --cv-accent-color: var(--cv-light-accent); --cv-accent-text: var(--cv-light-accent-text); }
-.booth .post-recap { --cv-border: var(--cv-booth-border); --cv-accent-color: var(--cv-booth-accent); --cv-accent-text: var(--cv-booth-accent-text); }
+/* Card style and layout on Players and the Post-game recap. Space, type, radius and color come from the design tokens
+   set on each page's root. */
+:is(.post-recap, .players-page) { --cv-border: var(--cv-light-border); --cv-accent-color: var(--cv-light-accent); --cv-accent-text: var(--cv-light-accent-text); }
+.booth :is(.post-recap, .players-page) { --cv-border: var(--cv-booth-border); --cv-accent-color: var(--cv-booth-accent); --cv-accent-text: var(--cv-booth-accent-text); }
 .post-recap { gap: var(--cv-space-4); grid-template-columns: minmax(0, 1fr); }
+.players-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cv-space-4); }
+.studio .players-page .cv-screen { margin: 0; }
+.studio .players-page .subviews { margin: 0; }
 .recap-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cv-space-4); margin-top: calc(var(--cv-space-10) - var(--cv-space-4)); }
 .post-recap h2.recap-section-title { font-size: var(--cv-type-section); margin-bottom: calc(var(--cv-space-3) - var(--cv-space-4)); }
 
-/* One card style for the app's panels and the visuals' cards. */
-.studio .post-recap :is(.panel, .cv-card) {
+/* One card style for the app's panels and the visuals' cards. The spotlight's own parts stay inside its card. */
+.studio .post-recap :is(.panel, .cv-card), .studio .players-page :is(.panel, .cv-card:not(.cv-player, .cv-joined)) {
   margin: 0; padding: var(--cv-space-5); border: 1px solid var(--cv-border); border-radius: var(--cv-radius); box-shadow: var(--cv-shadow);
 }
-.studio .post-recap .panel h2, .studio .post-recap .cv-card:not(.cv-player) h2 { font-size: var(--cv-type-card); }
+.studio :is(.post-recap, .players-page) .panel > h2, .studio :is(.post-recap, .players-page) .cv-card:not(.cv-player) h2 { font-size: var(--cv-type-card); }
 .studio .post-recap .recap-score { padding: 0; }
 .studio .post-recap .panel .panel { padding: 0; border: 0; box-shadow: none; }
 .studio .post-recap .recap-stories article { border-top: 3px solid var(--cv-accent-color); }
@@ -25,14 +29,16 @@
   .recap-row.wide-second { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
   .recap-row > :only-child { grid-column: 1 / -1; }
 }
-.recap-row > * { display: flex; flex-direction: column; min-width: 0; }
-.recap-row .cv-numbers { margin-top: auto; padding-top: var(--cv-space-2); }
-.recap-row .cv-note:first-of-type { margin-top: auto; padding-top: var(--cv-space-3); }
-.recap-row .cv-note ~ .cv-numbers, .recap-row .cv-numbers ~ .cv-note { margin-top: 0; }
-.recap-row .cv-empty, .recap-row .cv-diet, .recap-row .cv-radar { margin-block: auto; }
-.recap-row .cv-diet { margin-bottom: 0; }
-.recap-row .cv-scores { flex: 1; align-content: space-between; }
-.recap-row .cv-radar { max-width: var(--cv-radar-paired-max); }
+:is(.recap-row, .cv-level) > * { display: flex; flex-direction: column; min-width: 0; }
+:is(.recap-row, .cv-level) .cv-numbers { margin-top: auto; padding-top: var(--cv-space-2); }
+:is(.recap-row, .cv-level) .cv-note:first-of-type { margin-top: auto; padding-top: var(--cv-space-3); }
+:is(.recap-row, .cv-level) .cv-note ~ .cv-numbers, :is(.recap-row, .cv-level) .cv-numbers ~ .cv-note { margin-top: 0; }
+:is(.recap-row, .cv-level) .cv-empty, .recap-row .cv-diet, :is(.recap-row, .cv-level) .cv-radar { margin-block: auto; }
+:is(.recap-row, .cv-level) .cv-diet { margin-bottom: 0; }
+:is(.recap-row, .cv-level) .cv-scores { flex: 1; align-content: space-between; }
+:is(.recap-row, .cv-level) .cv-radar { max-width: var(--cv-radar-paired-max); }
+
+.players-page .cv-pair.cv-level { align-items: stretch; }
 
 /* Export shares the title's line. */
 .studio .post-recap .recap-flow { position: relative; }
@@ -64,8 +70,8 @@
 .post-recap .recap-last > details > summary { padding: var(--cv-space-2) 0; font-weight: 700; font-size: var(--cv-type-card); text-transform: uppercase; }
 .recap-last button { margin: 0; }
 
-/* The comparison's numbers are open, so on a phone they fit instead of scrolling sideways. */
-@media (max-width: 479px) {
-  .studio .post-recap .recap-compare .cv-numbers :is(th, td) { padding-inline: var(--cv-space-1); overflow-wrap: anywhere; }
-  .post-recap .recap-compare .cv-numbers td { white-space: normal; }
-}
+/* The comparison's numbers fit a phone instead of scrolling sideways. */
+.studio :is(.post-recap, .players-page) .cv-compare .cv-numbers :is(th, td) { padding-inline: var(--cv-space-1); }
+:is(.post-recap, .players-page) .cv-compare .cv-numbers td { white-space: normal; }
+/* Box score tables keep their width on a phone, so no column is pushed further off screen. */
+@media (max-width: 599px) { .studio .players-page .player-box .panel { padding: var(--cv-space-3); } }

@@ -111,3 +111,18 @@ test('the usage chart highlights the app\'s selected player and hands back the a
 test('the cards have their own key, so React keeps one copy of the views beside them', () => {
   assert.match(read('../app/page.tsx'), /<PlayersVisuals key=\{'cards-'\+selection\.id\}/);
 });
+
+test('the comparison numbers are open on wide screens and closed on phones', () => {
+  const {isWide} = tsRequire('../components/visuals/use-wide.ts', import.meta.url);
+  const screen = width => query => ({matches: width >= Number(query.match(/\d+/)[0])});
+  assert.equal(isWide(screen(1440)), true);
+  assert.equal(isWide(screen(768)), true);
+  assert.equal(isWide(screen(390)), false);
+  // Where the page is drawn without a window, the wide layout is assumed.
+  assert.match(render(), /<details class="cv-numbers" open="">(?:(?!<\/details>).)*<th scope="col">Stat<\/th>/);
+});
+
+test('game scores and the player radar are a level pair, inside the Players page', () => {
+  assert.match(render(), /class="cv-pair cv-level"/);
+  assert.match(read('../app/page.tsx'), /<div className="players-page" style=\{visualColors\}>/);
+});

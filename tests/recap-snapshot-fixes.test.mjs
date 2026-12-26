@@ -22,7 +22,6 @@ const show = recaps => renderToStaticMarkup(h(PostGameRecap, {recaps, branding, 
 const halfPlays = model.plays.filter(play => play.period.number <= 2);
 const halfLines = model.teams.map(team => ({...team, ppg: team.lines[0] + team.lines[1], lines: team.lines.slice(0, 2)}));
 const later = {...model, status: {state: 'in', period: 3, clock: '7:00', detail: '7:00 - 3rd'}};
-const saved = run(halftime)[key('Q2')];
 const [basket] = halfPlays.filter(play => play.period.number === 2 && play.scoringPlay);
 
 test('a saved Final stays while the game is not currently confirmed', () => {

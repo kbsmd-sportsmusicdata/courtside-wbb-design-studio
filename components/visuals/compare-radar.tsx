@@ -13,7 +13,8 @@ type Props = {data: PlayerData | null; branding: TeamBranding; surface?: Surface
   /** Where the chart starts; the reader's own picks and view then stay put. */
   view?: View; players?: [string, string];
   /** Told of each change, so a screen can reopen the chart as the reader left it. */
-  onChange?: (choice: CompareChoice) => void};
+  onChange?: (choice: CompareChoice) => void;
+  openNumbers?: boolean};
 
 // The side's top game score among players with enough minutes to be scored, or among all of them before anyone has.
 const best = (players: Player[], side: number) => {
@@ -22,7 +23,7 @@ const best = (players: Player[], side: number) => {
     .reduce<Player | undefined>((top, player) => !top || (player.gameScore ?? -Infinity) > (top.gameScore ?? -Infinity) ? player : top, undefined);
 };
 
-export function CompareRadar({data, branding, surface = 'light', updating, view: firstView = 'style', players, onChange}: Props) {
+export function CompareRadar({data, branding, surface = 'light', updating, view: firstView = 'style', players, onChange, openNumbers}: Props) {
   const [view, setView] = useState<View>(firstView);
   const [picks, setPicks] = useState<string[]>(players ?? ['', '']);
   if (!data || data.players.some(player => player.scores === 'hidden')) return null;
@@ -51,7 +52,7 @@ export function CompareRadar({data, branding, surface = 'light', updating, view:
         {data.players.map(player => <option key={player.id} value={player.id} disabled={player.id === ids[1 - i]}>{`${player.teamName}: ${player.name}`}</option>)}
       </select></label>)}</div>
     {series.length < 2 && <p className="cv-muted">Not in this game yet: pick another player.</p>}
-    {series.length > 0 && <Radar axes={axes} series={series} ring={ring} label={`${title}: ${series.map(item => item.name).join(' and ')}`}/>}
+    {series.length > 0 && <Radar openNumbers={openNumbers} axes={axes} series={series} ring={ring} label={`${title}: ${series.map(item => item.name).join(' and ')}`}/>}
     <p className="cv-note">Compared with players in this game</p>
   </div></Card>;
 }

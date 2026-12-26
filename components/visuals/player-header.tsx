@@ -1,5 +1,5 @@
 "use client";
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { TeamBranding } from '../team-branding';
 import { number } from '../../lib/display.mjs';
 import { initials } from '../../lib/visuals/format.mjs';
@@ -21,7 +21,9 @@ function Photo({src, name}: {src: string | null; name: string}) {
     : <b aria-hidden="true">{initials(name)}</b>}</span>;
 }
 
-export function PlayerHeader({data, branding, playerId, updating}: PlayerProps & {branding: TeamBranding}) {
+export function PlayerHeader({data, branding, playerId, updating, picker}: PlayerProps & {branding: TeamBranding;
+  /** A screen with its own player list puts it inside the header. */
+  picker?: ReactNode}) {
   const player = data && picked(data, playerId);
   if (!player) return null;
   const chips = player.chips;
@@ -34,6 +36,7 @@ export function PlayerHeader({data, branding, playerId, updating}: PlayerProps &
       {chips !== 'hidden' && <dl className="cv-chips">{CHIPS.map(([label, key]) =>
         <div key={key}><dt>{label}</dt><dd>{number(chips?.[key] ?? null)}</dd></div>)}</dl>}
     </div>
+    {picker}
     {updating && <span className="cv-updating" role="status">Updating</span>}
   </section>;
 }

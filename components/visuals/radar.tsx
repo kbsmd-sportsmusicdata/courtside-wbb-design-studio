@@ -9,7 +9,7 @@ export type Series = {name: string; color: string; dashed: boolean; values: {sco
 
 const drawn = (series: Series) => series.values.filter(value => value.score !== null).length >= 3;
 
-export function Radar({axes, series, ring, circles, label}: {axes: Axis[]; series: Series[]; ring?: boolean; circles?: boolean; label: string}) {
+export function Radar({axes, series, ring, circles, label, openNumbers}: {axes: Axis[]; series: Series[]; ring?: boolean; circles?: boolean; label: string; openNumbers?: boolean}) {
   const [shown, setShown] = useState<string | null>(null);
   const shapes = series.filter(drawn), count = axes.length;
   const frame = radarFrame(count);
@@ -66,7 +66,7 @@ export function Radar({axes, series, ring, circles, label}: {axes: Axis[]; serie
       }))}
     </div>
     {ring && <p className="cv-ring-key"><i aria-hidden="true"/>Middle player, this game</p>}
-    <ShowNumbers head={['Stat', ...series.map(item => item.name)]} rows={axes.map((axis, i) => [axis.label,
+    <ShowNumbers open={openNumbers} head={['Stat', ...series.map(item => item.name)]} rows={axes.map((axis, i) => [axis.label,
       ...series.map(({values}) => values[i].score === null ? '—' : `${number(values[i].score)} (${values[i].detail})`)])}/>
   </>;
 }

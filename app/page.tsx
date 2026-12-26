@@ -19,6 +19,7 @@ import { dateInZone, alignedGameDate } from '../lib/selection.mjs';
 import { ScorePanel, TeamComparison, Spotlight, ScoringRuns, PlayList, FeedStatus } from '../components/statpack';
 import { BroadcastLines, HeadToHead, Leaders, PlayerExplorer } from '../components/design-studio';
 import { PostGameRecap } from '../components/post-game-recap';
+import './recap.css';
 import { LeadTracker } from '../components/lead-tracker';
 import { marginSeries, trackerTeams } from '../lib/margin.mjs';
 import { exportState, exportTeams } from '../lib/export-image.mjs';

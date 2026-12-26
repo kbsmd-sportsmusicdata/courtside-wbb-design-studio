@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {adaptSummary} from '../lib/statpack.mjs';
 import {periodRecaps} from '../lib/period-recap.mjs';
+import {rebuildRecapBox} from '../lib/recap-rebuild.mjs';
 
 const model=adaptSummary(JSON.parse(fs.readFileSync(new URL('./fixtures/401915894-recap.json',import.meta.url))));
 const late={...model,status:{state:'in',period:4,clock:'6:22',detail:'6:22 - 4th'}};
@@ -55,10 +56,14 @@ test('a missing scoring play keeps exact quarter scores and omits the box',()=>{
 });
 
 test('a live capture keeps its stats; Final refresh corrects historical line scores',()=>{
+ const teams=late.teams.map(t=>({...t,ppg:t.lines[0]+t.lines[1],to:7,fgm:12,fga:25,poss_est:31}));
+ const plays=late.plays.filter(p=>p.period.number<=2);
+ // The halftime box: each player's points by then, so they add up to the halftime score.
+ const scored=rebuildRecapBox(teams.map(t=>({...t,lines:t.lines.slice(0,2)})),late.boxScorePlayers,plays,2).players;
+ const atHalf=players=>players.map(p=>({...p,ppg:p.ppg==null?null:scored.find(s=>s.id===p.id)?.ppg??0}));
  const halftime={
-  ...late, status:{state:'in',period:2,clock:'0:00',detail:'Halftime'},
-  plays:late.plays.filter(p=>p.period.number<=2),
-  teams:late.teams.map(t=>({...t,ppg:t.lines[0]+t.lines[1],to:7,fgm:12,fga:25,poss_est:31})),
+  ...late, status:{state:'in',period:2,clock:'0:00',detail:'Halftime'}, plays, teams,
+  players:atHalf(late.players), boxScorePlayers:atHalf(late.boxScorePlayers),
  };
  const captured=periodRecaps(halftime,false);
  assert.equal(captured[key(2)].stats_source,'live');

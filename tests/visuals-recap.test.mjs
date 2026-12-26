@@ -5,7 +5,9 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { require as tsRequire } from 'tsx/cjs/api';
 import { adaptSummary } from '../lib/statpack.mjs';
+import * as recapLib from '../lib/period-recap.mjs';
 import { periodRecaps } from '../lib/period-recap.mjs';
+import { rebuildRecapBox } from '../lib/recap-rebuild.mjs';
 
 const { PostGameRecap } = tsRequire('../components/post-game-recap.tsx', import.meta.url);
 const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -14,9 +16,13 @@ const model = adaptSummary(raw);
 const branding = new Map(model.teams.map(team => [team.team_id, {accent: '#0033a0', color: '#0033a0', mark: '#0033a0', logo: null, ink: '#ffffff'}]));
 const key = through => `${model.eventId}_${through}`;
 const late = {...model, status: {state: 'in', period: 4, clock: '6:22', detail: '6:22 - 4th'}};
-const halftime = {...model, status: {state: 'in', period: 2, clock: '0:00', detail: 'Halftime'},
-  plays: model.plays.filter(play => play.period.number <= 2),
-  teams: model.teams.map(team => ({...team, ppg: team.lines[0] + team.lines[1]}))};
+const halfTeams = model.teams.map(team => ({...team, ppg: team.lines[0] + team.lines[1], lines: team.lines.slice(0, 2)}));
+const halfPlays = model.plays.filter(play => play.period.number <= 2);
+// The player box as it stood at halftime: each player's points then, so they add up to the score.
+const halfPoints = new Map(rebuildRecapBox(halfTeams, model.boxScorePlayers, halfPlays, 2).players.map(player => [player.id, player.ppg]));
+const atHalf = players => players.map(player => ({...player, ppg: player.ppg == null ? null : halfPoints.get(player.id) ?? 0}));
+const halftime = {...model, status: {state: 'in', period: 2, clock: '0:00', detail: 'Halftime'}, plays: halfPlays, teams: halfTeams,
+  players: atHalf(model.players), boxScorePlayers: atHalf(model.boxScorePlayers)};
 const sum = (snapshot, team) => ['starters', 'bench'].reduce((total, group) => total + snapshot.visuals.groups[team][group].pts, 0);
 const show = snapshots => renderToStaticMarkup(h(PostGameRecap, {recaps: snapshots, branding, context: new Map(), date: model.date, record() {},
   overview() {}, allPlays() {}, select() {}}));
@@ -127,4 +133,66 @@ test('the closest-point callout stays off the zero line', () => {
   const baseline = Number(html.match(/class="lead-callout"[^>]*? y="([\d.]+)"[^>]*>Cut to 1/)[1]);
   // 12px text reaches about 10px above its baseline and 3px below.
   assert.ok(baseline + 3 < zero || baseline - 10 > zero, `baseline ${baseline}, zero ${zero}`);
+});
+
+const {visualColors} = tsRequire('../components/visuals/theme.ts', import.meta.url);
+const later = {...model, status: {state: 'in', period: 3, clock: '7:00', detail: '7:00 - 3rd'}};
+// The halftime box with one player's last basket not in it yet, while the score already has it.
+const short = players => {
+  const scorer = players.find(player => player.ppg >= 2);
+  return players.map(player => player === scorer ? {...player, ppg: player.ppg - 2} : player);
+};
+const shortHalf = {...halftime, players: short(halftime.players), boxScorePlayers: short(halftime.boxScorePlayers)};
+
+test('a quarter is not saved as live until the player box agrees with the score', () => {
+  const waiting = periodRecaps(shortHalf, false, {}, null, raw);
+  assert.equal(waiting[key('Q2')].stats_source, 'rebuilt');
+  assert.deepEqual([sum(waiting[key('Q2')], 'IUIN'), sum(waiting[key('Q2')], 'SDST')], waiting[key('Q2')].teams.map(team => team.ppg));
+  // The box catches up during the break.
+  assert.equal(periodRecaps(halftime, false, waiting, null, raw)[key('Q2')].stats_source, 'live');
+});
+
+test('a box that never agreed is handled as a missed quarter end', () => {
+  const waiting = periodRecaps(shortHalf, false, {}, null, raw);
+  assert.equal(periodRecaps(late, false, waiting, null, raw)[key('Q2')].stats_source, 'rebuilt');
+  const [basket] = model.plays.filter(item => item.period.number === 2 && item.scoringPlay);
+  const gap = periodRecaps({...late, plays: model.plays.filter(item => item.id !== basket.id)}, false, waiting, null, raw)[key('Q2')];
+  assert.equal(gap.stats_source, 'score_only');
+  assert.deepEqual(gap.teams.map(team => team.ppg), halftime.teams.map(team => team.ppg));
+});
+
+test('a quarter with hidden player scores leaves out the player sections', () => {
+  const substitution = model.plays.find(item => item.period.number === 1 && /subbing out/i.test(item.text));
+  const unclear = periodRecaps({...late, plays: model.plays.filter(item => item !== substitution)}, false, {}, null, raw);
+  assert.ok(unclear[key('Q3')].visuals.players.every(player => player.scores === 'hidden'));
+  const html = show({[key('Q3')]: unclear[key('Q3')]});
+  assert.deepEqual(sections(html), ['How the game went', 'What made the difference', 'Who stood out']);
+  assert.doesNotMatch(html, /recap-compare|Player header/);
+});
+
+test('Updating shows only on a snapshot that can still change', () => {
+  const captured = {[key('Q2')]: periodRecaps(halftime, false, {}, null, raw)[key('Q2')]};
+  const view = (snapshots, openQuarter) => renderToStaticMarkup(h(PostGameRecap, {recaps: snapshots, branding, context: new Map(), date: model.date,
+    updating: true, openQuarter, record() {}, overview() {}, allPlays() {}, select() {}}));
+  assert.match(view(captured, 2), /class="cv-updating"/);
+  assert.doesNotMatch(view(captured, null), /class="cv-updating"/);
+  // A recounted quarter is counted again on every poll.
+  const rebuilt = periodRecaps(later, false, {}, null, raw);
+  assert.match(view({[key('Q2')]: rebuilt[key('Q2')]}, null), /class="cv-updating"/);
+  assert.equal(recapLib.breakQuarter?.(halftime.status), 2);
+  assert.equal(recapLib.breakQuarter?.(later.status), null);
+  assert.equal(recapLib.breakQuarter?.(model.status), null);
+  assert.match(read('../app/page.tsx'), /<PostGameRecap [^>]*?openQuarter=\{model\?breakQuarter\(model\.status\):null\}/);
+});
+
+test('a quarter saved without the visuals keeps its bench points row', () => {
+  const snapshots = periodRecaps(model, true, {}, null, raw);
+  const html = show({[key('FINAL')]: {...snapshots[key('FINAL')], visuals: undefined}});
+  assert.equal(html.match(/>Bench pts</g)?.length, 1);
+});
+
+test('the player picker width is a design token', () => {
+  const tokens = JSON.parse(read('../design/tokens.json'));
+  assert.equal(visualColors['--cv-pick-width'], tokens.layout['recap-picker-width']);
+  assert.match(read('../app/cards.css'), /\.cv-pick \{ flex: 0 1 var\(--cv-pick-width\)/);
 });

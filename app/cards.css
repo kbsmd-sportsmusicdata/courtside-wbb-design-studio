@@ -60,7 +60,7 @@
 .recap-stars .star-line b { font-size: var(--cv-type-stat); }
 .recap-stars button { align-self: flex-start; }
 
-.post-recap .cv-player .cv-pick { flex: 0 1 320px; margin-left: auto; min-width: 0; }
+.post-recap .cv-player .cv-pick { flex: 0 1 var(--cv-pick-width); margin-left: auto; min-width: 0; }
 /* The section heading above already names the card. */
 .post-recap .recap-compare .cv-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .post-recap .recap-compare .cv-head:not(:has(.cv-updating)) { margin: 0; }

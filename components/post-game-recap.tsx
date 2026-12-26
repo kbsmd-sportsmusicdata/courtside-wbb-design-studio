@@ -19,16 +19,18 @@ import { LeadTracker } from './lead-tracker';
 import { TeamComparison, number, percent } from './statpack';
 import type { TeamBranding } from './team-branding';
 
-type Props={recaps:Record<string,any>; branding:TeamBranding; context:ReadonlyMap<string,any>; overview:()=>void; allPlays:()=>void; select:(id:string)=>void; date:string; record:ExportRecord; surface?:'light'|'dark'; updating?:boolean};
+type Props={recaps:Record<string,any>; branding:TeamBranding; context:ReadonlyMap<string,any>; overview:()=>void; allPlays:()=>void; select:(id:string)=>void; date:string; record:ExportRecord; surface?:'light'|'dark'; updating?:boolean; openQuarter?:number|null};
 const factors=[
  ['eFG%','efg_pct'],['TS%','ts_pct'],['TOV%','tov_pct'],['OREB%','orb_pct'],['Pts / poss','ppp'],['Assists','ast'],['Turnovers','to']
 ];
+// A quarter saved before Points by type has no other place for bench points.
+const benchFactor=['Bench pts','bench_points'];
 function rate(t:any){return 'ppp' in t ? t.ppp : Number.isFinite(t.ppg)&&t.poss_est>0?t.ppg/t.poss_est:null}
 function duration(v:any){return Number.isFinite(v)?Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0'):'—'}
 function Section({title,children}:{title:string;children:ReactNode}){
  return <section className="recap-section"><h2 className="recap-section-title">{title}</h2>{children}</section>;
 }
-export function PostGameRecap({recaps,branding,context,overview,allPlays,select,date,record,surface='light',updating=false}:Props){
+export function PostGameRecap({recaps,branding,context,overview,allPlays,select,date,record,surface='light',updating=false,openQuarter=null}:Props){
  const [selected,setSelected]=useState('');
  const entries=Object.entries(recaps);
  const r=(selected && recaps[selected]) || entries.at(-1)?.[1];
@@ -50,7 +52,11 @@ export function PostGameRecap({recaps,branding,context,overview,allPlays,select,
  const shownTiles=['largest','closest','changes','drought'].filter(tile=>tiles[tile]);
  const flow=box||Boolean(r.margin&&marginStats(r.margin,teams));
  const visuals=r.visuals;
- const late=updating&&r===entries.at(-1)?.[1];
+ // A live snapshot is frozen once its break is over; a recounted or final one is remade on each poll.
+ const canChange=final||r.stats_source!=='live'||through===openQuarter;
+ const late=updating&&canChange&&r===entries.at(-1)?.[1];
+ // Unclear lineups hide a quarter's player scores, which leaves these sections with nothing to show.
+ const playerViews=visuals&&visuals.players.length>0&&!visuals.players.some((p:{scores:unknown})=>p.scores==='hidden');
  return <section className="post-recap" style={visualColors}>
  <header className="recap-title">
  <h1>Post-game recap</h1><b className={final?'confirmed':''}>{label}{provenance?' · '+provenance:''}</b>
@@ -73,7 +79,7 @@ export function PostGameRecap({recaps,branding,context,overview,allPlays,select,
  {box&&<table aria-label="Recap runs"><thead><tr><th>Runs</th>{teams.map((t:any)=><th key={t.team_id}>{t.team}</th>)}</tr></thead><tbody>{[['Longest run','longestRun'],['Largest lead','largestLead'],['Longest drought','longestDrought']].map(([name,k])=><tr key={k}><th>{name}</th>{teams.map((t:any)=>{const v=r.metrics?.[t.team_id]?.[k];return <td key={t.team_id}>{k==='longestDrought'?duration(v):v==null?'—':k==='longestRun'?v+'–0':v}</td>})}</tr>)}</tbody></table>}</section>}
  </div></Section>}
  {box&&<Section title="What made the difference"><div className="recap-row">
- <section className="panel"><h2>Team comparison</h2><div className="recap-key">{teams.map((t:any,i:number)=><b key={t.team_id} style={{borderColor:color(i)}}>{t.team}</b>)}</div><div className="recap-factors">{factors.map(([name,key])=>{
+ <section className="panel"><h2>Team comparison</h2><div className="recap-key">{teams.map((t:any,i:number)=><b key={t.team_id} style={{borderColor:color(i)}}>{t.team}</b>)}</div><div className="recap-factors">{(visuals?factors:[...factors,benchFactor]).map(([name,key])=>{
  const vals=teams.map((t:any)=>key==='ppp'?rate(t):t[key]);const max=Math.max(0,...vals.filter(Number.isFinite));
  const cells=vals.map((v:any)=>key==='ppp'?rateNumber(v):key.endsWith('_pct')?percent(v):number(v));
  const better=vals.every(Number.isFinite)&&vals[0]!==vals[1]?((vals[0]>vals[1])!==['to','tov_pct'].includes(key)?0:1):-1;
@@ -86,7 +92,7 @@ export function PostGameRecap({recaps,branding,context,overview,allPlays,select,
  <div className="recap-stars">{teams.map((t:any,i:number)=>{const p=r.stars[i];return <article className="panel" style={{borderLeft:'5px solid '+color(i)}} key={t.team_id}><small>{['Top performer',t.team,p?.position,p?number(p.min)+' MIN':null].filter(Boolean).join(' · ')}</small><h3>{p?.name??'Player totals unavailable'}</h3>{p&&<><div className="star-line">{[['PTS',number(p.ppg)],['REB',number(p.rpg)],['AST',number(p.apg)],['TS%',percent(p.ts_pct)],['USG%',number(p.usage)]].map(([l,v])=><div key={l}><b>{v}</b><small>{l}</small></div>)}</div>{r.stats_source!=='rebuilt'&&<button onClick={()=>select(p.id)}>Full line</button>}</>}</article>})}</div>
  {visuals&&<UsageEfficiency data={visuals} branding={branding} updating={late}/>}
  </div></Section>}
- {visuals&&visuals.players.length>0&&<>
+ {playerViews&&<>
  <Section title="Player close-up"><RecapPlayer data={visuals} branding={branding} surface={surface} updating={late}/></Section>
  <Section title="Compare two players"><div className="recap-compare"><CompareRadar data={visuals} branding={branding} surface={surface} updating={late} view="overall"/></div></Section>
  </>}

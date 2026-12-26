@@ -36,7 +36,8 @@ export function CompareRadar({data, branding, surface = 'light', updating, view:
     color: i === 1 && chosen[0]?.team_id === player.team_id ? secondColor(branding, player, surface) : teamAccent(branding, player),
     values: radarValues(axes, player.scores, player),
   }]);
-  return <Card title={title} updating={updating}>
+  // On a wide card the controls sit beside the chart, so neither side is left empty.
+  return <Card title={title} updating={updating}><div className="cv-compare">
     <div className="cv-switch" role="group" aria-label="Comparison view">{(Object.keys(COMPARE_VIEWS) as View[]).map(key =>
       <button type="button" key={key} aria-pressed={key === view} onClick={() => { setView(key); onChange?.({view: key, players: picks as [string, string]}); }}>{COMPARE_VIEWS[key].label}</button>)}</div>
     <div className="cv-pickers">{['First player', 'Second player'].map((label, i) =>
@@ -52,5 +53,5 @@ export function CompareRadar({data, branding, surface = 'light', updating, view:
     {series.length < 2 && <p className="cv-muted">Not in this game yet: pick another player.</p>}
     {series.length > 0 && <Radar axes={axes} series={series} ring={ring} label={`${title}: ${series.map(item => item.name).join(' and ')}`}/>}
     <p className="cv-note">Compared with players in this game</p>
-  </Card>;
+  </div></Card>;
 }

@@ -8,3 +8,7 @@ export { ShotDiet } from './shot-diet';
 export { StartersBench } from './starters-bench';
 export { UsageEfficiency } from './usage-efficiency';
 export { OverviewVisuals } from './overview';
+export { PlayersVisuals } from './players';
+export { OverviewShotDiet } from './overview';
+export { PlayersBench } from './players';
+export { SpotlightHeader, SpotlightImpact } from './spotlight-parts';

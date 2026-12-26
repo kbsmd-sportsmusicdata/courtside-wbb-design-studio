@@ -9,11 +9,12 @@ import {adaptSummary} from '../lib/statpack.mjs';
 import {visualInput} from '../lib/visuals/input.mjs';
 import {visualData} from '../lib/visuals/view.mjs';
 
-const {OverviewVisuals, PlayerHeader} = tsRequire('../components/visuals/index.ts', import.meta.url);
+const {OverviewShotDiet, OverviewVisuals, PlayerHeader} = tsRequire('../components/visuals/index.ts', import.meta.url);
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const raw = JSON.parse(read('./fixtures/visuals/401915894.json'));
 const branding = matchupBranding(raw.header.competitions[0], raw).byTeam;
-const render = (props = {}) => renderToStaticMarkup(h(OverviewVisuals, {model: adaptSummary(raw), summary: raw, branding, ...props}));
+const render = (props = {}) => [OverviewShotDiet, OverviewVisuals]
+  .map(part => renderToStaticMarkup(h(part, {model: adaptSummary(raw), summary: raw, branding, ...props}))).join('');
 const text = html => html.replace(/<[^>]+>/g, '|');
 
 test('Overview shows the shot diet and the Overall comparison', () => {
@@ -93,4 +94,9 @@ test('the new spacing and sizes are design tokens', () => {
   const css = read('../components/visuals/visuals.css');
   const added = css.slice(css.indexOf('.cv-screen'));
   assert.doesNotMatch(added.replace(/\/\*[\s\S]*?\*\//g, ''), /\d+px/);
+});
+
+test('the shot diet sits directly under Head to head', () => {
+  const page = read('../app/page.tsx');
+  assert.match(page, /<HeadToHead[^\n]*?<\/div>\s*<OverviewShotDiet [^>]*\/>\s*\{model&&<ScoringRuns/);
 });

@@ -8,11 +8,14 @@ import { Radar } from './radar';
 import { secondColor, teamAccent, type Surface } from './series-color';
 import { picked, type PlayerProps } from './player';
 
-type View = keyof typeof PLAYER_VIEWS;
+export type RadarView = keyof typeof PLAYER_VIEWS;
+type View = RadarView;
 const HALVES = [['h1', 'First half'], ['h2', 'Second half']] as const;
 
-export function PlayerRadar({data, branding, playerId, surface = 'light', updating, view: firstView = 'all'}:
-  PlayerProps & {branding: TeamBranding; surface?: Surface; view?: View}) {
+export function PlayerRadar({data, branding, playerId, surface = 'light', updating, view: firstView = 'all', onView}:
+  PlayerProps & {branding: TeamBranding; surface?: Surface; view?: View;
+  /** Told of each change, so a screen can reopen the radar as the reader left it. */
+  onView?: (view: View) => void}) {
   const [choice, setView] = useState<View>(firstView);
   const [on, setOn] = useState({h1: true, h2: true});
   const player = data && picked(data, playerId);
@@ -37,7 +40,7 @@ export function PlayerRadar({data, branding, playerId, surface = 'light', updati
     : [{name: player.name, dashed: false, color: teamAccent(branding, player), values: radarValues(axes, player.scores, player)}];
   return <Card title="Player radar" updating={updating}>
     <div className="cv-switch" role="group" aria-label="Radar view">{views.map(key =>
-      <button type="button" key={key} aria-pressed={key === view} onClick={() => setView(key)}>{PLAYER_VIEWS[key].label}</button>)}</div>
+      <button type="button" key={key} aria-pressed={key === view} onClick={() => { setView(key); onView?.(key); }}>{PLAYER_VIEWS[key].label}</button>)}</div>
     {view === 'halves' && !tooFew && <div className="cv-switch" role="group" aria-label="Halves shown">{halves.map(({key, label, why}) =>
       <button type="button" key={key} disabled={Boolean(why)} aria-pressed={showing.includes(key)}
         onClick={() => setOn(toggleHalf(on, key, available) as typeof on)}>

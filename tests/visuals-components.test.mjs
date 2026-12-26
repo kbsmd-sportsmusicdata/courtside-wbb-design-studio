@@ -30,7 +30,7 @@ test('V1 shows the nine starter and bench stats for event 401915894', () => {
     ['BLK','1','0','6','1'], ['TOV','14','1','14','1'], ['FG%','35.1%','46.2%','40%','52.6%'],
     ['3P%','31.3%','42.9%','25%','55.6%'], ['FT%','65%','50%','57.1%','75%'],
   ]);
-  assert.match(html, /Compare bars within a row, not between rows\./);
+  assert.match(html, /Solid bar = the better side\. Compare bars within a row, not between rows\./);
   assert.match(html, /Team rebounds and team turnovers aren/);
 });
 
@@ -43,7 +43,7 @@ test('V1 waits for five listed starters and draws no bar without attempts', () =
   groups.IUIN.bench.ft_pct = null;
   const html = render(StartersBench, {...props, data: {...props.data, groups}});
   assert.deepEqual(rows(html).at(-1), ['FT%','65%','—','57.1%','75%']);
-  assert.equal((html.match(/class="cv-bar"/g) ?? []).length, 35);
+  assert.equal((html.match(/class="cv-bar( cv-faded)?"/g) ?? []).length, 35);
 });
 
 test('V2 matches the handoff for both games and keeps a missing value off the scale', () => {
@@ -77,8 +77,8 @@ test('V6c draws 13 selectable players, counts the rest and marks the Updating ba
 
 test('V6h writes each share with makes and attempts', () => {
   for (const [id, expected] of [
-    ['401915894', [['IU Indianapolis','Rim 50% · 11-25','Midrange 4% · 0-2','3 46% · 8-23'], ['South Dakota State','Rim 44% · 15-26','Midrange 14% · 2-8','3 42% · 9-25']]],
-    ['401918851', [['Florida Gulf Coast','Rim 37% · 9-22','Midrange 17% · 3-10','3 47% · 7-28'], ['South Carolina','Rim 43% · 24-39','Midrange 33% · 15-30','3 24% · 8-22']]],
+    ['401915894', [['IU Indianapolis','Rim 50% · 11-25','Midrange 4% · 0-2','3PT 46% · 8-23'], ['South Dakota State','Rim 44% · 15-26','Midrange 14% · 2-8','3PT 42% · 9-25']]],
+    ['401918851', [['Florida Gulf Coast','Rim 37% · 9-22','Midrange 17% · 3-10','3PT 47% · 7-28'], ['South Carolina','Rim 43% · 24-39','Midrange 33% · 15-30','3PT 24% · 8-22']]],
   ]) {
     const html = render(ShotDiet, load(id));
     assert.deepEqual(rows(html).slice(1), expected.map(([team, ...zones]) =>
@@ -123,4 +123,34 @@ test('V6c gives a circle and a diamond the same area for the same minutes', () =
   const side = shape => Number(sizes.find(match => match[1] === shape)[2]);
   const circle = Math.PI * (side('circle') / 2) ** 2, diamond = side('diamond') ** 2;
   assert.ok(Math.abs(diamond / circle - 1) < .01, `${diamond} vs ${circle}`);
+});
+
+// For each bar row of the starters block: which sides are drawn faded, away then home.
+const faded = (props, label) => {
+  const row = render(StartersBench, props).split('class="cv-mirror-row" role="group"').slice(1)
+    .find(part => part.includes(`aria-label="${label}: `));
+  return [...row.matchAll(/class="cv-bar( cv-faded)?"/g)].slice(0, 2).map(match => Boolean(match[1]));
+};
+
+test('V1 fades the weaker bar in a row, and for turnovers the weaker side is the higher one', () => {
+  const props = load('401915894');
+  const groups = structuredClone(props.data.groups);
+  Object.assign(groups.IUIN.starters, {pts: 44, reb: 23, stl: 3, tov: 10});
+  Object.assign(groups.SDST.starters, {pts: 40, reb: 24, stl: 3, tov: 12});
+  const changed = {...props, data: {...props.data, groups}};
+  assert.deepEqual(faded(changed, 'PTS'), [false, true]);
+  assert.deepEqual(faded(changed, 'REB'), [true, false]);
+  assert.deepEqual(faded(changed, 'STL'), [false, false]);
+  assert.deepEqual(faded(changed, 'TOV'), [false, true]);
+  assert.match(render(StartersBench, changed), /Solid bar = the better side/);
+});
+
+test('V1 fades nothing when a side has no value, and Points by type is unchanged', () => {
+  const props = load('401915894');
+  const groups = structuredClone(props.data.groups);
+  groups.IUIN.starters.ft_pct = null;
+  const row = render(StartersBench, {...props, data: {...props.data, groups}})
+    .split('class="cv-mirror-row" role="group"').find(part => part.includes('aria-label="FT%: '));
+  assert.equal(row.split('</div></div>')[0].includes('cv-faded'), false);
+  assert.doesNotMatch(render(PointsByType, props), /cv-faded|Solid bar/);
 });

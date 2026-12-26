@@ -1,18 +1,19 @@
 "use client";
 import { useState, type CSSProperties } from 'react';
 import { number } from '../../lib/display.mjs';
-import { RADAR, radarPoint, tooltipEntries } from '../../lib/visuals/radar.mjs';
+import { RADAR, radarFrame, radarPoint, tooltipEntries } from '../../lib/visuals/radar.mjs';
 import { ShowNumbers } from './card';
 
 export type Axis = {label: string; help?: string};
 export type Series = {name: string; color: string; dashed: boolean; values: {score: number | null; detail: string}[]};
 
-const top = (y: number) => `${100 * y / RADAR.height}%`;
 const drawn = (series: Series) => series.values.filter(value => value.score !== null).length >= 3;
 
 export function Radar({axes, series, ring, circles, label}: {axes: Axis[]; series: Series[]; ring?: boolean; circles?: boolean; label: string}) {
   const [shown, setShown] = useState<string | null>(null);
   const shapes = series.filter(drawn), count = axes.length;
+  const frame = radarFrame(count);
+  const top = (y: number) => `${100 * (y - frame.top) / frame.height}%`;
   const points = (score: number) => axes.map((_, i) => radarPoint(i, count, score)).map(({x, y}) => `${x},${y}`).join(' ');
   if (!shapes.length) return <p className="cv-empty">Not enough minutes or shots yet</p>;
   return <>
@@ -20,8 +21,8 @@ export function Radar({axes, series, ring, circles, label}: {axes: Axis[]; serie
       <span key={index} style={{'--cv-series': item.color} as CSSProperties}>
         <i className={`cv-line${item.dashed ? ' cv-dashed' : ''}`}/>{item.name}</span>)}</div>}
     {series.filter(item => !drawn(item)).map((item, index) => <p key={index} className="cv-muted">Not enough minutes or shots yet for {item.name}</p>)}
-    <div className="cv-radar">
-      <svg viewBox={`0 0 ${RADAR.width} ${RADAR.height}`} role="img" aria-label={label}>
+    <div className="cv-radar" style={{aspectRatio: `${RADAR.width} / ${frame.height}`}}>
+      <svg viewBox={`0 ${frame.top} ${RADAR.width} ${frame.height}`} role="img" aria-label={label}>
         {[25, 50, 75, 100].map(level => circles
           ? <circle key={level} className="cv-grid-round" cx={RADAR.cx} cy={RADAR.cy} r={RADAR.radius * level / 100}/>
           : <polygon key={level} className="cv-grid" points={points(level)}/>)}

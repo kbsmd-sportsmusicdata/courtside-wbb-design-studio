@@ -33,8 +33,8 @@ const dots = html => (html.match(/class="cv-dot[ "]/g) ?? []).length;
 
 test('radar points run from the center at 0 to the edge at 100, starting at the top', () => {
   assert.deepEqual(radarPoint(0, 4, 0), {x: 50, y: 48});
-  assert.deepEqual(radarPoint(0, 4, 100), {x: 50, y: 20});
-  assert.deepEqual(radarPoint(1, 4, 50), {x: 64, y: 48});
+  assert.deepEqual(radarPoint(0, 4, 100), {x: 50, y: 15});
+  assert.deepEqual(radarPoint(1, 4, 50), {x: 66.5, y: 48});
 });
 
 test('the compare chart opens on each team\'s top game score', () => {
@@ -61,10 +61,9 @@ test('compare, Overall view: the handoff numbers for Hailey Smith and Shindelar'
   assert.equal((html.match(/cv-dot cv-hollow/g) ?? []).length, 6);
 });
 
-test('the one-player chart: All-round, Basics and both halves', () => {
+test('the one-player chart: All-round and both halves, with no Basics', () => {
   assert.deepEqual(scores(single('Brooklyn Meyer')), ['81', '53', '97', '90', '97']);
   assert.match(single('Brooklyn Meyer'), /cv-grid-round/);
-  assert.deepEqual(scores(single('Audrey Shindelar', {view: 'basics'})), ['83', '97', '63']);
   for (const [name, first, second] of [
     ['Hailey Smith', ['87', '62', '40', '87', '0'], ['87', '46', '100', '100', '80']],
     ['Brooklyn Meyer', ['87', '100', '40', '53', '100'], ['53', '62', '33', '53', '80']],
@@ -186,4 +185,17 @@ test('a tooltip covers every dot under it, across stats too', () => {
 test('each half carries its shooting percentage from the derived layer', () => {
   const half = final.players.find(player => player.name === 'Brooklyn Meyer').halves.h1;
   assert.equal(half.ts_pct, half.pts / (2 * (half.fga + 0.44 * half.fta)));
+});
+
+test('the one-player chart offers All-round and Halves only', () => {
+  const html = single('Audrey Shindelar');
+  assert.match(html, />All-round</);
+  assert.doesNotMatch(html, />Basics</);
+});
+
+test('a radar is cut to its names, so a five-sided one leaves no empty band', () => {
+  const box = html => html.match(/viewBox="0 ([-\d.]+) 100 ([\d.]+)"/).slice(1).map(Number);
+  const [top, height] = box(single('Audrey Shindelar'));
+  assert.ok(height < 92, `${top} ${height}`);
+  assert.ok(height < box(compare({}))[1]);
 });

@@ -10,6 +10,8 @@ export function teamStyle(branding: TeamBranding, teamId: string): CSSProperties
   return {
     '--cv-fill': brand?.color ?? NEUTRAL_TEAM_ACCENT,
     '--cv-accent': brand?.accent ?? NEUTRAL_TEAM_ACCENT,
+    // At least 3:1 against the card: white in light mode, the panel in Booth.
+    '--cv-mark': brand?.mark ?? NEUTRAL_TEAM_ACCENT,
   } as CSSProperties;
 }
 

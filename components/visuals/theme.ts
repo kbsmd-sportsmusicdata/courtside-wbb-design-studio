@@ -9,4 +9,5 @@ const set = (theme: 'light' | 'booth') => Object.entries(NAMES)
 
 export const visualColors = Object.fromEntries([...set('light'), ...set('booth'), ['--cv-white', tokens.color.light.surface.value],
   ...Object.entries(tokens.space).map(([key, value]) => [`--cv-space-${key}`, value]),
+  ['--cv-radar-max', tokens.layout['radar-max-width']], ['--cv-radar-paired-max', tokens.layout['radar-paired-max-width']],
   ['--cv-type-small', tokens.type.style['numeric-small'].size]]) as CSSProperties;

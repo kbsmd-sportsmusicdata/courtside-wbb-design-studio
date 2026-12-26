@@ -74,7 +74,7 @@ test('the radars reopen where the reader left them', () => {
 
 test('the page follows the reviewed order', () => {
   const page = read('../app/page.tsx');
-  const order = ['<Spotlight model={boxModel} playerId={playerId} onSelect={setPlayerId} boxUpdating={boxUpdating} header=',
+  const order = ['<Spotlight model={boxModel} playerId={playerId} onSelect={setPlayerId} boxUpdating={boxUpdating||summaryLate} header=',
     '<PlayersVisuals', 'aria-label="Player views"', '<PlayerBoxScore', '<PlayersBench'].map(part => page.indexOf(part));
   assert.ok(order.every(at => at > 0), String(order));
   assert.deepEqual(order, [...order].sort((a, b) => a - b));

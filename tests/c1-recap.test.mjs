@@ -59,10 +59,12 @@ test('a live capture keeps its stats; Final refresh corrects historical line sco
  const teams=late.teams.map(t=>({...t,ppg:t.lines[0]+t.lines[1],to:7,fgm:12,fga:25,poss_est:31}));
  const plays=late.plays.filter(p=>p.period.number<=2);
  // The halftime box: each player's points by then, so they add up to the halftime score.
- const scored=rebuildRecapBox(teams.map(t=>({...t,lines:t.lines.slice(0,2)})),late.boxScorePlayers,plays,2).players;
+ const box=rebuildRecapBox(teams.map(t=>({...t,lines:t.lines.slice(0,2)})),late.boxScorePlayers,plays,2);
+ const scored=box.players;
  const atHalf=players=>players.map(p=>({...p,ppg:p.ppg==null?null:scored.find(s=>s.id===p.id)?.ppg??0}));
  const halftime={
-  ...late, status:{state:'in',period:2,clock:'0:00',detail:'Halftime'}, plays, teams,
+  ...late, status:{state:'in',period:2,clock:'0:00',detail:'Halftime'}, plays,
+  teams:teams.map((t,i)=>({...t,fgm:box.teams[i].fgm,tpm:box.teams[i].tpm,ftm:box.teams[i].ftm})),
   players:atHalf(late.players), boxScorePlayers:atHalf(late.boxScorePlayers),
  };
  const captured=periodRecaps(halftime,false);

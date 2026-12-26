@@ -19,9 +19,13 @@ const late = {...model, status: {state: 'in', period: 4, clock: '6:22', detail: 
 const halfTeams = model.teams.map(team => ({...team, ppg: team.lines[0] + team.lines[1], lines: team.lines.slice(0, 2)}));
 const halfPlays = model.plays.filter(play => play.period.number <= 2);
 // The player box as it stood at halftime: each player's points then, so they add up to the score.
-const halfPoints = new Map(rebuildRecapBox(halfTeams, model.boxScorePlayers, halfPlays, 2).players.map(player => [player.id, player.ppg]));
+const halfBox = rebuildRecapBox(halfTeams, model.boxScorePlayers, halfPlays, 2);
+const halfPoints = new Map(halfBox.players.map(player => [player.id, player.ppg]));
+// The team block as it stood then too: shooting that adds up to the score.
+const shooting = box => box.teams.map(({fgm, fga, tpm, tpa, ftm, fta}) => ({fgm, fga, tpm, tpa, ftm, fta}));
+const halfShooting = shooting(halfBox);
 const atHalf = players => players.map(player => ({...player, ppg: player.ppg == null ? null : halfPoints.get(player.id) ?? 0}));
-const halftime = {...model, status: {state: 'in', period: 2, clock: '0:00', detail: 'Halftime'}, plays: halfPlays, teams: halfTeams,
+const halftime = {...model, status: {state: 'in', period: 2, clock: '0:00', detail: 'Halftime'}, plays: halfPlays, teams: halfTeams.map((team, side) => ({...team, ...halfShooting[side]})),
   players: atHalf(model.players), boxScorePlayers: atHalf(model.boxScorePlayers)};
 const sum = (snapshot, team) => ['starters', 'bench'].reduce((total, group) => total + snapshot.visuals.groups[team][group].pts, 0);
 const show = snapshots => renderToStaticMarkup(h(PostGameRecap, {recaps: snapshots, branding, context: new Map(), date: model.date, record() {},
@@ -144,12 +148,78 @@ const short = players => {
 };
 const shortHalf = {...halftime, players: short(halftime.players), boxScorePlayers: short(halftime.boxScorePlayers)};
 
+const q2 = (game, saved = {}) => periodRecaps(game, false, saved, null, raw)[key('Q2')];
+const assertWaiting = snapshot => {
+  assert.equal(snapshot.pending, true);
+  assert.equal(snapshot.stats_source, undefined);
+  assert.equal(snapshot.box, false);
+  assert.deepEqual(snapshot.teams.map(team => team.ppg), halftime.teams.map(team => team.ppg));
+};
+
 test('a quarter is not saved as live until the player box agrees with the score', () => {
   const waiting = periodRecaps(shortHalf, false, {}, null, raw);
-  assert.equal(waiting[key('Q2')].stats_source, 'rebuilt');
-  assert.deepEqual([sum(waiting[key('Q2')], 'IUIN'), sum(waiting[key('Q2')], 'SDST')], waiting[key('Q2')].teams.map(team => team.ppg));
+  assertWaiting(waiting[key('Q2')]);
   // The box catches up during the break.
-  assert.equal(periodRecaps(halftime, false, waiting, null, raw)[key('Q2')].stats_source, 'live');
+  assert.equal(q2(halftime, waiting).stats_source, 'live');
+});
+
+test('nor until the team shooting adds up to the score', () => {
+  const behind = {...halftime, teams: halftime.teams.map((team, side) => side ? team : {...team, fgm: team.fgm - 1})};
+  assertWaiting(q2(behind));
+  assert.equal(q2(halftime, {[key('Q2')]: q2(behind)}).stats_source, 'live');
+});
+
+test('nor while anyone who played has no point total', () => {
+  const blank = players => players.map(player => player.participation !== 'dnp' && player.ppg === 0 ? {...player, ppg: null} : player);
+  assert.ok(halftime.boxScorePlayers.some(player => player.participation !== 'dnp' && player.ppg === 0));
+  assertWaiting(q2({...halftime, players: blank(halftime.players), boxScorePlayers: blank(halftime.boxScorePlayers)}));
+});
+
+test('a waiting break shows Updating, not missed stats, even when the plays trail too', () => {
+  const [basket] = halfPlays.filter(item => item.period.number === 2 && item.scoringPlay);
+  const waiting = periodRecaps({...shortHalf, plays: halfPlays.filter(item => item.id !== basket.id)}, false, {}, null, raw);
+  assertWaiting(waiting[key('Q2')]);
+  const html = show({[key('Q2')]: waiting[key('Q2')]});
+  assert.match(html, /role="status">Updating/);
+  assert.doesNotMatch(html, /Stats not captured|Rebuilt|Score only/);
+  assert.deepEqual(sections(html), []);
+  // A quarter already saved at this break is kept while the box trails again.
+  const live = periodRecaps(halftime, false, {}, null, raw);
+  assert.equal(q2(shortHalf, live), live[key('Q2')]);
+});
+
+test('nothing stays waiting once the game is over', () => {
+  const short4 = players => short(players);
+  const over = {...model, status: {state: 'post', period: 4, clock: '0:00', detail: 'Final'}, players: short4(model.players), boxScorePlayers: short4(model.boxScorePlayers)};
+  for (const snapshot of Object.values(periodRecaps(over, false, {}, null, raw))) assert.ok(!snapshot.pending && snapshot.stats_source);
+  const ending = {...over, status: {state: 'in', period: 4, clock: '0:00', detail: 'End of 4th'}};
+  const waiting = periodRecaps(ending, false, {}, null, raw);
+  assert.equal(waiting[key('Q4')].pending, true);
+  const done = periodRecaps(over, false, waiting, null, raw)[key('Q4')];
+  assert.ok(!done.pending && done.stats_source === 'rebuilt');
+});
+
+test('overtime: Q4 and OT1 are each saved at their own break', () => {
+  // The same game with the last five minutes counted as an overtime.
+  const overtime = play => play.period.number === 4 && Number(play.clock.displayValue.split(':')[0]) < 5;
+  const plays = model.plays.map(play => overtime(play) ? {...play, period: {...play.period, number: 5}} : play);
+  const points = (team, number) => plays.filter(play => play.scoringPlay && play.period.number === number && String(play.team?.id) === team.team_id)
+    .reduce((total, play) => total + play.scoreValue, 0);
+  const lines = model.teams.map(team => [...team.lines.slice(0, 3), points(team, 4), points(team, 5)]);
+  const at = (number, detail) => {
+    const sofar = plays.filter(play => play.period.number <= number);
+    const teams = model.teams.map((team, side) => ({...team, lines: lines[side].slice(0, number), ppg: lines[side].slice(0, number).reduce((a, b) => a + b)}));
+    const box = rebuildRecapBox(teams, model.boxScorePlayers, sofar, number);
+    const scored = new Map(box.players.map(player => [player.id, player.ppg]));
+    const boxed = players => players.map(player => ({...player, ppg: player.ppg == null ? null : scored.get(player.id) ?? 0}));
+    return {...model, status: {state: 'in', period: number, clock: '0:00', detail}, plays: sofar, teams: teams.map((team, side) => ({...team, ...shooting(box)[side]})),
+      players: boxed(model.players), boxScorePlayers: boxed(model.boxScorePlayers)};
+  };
+  const fourth = periodRecaps(at(4, 'End of 4th'), false, {}, null, raw);
+  assert.equal(fourth[key('Q4')].stats_source, 'live');
+  const extra = periodRecaps(at(5, 'End of OT'), false, fourth, null, raw);
+  assert.equal(extra[key('Q4')], fourth[key('Q4')]);
+  assert.equal(extra[key('OT1')].stats_source, 'live');
 });
 
 test('a box that never agreed is handled as a missed quarter end', () => {

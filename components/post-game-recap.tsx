@@ -69,6 +69,7 @@ export function PostGameRecap({recaps,branding,context,overview,allPlays,select,
  {r.minutesAsOf&&<span>Minutes as of {r.minutesAsOf}</span>}
  {!final&&<button onClick={overview}>Live overview</button>}
  </header>
+ {r.pending&&<p className="warning" role="status">Updating: waiting for the box score to catch up with the score.</p>}
  {r.stats_source==='score_only'&&<p className="warning" role="status">{unavailable}</p>}
  <section className="recap-score panel" aria-label="Recap score">{teams.map((t:any,i:number)=>{const ctx=context.get(t.team_id);return <div className={'recap-side side-'+i} key={t.team_id} style={{borderColor:color(i)}}><small>{[i?'Home':'Away',ctx?.conference,ctx?.overall].filter(Boolean).join(' · ')}</small><h2>{ctx?.rank?'#'+ctx.rank+' ':''}{t.shortName}</h2><strong>{number(t.ppg)}</strong></div>})}
  <div className="recap-splits"><b>{label}</b><div className="table-scroll"><table aria-label="Recap quarter scores"><thead><tr><th>Team</th>{periods.map(i=><th key={i}>{periodName(i+1)}</th>)}</tr></thead><tbody>{teams.map((t:any)=><tr key={t.team_id}><th>{t.team}</th>{periods.map(i=><td key={i}>{number(t.lines[i])}</td>)}</tr>)}</tbody></table></div></div></section>

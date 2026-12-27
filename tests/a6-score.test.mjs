@@ -101,13 +101,13 @@ test('pregame zero with blank quarter cells produces no mismatch notice', async 
   assert.match(points, /scope="row">Points<\/th><td[^>]*>0/);
 });
 
-test('an inconsistent response holds the entire previous score and clock', async () => {
+test('the current score and clock show at once, with Updating while the quarters do not add up', async () => {
   const {poll, latest} = harness();
   await poll(46, 46);
   await poll(49, 49, {boardCells:[20, 20, 6], boardStatus:status(3,'6:30')});
-  assertScore(latest(), 46, 6);
-  assert.equal(latest().score.status.clock, '7:33');
-  assert.equal(latest().score.fetchedAt, 30000);
+  assertScore(latest(), 49, 6);
+  assert.equal(latest().score.status.clock, '6:30');
+  assert.equal(latest().score.fetchedAt, 60000);
   assert.match(render(latest()).header, /Updating/);
 });
 
@@ -117,15 +117,28 @@ test('after two more inconsistent polls backfill the current quarter and keep Up
   const mismatch = {boardCells:[20, 20, 6], boardStatus:status(3,'6:30')};
   await poll(49, 49, mismatch);
   await poll(49, 49, mismatch);
-  assertScore(latest(), 46, 6);
+  assertScore(latest(), 49, 6);
   await poll(49, 49, mismatch);
   assertScore(latest(), 49, 9);
-  assert.equal(latest().score.status.clock, '6:30');
-  assert.equal(latest().score.fetchedAt, 120000);
   assert.match(render(latest()).header, /Updating/);
   await poll(49, 49);
   assertScore(latest(), 49, 9);
   assert.doesNotMatch(render(latest()).header, /Updating/);
+});
+
+test('a first response that does not add up still shows its score', async () => {
+  const {poll, latest} = harness();
+  await poll(49, 49, {boardCells:[20, 20, 6]});
+  assertScore(latest(), 49, 6);
+  assert.match(render(latest()).header, /Updating/);
+});
+
+test('a response with no score keeps the last one: missing is not zero', async () => {
+  const {poll, latest} = harness();
+  await poll(46, 46);
+  await poll('', '', {boardCells:[20, 20], summaryCells:[20, 20]});
+  assert.deepEqual(latest().score.teams.map(team => team.pts), [42, 46]);
+  assert.match(render(latest()).header, /Updating/);
 });
 
 test('summary fallback supplies its own total, quarter cells, clock and timestamp', async () => {

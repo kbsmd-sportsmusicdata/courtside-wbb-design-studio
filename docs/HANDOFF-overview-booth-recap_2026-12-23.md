@@ -258,6 +258,8 @@ Values for event 401915894, worked out from ESPN's final box:
 
 ## Part D: Shared rules
 
+> **Note, added 2026-12-27:** where this handoff and `AGENTS.md` disagree, follow `AGENTS.md`. Two places do. In D1, a new score now shows at once, even when it doesn't equal the sum of its quarter cells; the Updating badge stays on until it does. In D6, don't use the `team_colors_sdv` lookup; go to the neutral color.
+
 ### D1. One source for the score [Waiting]
 
 - The header score, the quarter cells and the clock always come from the same response, saved together with one `fetched_at`: the scoreboard when it answers, otherwise the summary's header.

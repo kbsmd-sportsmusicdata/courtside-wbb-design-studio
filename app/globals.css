@@ -392,10 +392,24 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 @media(max-width:760px){
   .overview-pair{grid-template-columns:minmax(0,1fr)}
   .tab-long{display:none}.tab-short{display:inline}
-  .studio .tabs{flex-wrap:nowrap;gap:var(--cv-space-1)}.studio .tabs button{flex:1 1 0;min-width:0;padding-inline:var(--cv-space-1);font-size:var(--cv-type-small)}
+  .studio .tabs{flex-wrap:nowrap;gap:var(--cv-space-1)}.studio .tabs button{flex:1 1 auto;min-width:0;padding-inline:var(--cv-space-1);font-size:var(--cv-type-small)}
   .studio .toolbar .toolbar-more{display:inline-flex;align-items:center;justify-content:center;min-width:var(--cv-space-12);min-height:var(--cv-space-12);margin-left:auto}
   .studio .toolbar-actions{display:none}.studio .toolbar-actions.open{display:flex}
 }
 .studio .h2h thead th.h2h-stat{text-align:center}
 .overview-pair>*,.overview-pair .cv-screen>*{margin:0}
 @media(max-width:760px){.studio .h2h .h2h-value{width:16%;padding-inline:var(--cv-space-1)}.studio .h2h .h2h-track,.studio .h2h thead th[aria-label]{width:17%;padding-inline:var(--cv-space-1)}}
+/* Phones: a narrow tracker keeps its labels under the plot, and each team's name sits beside its logo. */
+.lead-key{display:flex;flex-wrap:wrap;gap:var(--cv-space-1) var(--cv-space-4);list-style:none;margin:0;padding:0;font-size:var(--cv-type-small);font-weight:700}
+.lead-key i{display:inline-block;width:var(--cv-space-2);height:var(--cv-space-2);margin-right:var(--cv-space-1);border-radius:var(--cv-radius-bar)}
+@media(max-width:760px){
+  .studio .score-panel:has(.hero-side) .hero-side{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"team team" "label score";align-content:start;align-items:end;gap:var(--cv-space-1) var(--cv-space-2);padding:var(--cv-space-2) var(--cv-space-3)}
+  .studio .score-panel:has(.hero-side) .hero-side.home{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"team team" "score label"}
+  .studio .hero-side .score-team{flex-direction:row;flex-wrap:nowrap;gap:var(--cv-space-2);text-align:left}
+  .studio .hero-side .score-team.right{flex-direction:row-reverse;text-align:right}
+  .studio .hero-side .score-team-details{justify-content:flex-start}
+  .studio .hero-side .score-team.right .score-team-details{justify-content:flex-end}
+  .hero-side>small{grid-area:label}.hero-side .score-team{grid-area:team}.hero-side .score-value{grid-area:score;justify-self:end}
+  .hero-side.home .score-value{justify-self:start}.hero-side.home>small{justify-self:end}
+  .studio .hero-center{padding:var(--cv-space-1) var(--cv-space-2)}.studio .hero-quarters td,.studio .hero-quarters th{padding-block:0}
+}

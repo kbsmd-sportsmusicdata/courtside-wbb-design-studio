@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import type { CSSProperties } from 'react';
 import { periodEnd, periodName } from '../lib/game-flow.mjs';
 import { marginStats } from '../lib/margin.mjs';
-import { trackerPlot, trackerTiles } from '../lib/tracker-view.mjs';
+import { trackerKey, trackerPlot, trackerTiles } from '../lib/tracker-view.mjs';
 import { readableText } from '../lib/team-colors.mjs';
 import tokens from '../design/tokens.json';
 
@@ -62,7 +62,8 @@ export function LeadTracker({series, teams, colors, updating, surface = 'light',
     // Under its dot, unless that would set it across the zero line: then just past the line, on the empty side.
     let closestText = closestY + 18;
     if (closest && closestText - 10 <= y(0) && closestText + 3 >= y(0)) closestText = closest.margin < 0 ? y(0) - 6 : y(0) + 14;
-    chart = <div className="lead-plot" ref={plot}>
+    const key = trackerKey(stats, teams, low);
+    chart = <><div className="lead-plot" ref={plot}>
       <svg width={width} height={height} role="img"
         aria-label={`Score margin by game clock. ${largest ? `${name(stats.largest!.team_id)} led by as many as ${stats.largest!.margin}.` : 'The score stayed level.'} ${endLabel}.`}>
         <defs>
@@ -73,7 +74,7 @@ export function LeadTracker({series, teams, colors, updating, surface = 'light',
           <text x={PAD.left - 5} y={y(value) + 4} textAnchor="end">{value ? `+${Math.abs(value)}` : '0'}</text></g>)}
         {stats.runs.map((run, i) => <g key={run.from.t}>
           <rect x={x(run.from.t)} y={PAD.top} width={Math.max(2, x(run.to.t) - x(run.from.t))} height={inner.height} fill={colors[run.team_id]} opacity=".18"/>
-          <text className="lead-strong" x={(x(run.from.t) + x(run.to.t)) / 2} y={PAD.top + inner.height - 8 - (i % 2) * 16} textAnchor="middle" style={{fill: readableText(colors[run.team_id], surface)}}>{name(run.team_id)} {run.points}–0</text></g>)}
+          {!narrow && <text className="lead-strong" x={(x(run.from.t) + x(run.to.t)) / 2} y={PAD.top + inner.height - 8 - (i % 2) * 16} textAnchor="middle" style={{fill: readableText(colors[run.team_id], surface)}}>{key.runs[i].label}</text>}</g>)}
         {Array.from({length: series.periods}, (_, i) => {
           const from = i ? periodEnd(i) : 0, to = periodEnd(i + 1);
           return <g key={i}><line className="lead-grid" x1={x(to)} x2={x(to)} y1={PAD.top} y2={PAD.top + inner.height}/>
@@ -86,8 +87,8 @@ export function LeadTracker({series, teams, colors, updating, surface = 'light',
             <path d={area} fill={colors[team.team_id]} opacity=".35"/>
             <path d={line} fill="none" stroke={colors[team.team_id]} strokeWidth="2.5"/></g>;
         })}
-        <text className="lead-strong" x={PAD.left + 6} y={PAD.top + 14} style={{fill: readableText(colors[home.team_id], surface)}}>{home.team} lead ↑</text>
-        <text className="lead-strong" x={PAD.left + 6} y={PAD.top + inner.height - 40} style={{fill: readableText(colors[away.team_id], surface)}}>{away.team} lead ↓{low ? '' : ' (never happened)'}</text>
+        {!narrow && <text className="lead-strong" x={PAD.left + 6} y={PAD.top + 14} style={{fill: readableText(colors[home.team_id], surface)}}>{key.above}</text>}
+        {!narrow && <text className="lead-strong" x={PAD.left + 6} y={PAD.top + inner.height - 40} style={{fill: readableText(colors[away.team_id], surface)}}>{key.below}</text>}
         {largest && <><circle className="lead-dot" fill={tokens.color.light.accent.value} cx={x(largest.t)} cy={largestY} r="4.5"/>
           <text className="lead-callout" {...callout(largest.t, largestText)} y={largestY + (largest.margin > 0 ? -8 : 18)}>{largestText}</text></>}
         {closest && <><circle className="lead-dot" fill={tokens.color.light.accent.value} cx={x(closest.t)} cy={closestY} r="4.5"/>
@@ -95,7 +96,12 @@ export function LeadTracker({series, teams, colors, updating, surface = 'light',
         <circle className="lead-dot" fill={tokens.color.light.accent.value} cx={x(series.through)} cy={y(view.endMargin)} r="4.5"/>
         <text className="lead-callout" x={width - PAD.right} y="14" textAnchor="end">{endLabel}</text>
       </svg>
-    </div>;
+    </div>
+    {narrow && <ul className="lead-key">
+      <li style={{color: readableText(colors[home.team_id], surface)}}>{key.above}</li>
+      <li style={{color: readableText(colors[away.team_id], surface)}}>{key.below}</li>
+      {key.runs.map((run, i) => <li key={i}><i aria-hidden="true" style={{background: colors[run.team_id]}}/>{run.label} run, {run.period}</li>)}
+    </ul>}</>;
   }
 
   return <section className="lead-tracker" aria-label="Lead tracker"

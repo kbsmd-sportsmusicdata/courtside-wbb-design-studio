@@ -462,3 +462,5 @@ Follow this file on these. If you find another conflict, stop and ask.
 - Second chance points have no official ESPN number to compare with. The rule matched SportsDataverse's own count exactly in 86% of this season's D-I games, and within 2 points in 97%.
 - Lineups: every substitution lined up in 97% of this season's D-I games. The rest hide net rating and On/Off.
 - Overtime games and games in progress. Both test games are finished, in regulation.
+
+> **Note, added 2026-12-30:** the owner approved a slimmer Overview that replaces the stage 2 placement above. Order: score, tabs, Head to head (paired bars, nine rows), lead tracker with a line of facts, then shot diet beside On-air lines. The two-player radar (V8), Scoring runs and Full team comparison left Overview. Fetch times, the Final note and the session log download are in Feed status.

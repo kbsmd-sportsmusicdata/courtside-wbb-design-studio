@@ -10,9 +10,9 @@ import { TeamMark, type TeamBranding } from './team-branding';
 
 type Props = {model:any; branding:TeamBranding; select:(id:string)=>void};
 const metrics = [
- ['Points','pts'],['Effective FG%','efg_pct'],['True shooting','ts_pct'],['Rebounds','reb'],
- ['Offensive rebounds','oreb'],['Assists','ast'],['Turnovers','to'],['Turnover rate','tov_pct'],
- ['Steals','stl'],['Blocks','blk'],['Bench points','bench_points'],['Est. possessions','poss_est']
+ ['Effective FG%','efg_pct'],['True shooting','ts_pct'],['Rebounds','reb'],
+ ['Offensive rebounds','oreb'],['Assists','ast'],['Turnovers (fewer is better)','to'],
+ ['Steals','stl'],['Blocks','blk'],['Bench points','bench_points']
 ];
 export function Leaders({model,branding,select,side}:{side:number}&Props) {
  const team=model.teams[side];
@@ -24,11 +24,14 @@ export function HeadToHead({model,score,boxUpdating,branding}:{model:any;score:a
  const [a,b]=(score?.teams??[]).map((team:any)=>({...model?.teams.find((box:any)=>box.team_id===team.team_id),...team}));
  if(!a||!b)return null;
  const ready=score.status.period>=2 || [a,b].some((t:any)=>t.poss_est>=15);
- return <section className="panel h2h"><h2>Head to head</h2>{boxUpdating&&<span className="warning" role="status">Updating</span>}<table><thead><tr><th>{a.team}</th><th>Stat</th><th>{b.team}</th></tr></thead><tbody>{metrics.map(([label,k])=>{
+ return <section className="panel h2h"><h2>Head to head</h2>{boxUpdating&&<span className="warning" role="status">Updating</span>}<table><thead><tr><th className="h2h-value">{a.team}</th><th aria-label={a.team+' bar'}/><th className="h2h-stat">Stat</th><th aria-label={b.team+' bar'}/><th className="h2h-value">{b.team}</th></tr></thead><tbody>{metrics.map(([label,k])=>{
  const ratio=k.endsWith('_pct'), diff=(a[k]-b[k])*(ratio?100:1);
- const edge=ready && a[k]!=null && b[k]!=null && k!=='poss_est' && Math.abs(diff)>=(ratio?3:2) ? (diff*(k==='to'||k==='tov_pct'?-1:1)>0?a:b):null;
- function cell(t:any){return <td className={edge===t?'edge':''} style={edge===t?{backgroundColor:branding.get(t.team_id)?.color,color:branding.get(t.team_id)?.ink,borderBottomColor:branding.get(t.team_id)?.accent}:undefined}>{ratio?percent(t[k]):number(t[k])}</td>}
- return <tr key={k}>{cell(a)}<th scope="row">{label}</th>{cell(b)}</tr>;
+ const edge=ready && a[k]!=null && b[k]!=null && Math.abs(diff)>=(ratio?3:2) ? (diff*(k==='to'?-1:1)>0?a:b):null;
+ // Bars are scaled within their own row. A missing figure has no bar.
+ const most=Math.max(a[k]??0,b[k]??0);
+ const value=(t:any)=><td className={'h2h-value'+(edge===t?' edge':'')}>{ratio?percent(t[k]):number(t[k])}</td>;
+ const bar=(t:any)=><td className="h2h-track">{t[k]!=null&&<span className={'h2h-bar'+(edge&&edge!==t?' trails':'')} aria-hidden="true" style={{width:(most>0?t[k]/most*100:0)+'%',background:branding.get(t.team_id)?.color}}/>}</td>;
+ return <tr key={k}>{value(a)}{bar(a)}<th scope="row">{label}</th>{bar(b)}{value(b)}</tr>;
  })}</tbody></table></section>;
 }
 export function PlayerExplorer({model,branding,select,view,summary,updating,selectedId}:{view:string;summary?:unknown;updating?:boolean;selectedId?:string}&Props) {

@@ -83,7 +83,9 @@ for (const [board, summary] of [[46, 49], [49, 46]]) {
     assert.doesNotMatch(points, /scope="row">Turnovers<\/th><td>—<\/td><td[^>]*>12<\/td>/);
     const overview = render(state, false);
     assert.match(overview.header, /aria-label="Quarter scores"/);
-    assert.match(overview.points, new RegExp('scope="row">Points</th><td[^>]*>'+board+'</td>'));
+    // Overview's Head to head no longer repeats the score; the scorebug above it carries the scoreboard total.
+    assert.match(overview.header, new RegExp('class="score-value">'+board+'<'));
+    assert.doesNotMatch(overview.points, /scope="row">Points</);
     await poll(board, board, {turnovers: 12});
     assert.doesNotMatch(render(latest()).points, /Updating/);
     assert.match(render(latest()).points, /scope="row">Turnovers<\/th><td>—<\/td><td[^>]*>12<\/td>/);

@@ -15,8 +15,8 @@ type Series = {periods: number; through: number; points: (Moment & {away: number
 
 const PAD = {left: 34, right: 10, top: 26, bottom: 22};
 
-export function LeadTracker({series, teams, colors, updating, surface = 'light', heading = true, action, tiles = ['largest', 'closest', 'changes', 'drought']}: {
-  series: Series; teams: Team[]; colors: Record<string, string>; updating?: boolean; tiles?: Tile[];
+export function LeadTracker({series, teams, colors, updating, surface = 'light', heading = true, action, tiles = ['largest', 'closest', 'changes', 'drought'], facts = [], compact = false}: {
+  series: Series; teams: Team[]; colors: Record<string, string>; updating?: boolean; tiles?: Tile[]; facts?: string[]; compact?: boolean;
   surface?: 'light' | 'dark'; heading?: boolean; action?: ReactNode;
 }) {
   const [width, setWidth] = useState(720);
@@ -39,7 +39,7 @@ export function LeadTracker({series, teams, colors, updating, surface = 'light',
   let chart = null;
   if (series && stats) {
     const narrow = width < 480;
-    const height = narrow ? 240 : 280;
+    const height = compact ? (narrow ? 220 : 190) : narrow ? 240 : 280;
     const inner = {width: Math.max(1, width - PAD.left - PAD.right), height: height - PAD.top - PAD.bottom};
     // Each side keeps room for its label, even when that team never led.
     // A narrow plot needs a taller empty side, so its label clears the callouts near zero.
@@ -104,5 +104,6 @@ export function LeadTracker({series, teams, colors, updating, surface = 'light',
     {chart}
     {shownTiles.length > 0 && <ul className="lead-tiles">{shownTiles.map(tile =>
       <li key={tile}><strong>{values[tile]![0]}</strong><span>{values[tile]![1]}</span></li>)}</ul>}
+    {facts.length > 0 && <ul className="lead-facts">{facts.map(fact => <li key={fact}>{fact}</li>)}</ul>}
   </section>;
 }

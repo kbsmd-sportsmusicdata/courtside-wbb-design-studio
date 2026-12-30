@@ -96,11 +96,9 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 .studio .score-panel{background:#fff;border-color:#d2ccc4;border-top:4px solid #b8956a;padding:24px 4%;border-radius:8px}.studio .score-value{font-weight:850;letter-spacing:-.045em}.studio .tabs,.subviews{display:flex;gap:6px;flex-wrap:wrap}.studio .tabs{border-bottom:2px solid #c5cdd1}.studio .tabs .active,.subviews [aria-pressed=true]{color:#fff;background:#1b3a52}
 .studio .panel{background:#fff;border:1px solid #d6d6ce;border-radius:8px;box-shadow:0 2px 8px #1b3a520c;padding:18px;min-width:0}.studio h2{font-size:18px;font-weight:800}
 .studio .mirror{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);gap:16px;margin-bottom:16px}.leaders h2{margin-top:10px}.leaders button{display:grid;grid-template-columns:1fr auto;text-align:left;align-items:center;width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0}.leaders b{font-size:26px}.leaders small,.studio td small,.studio th small{display:block;color:var(--muted);font-weight:500}.leaders small{grid-column:1/-1}.h2h table{width:100%;table-layout:fixed}
-.h2h tr>:is(th,td){width:33.333%}
-.h2h tr>:first-child{text-align:right}
-.h2h tr>:nth-child(2){text-align:center;white-space:normal;overflow-wrap:anywhere}
-.h2h tr>:last-child{text-align:left}
-.h2h tbody th{font-weight:500}.h2h .edge{background:#e6edef;font-weight:800;border-bottom:3px solid}
+.h2h .h2h-value{width:13%}.h2h td.h2h-value:first-child{text-align:left}.h2h td.h2h-value:last-child{text-align:right}.h2h thead th:last-child{text-align:right}.h2h thead th:first-child{text-align:left}
+.h2h .h2h-track,.h2h thead th[aria-label]{width:19%}.h2h .h2h-track:nth-child(2){text-align:right}.h2h .h2h-bar{display:inline-block;height:10px;border-radius:2px;vertical-align:middle}.h2h .h2h-bar.trails{opacity:.35}
+.h2h tbody th{text-align:center;white-space:normal;font-weight:600}.h2h .edge{font-weight:800}
 .subviews{margin:10px 0 16px}.studio .content>.panel{margin-bottom:16px}.studio svg[role=group]{width:100%;max-height:420px}.studio svg[role=group] text{font:12px Inter,system-ui,sans-serif;fill:#344e5b}.studio svg g[role=button]{cursor:pointer}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;margin-top:16px}.flow>div{background:var(--soft);padding:14px;border-radius:5px}.flow strong,.flow span{display:block}.flow strong{font-size:24px}
 /* The Booth palette is supplied by design/tokens.json. */
@@ -377,3 +375,27 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
 .export-panel button{color:var(--panel-ink);background:var(--panel-bg)}
 /* The score hero is dark, so its button can't use the page's white one. */
 .hero-tracker .export>button{background:transparent;color:var(--ink);border-color:var(--line)}
+
+/* Overview: score, tabs, Head to head, then the tracker. */
+.overview-tracker{border-radius:8px;margin-bottom:16px}
+.lead-facts{display:flex;flex-wrap:wrap;gap:6px 24px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted)}
+.overview-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:16px}
+.overview-pair>:only-child{grid-column:1/-1}
+.tab-short,.studio .toolbar .toolbar-more{display:none}
+@media(min-width:761px){
+  .studio .score-panel:has(.hero-side) .hero-side{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label score" "team score";align-content:center;column-gap:16px;row-gap:4px;padding:10px 20px}
+  .studio .score-panel:has(.hero-side) .hero-side.home{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"score label" "score team"}
+  .hero-side>small{grid-area:label}.hero-side .score-team{grid-area:team}.hero-side .score-value{grid-area:score;align-self:center}
+  .hero-side.home>small,.hero-side.home .score-team{justify-self:end}
+  .studio .hero-center{padding:6px 12px}.hero-quarters td,.hero-quarters th{padding-block:1px}
+}
+@media(max-width:760px){
+  .overview-pair{grid-template-columns:minmax(0,1fr)}
+  .tab-long{display:none}.tab-short{display:inline}
+  .studio .tabs{flex-wrap:nowrap;gap:2px}.studio .tabs button{flex:1 1 0;min-width:0;padding-inline:2px;font-size:12px}
+  .studio .toolbar .toolbar-more{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin-left:auto}
+  .studio .toolbar-actions{display:none}.studio .toolbar-actions.open{display:flex}
+}
+.studio .h2h thead th.h2h-stat{text-align:center}
+.overview-pair>*,.overview-pair .cv-screen>*{margin:0}
+@media(max-width:760px){.studio .h2h .h2h-value{width:16%;padding-inline:2px}.studio .h2h .h2h-track,.studio .h2h thead th[aria-label]{width:17%;padding-inline:3px}}

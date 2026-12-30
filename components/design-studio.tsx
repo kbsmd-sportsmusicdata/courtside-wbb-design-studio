@@ -27,10 +27,11 @@ export function HeadToHead({model,score,boxUpdating,branding}:{model:any;score:a
  return <section className="panel h2h"><h2>Head to head</h2>{boxUpdating&&<span className="warning" role="status">Updating</span>}<table><thead><tr><th className="h2h-value">{a.team}</th><th aria-label={a.team+' bar'}/><th className="h2h-stat">Stat</th><th aria-label={b.team+' bar'}/><th className="h2h-value">{b.team}</th></tr></thead><tbody>{metrics.map(([label,k])=>{
  const ratio=k.endsWith('_pct'), diff=(a[k]-b[k])*(ratio?100:1);
  const edge=ready && a[k]!=null && b[k]!=null && Math.abs(diff)>=(ratio?3:2) ? (diff*(k==='to'?-1:1)>0?a:b):null;
- // Bars are scaled within their own row. A missing figure has no bar.
- const most=Math.max(a[k]??0,b[k]??0);
+ // Bars are scaled within their own row. With either figure missing there is nothing to compare, so no bars.
+ const both=a[k]!=null&&b[k]!=null;
+ const most=Math.max(a[k],b[k]);
  const value=(t:any)=><td className={'h2h-value'+(edge===t?' edge':'')}>{ratio?percent(t[k]):number(t[k])}</td>;
- const bar=(t:any)=><td className="h2h-track">{t[k]!=null&&<span className={'h2h-bar'+(edge&&edge!==t?' trails':'')} aria-hidden="true" style={{width:(most>0?t[k]/most*100:0)+'%',background:branding.get(t.team_id)?.color}}/>}</td>;
+ const bar=(t:any)=><td className="h2h-track">{both&&<span className={'h2h-bar'+(edge&&edge!==t?' trails':'')} aria-hidden="true" style={{width:(most>0?t[k]/most*100:0)+'%',background:branding.get(t.team_id)?.color}}/>}</td>;
  return <tr key={k}>{value(a)}{bar(a)}<th scope="row">{label}</th>{bar(b)}{value(b)}</tr>;
  })}</tbody></table></section>;
 }

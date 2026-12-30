@@ -26,12 +26,12 @@ test('Head to head has nine paired-bar rows, without points, turnover rate or po
   assert.equal(html.match(/class="h2h-bar[ "]/g).length, 18);
 });
 
-test('a missing figure draws no bar; a zero keeps its number', () => {
+test('a row with a missing figure draws no bars; a zero keeps its number', () => {
   const changed = structuredClone(model);
   changed.teams[0].blk = null; changed.teams[1].blk = 0;
   const html = renderToStaticMarkup(h(HeadToHead, {model: changed, score, boxUpdating: false, branding}));
   const blocks = html.slice(html.indexOf('>Blocks<') - 400, html.indexOf('>Blocks<') + 400);
-  assert.equal(html.match(/class="h2h-bar[ "]/g).length, 17);
+  assert.equal(html.match(/class="h2h-bar[ "]/g).length, 16);
   assert.match(blocks, /—/);
 });
 

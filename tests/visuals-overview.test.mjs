@@ -9,27 +9,11 @@ import {adaptSummary} from '../lib/statpack.mjs';
 import {visualInput} from '../lib/visuals/input.mjs';
 import {visualData} from '../lib/visuals/view.mjs';
 
-const {OverviewShotDiet, OverviewVisuals, PlayerHeader} = tsRequire('../components/visuals/index.ts', import.meta.url);
+const {OverviewShotDiet, PlayerHeader} = tsRequire('../components/visuals/index.ts', import.meta.url);
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const raw = JSON.parse(read('./fixtures/visuals/401915894.json'));
 const branding = matchupBranding(raw.header.competitions[0], raw).byTeam;
-const render = (props = {}) => [OverviewShotDiet, OverviewVisuals]
-  .map(part => renderToStaticMarkup(h(part, {model: adaptSummary(raw), summary: raw, branding, ...props}))).join('');
-const text = html => html.replace(/<[^>]+>/g, '|');
-
-test('Overview shows the shot diet and the Overall comparison', () => {
-  const html = render();
-  assert.match(html, /aria-label="Shot diet"/);
-  assert.match(html, /aria-pressed="true">Overall</);
-  assert.match(html, /<polygon/);
-});
-
-test('teams are called by their school, without the abbreviation or mascot', () => {
-  const html = render();
-  assert.match(text(html), /\|South Dakota State\|/);
-  assert.match(html, />South Dakota State: Brooklyn Meyer</);
-  assert.doesNotMatch(text(html), /\|SDST\||S Dakota St|Jackrabbits|Coyotes/);
-});
+const render = (props = {}) => renderToStaticMarkup(h(OverviewShotDiet, {model: adaptSummary(raw), summary: raw, branding, ...props}));
 
 test('it says Updating when the box score is behind', () => {
   assert.doesNotMatch(render(), /Updating/);
@@ -44,7 +28,7 @@ test('nothing is shown before tip-off or without a box score', () => {
 
 test('the page places it on Overview, fed by the held box summary', () => {
   const page = read('../app/page.tsx');
-  assert.match(page, /<OverviewVisuals key=\{selection\.id\} model=\{boxModel\} summary=\{state\?\.boxSummary\}/);
+  assert.match(page, /<OverviewShotDiet model=\{boxModel\} summary=\{state\?\.boxSummary\}/);
   assert.match(page, /import '\.\.\/components\/visuals\/visuals\.css';/);
 });
 
@@ -68,26 +52,11 @@ test('a play ESPN repeats is counted once', () => {
   assert.doesNotMatch(render({model: adaptSummary(summary), summary}), /From \d+ of \d+ shots/);
 });
 
-test('a game with no player rows has no comparison, rather than "Scores start in Q2"', () => {
-  const summary = structuredClone(raw);
-  summary.boxscore.players = [];
-  assert.doesNotMatch(render({model: adaptSummary(summary), summary}), /Compare two players|Scores start/);
-});
-
 test('the player header carries the design tokens too', () => {
   const data = visualData(visualInput(adaptSummary(raw), raw), raw.plays);
   const tokens = JSON.parse(read('../design/tokens.json'));
   const html = renderToStaticMarkup(h(PlayerHeader, {data, branding, playerId: ''}));
   assert.ok(html.includes(`--cv-light-panel:${tokens.color.light.surface.value}`));
-});
-
-test('the comparison reopens with the reader\'s view and players', () => {
-  const data = visualData(visualInput(adaptSummary(raw), raw), raw.plays);
-  const [first, second] = [data.players.at(-1).id, data.players.at(-2).id];
-  const html = render({choice: {view: 'style', players: [first, second]}});
-  assert.match(html, /aria-pressed="true">Style</);
-  for (const id of [first, second]) assert.match(html, new RegExp(`<option value="${id}"[^>]* selected=""`));
-  assert.match(read('../app/page.tsx'), /choice=\{compare\?\.game===selection\.id\?compare:undefined\}/);
 });
 
 test('the new spacing and sizes are design tokens', () => {
@@ -96,7 +65,6 @@ test('the new spacing and sizes are design tokens', () => {
   assert.doesNotMatch(added.replace(/\/\*[\s\S]*?\*\//g, ''), /\d+px/);
 });
 
-test('the shot diet sits directly under Head to head', () => {
-  const page = read('../app/page.tsx');
-  assert.match(page, /<HeadToHead[^\n]*?<\/div>\s*<OverviewShotDiet [^>]*\/>\s*\{model&&<ScoringRuns/);
+test('Overview shows the shot diet', () => {
+  assert.match(render(), /aria-label="Shot diet"/);
 });

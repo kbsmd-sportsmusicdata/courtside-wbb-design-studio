@@ -61,7 +61,7 @@ test('the saved numbers survive the browser storage round trip', () => {
 test('the recap places team, usage, player and compare visuals in that order', () => {
   const html = show(periodRecaps(model, true, {}, null, raw));
   const order = ['Points by type', 'Shot diet', 'Starters vs bench', 'Usage vs efficiency', 'Player header',
-    'Game scores', 'Player radar', 'Compare two players'].map(title => html.indexOf(`aria-label="${title}"`));
+    'Standing in this game', 'Player radar', 'Compare two players'].map(title => html.indexOf(`aria-label="${title}"`));
   assert.ok(order.every(at => at > 0), String(order));
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   // The recap lists only the halves radar for one player, and the comparison opens on Overall.
@@ -103,7 +103,7 @@ test('the recap reads top to bottom in five sections, with last plays at the end
   assert.deepEqual(sections(html), ['How the game went', 'What made the difference', 'Who stood out', 'Player close-up', 'Compare two players']);
   inOrder(html, ['aria-label="Recap score"', 'Storylines for the booth', 'How the game went', 'class="lead-tracker"', 'class="lead-tiles"', 'aria-label="Recap runs"',
     'What made the difference', '>Team comparison<', 'aria-label="Where the margin came from"', 'aria-label="Points by type"', 'aria-label="Shot diet"', 'aria-label="Starters vs bench"',
-    'Who stood out', 'class="recap-stars"', 'aria-label="Usage vs efficiency"', 'Player close-up', 'aria-label="Player header"', 'aria-label="Game scores"', 'aria-label="Player radar"',
+    'Who stood out', 'class="recap-stars"', 'aria-label="Usage vs efficiency"', 'Player close-up', 'aria-label="Player header"', 'aria-label="Standing in this game"', 'aria-label="Player radar"',
     'aria-label="Compare two players"', 'class="panel recap-last"']);
 });
 
@@ -115,7 +115,7 @@ test('the method note and the last plays start closed, and the comparison number
   assert.match(last, />Open play-by-play<\/button>/);
   const compare = html.slice(html.indexOf('aria-label="Compare two players"'), html.indexOf('class="panel recap-last"'));
   assert.match(compare, /<details class="cv-numbers" open="">/);
-  const header = html.slice(html.indexOf('aria-label="Player header"'), html.indexOf('aria-label="Game scores"'));
+  const header = html.slice(html.indexOf('aria-label="Player header"'), html.indexOf('aria-label="Standing in this game"'));
   assert.match(header, /class="cv-pick"/);
 });
 

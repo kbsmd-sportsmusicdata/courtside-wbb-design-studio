@@ -75,6 +75,9 @@ test('V5c scores five stats against players in this game', () => {
   assert.deepEqual(rows(html).slice(1), [['TS%', '73'], ['AST%', '90'], ['Low TOV%', '82'], ['RIM%', '94'], ['DREB%', '83']]);
   assert.deepEqual([...html.matchAll(/class="cv-score-fill" style="width:(\d+)%/g)].map(match => match[1]), ['73', '90', '82', '94', '83']);
   assert.match(html, /Compared with players in this game/);
+  assert.match(html, /aria-label="Standing in this game"/);
+  assert.match(html, /Out of 100, not percentages\. 50 is the middle player\./);
+  assert.doesNotMatch(html, /percentile|Game scores/i);
   assert.doesNotMatch(words(html), /\d(st|nd|rd|th)\|/);
 });
 

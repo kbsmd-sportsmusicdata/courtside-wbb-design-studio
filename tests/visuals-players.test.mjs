@@ -43,7 +43,7 @@ test('the player header and this game are joined into the spotlight, with usage 
 
 test('then game scores beside the player radar, then the comparison', () => {
   const html = render();
-  assert.deepEqual(cards(html), ['Game scores', 'Player radar', 'Compare two players']);
+  assert.deepEqual(cards(html), ['Standing in this game', 'Player radar', 'Compare two players']);
   assert.match(html, /aria-pressed="true">Style</);
 });
 

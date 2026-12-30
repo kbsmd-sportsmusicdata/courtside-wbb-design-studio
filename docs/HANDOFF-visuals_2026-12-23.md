@@ -358,6 +358,8 @@ Every radar and score bar uses this. It compares a player only with players in t
 
 Never call this a percentile on screen. Playmaking, Defense, Role load, Rim and Corner 3 are Courtside's own definitions; give each a one-line explanation in its tooltip. Defense counts only steals and blocks, so it misses on-ball defense.
 
+> **Note, added 2026-12-30:** the V5c card is titled `Standing in this game`, and its caption adds `Out of 100, not percentages. 50 is the middle player.`
+
 ### D8. Counts from plays
 
 | Count | Rule |

@@ -302,6 +302,8 @@ Use the first rule that fits:
 
 If none fits, show no Momentum card.
 
+> **Note, added 2026-12-30:** at Final, when the team that erased the deficit still lost, rule 2 leads with the result: `{Winner} won {a}–{b}; {Team} had erased a {n}-point deficit`.
+
 ### D5. Usage map minimum
 
 A player needs a quarter of the game time played so far, overtime included, and 3 true shot attempts (FGA + 0.44·FTA). That is 2.5 minutes at the end of Q1, 5 at the half and 10 at the end of regulation.

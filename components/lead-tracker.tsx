@@ -34,12 +34,12 @@ export function LeadTracker({series, teams, colors, updating, surface = 'light',
   const values: Partial<Record<Tile, [string, string]>> = trackerTiles(series, teams);
   const stats = marginStats(series, teams);
   const shownTiles = tiles.filter(tile => values[tile]);
-  if (!stats && !shownTiles.length) return null;
+  if (!stats && !shownTiles.length && !facts.length) return null;
 
   let chart = null;
   if (series && stats) {
     const narrow = width < 480;
-    const height = compact ? (narrow ? 220 : 190) : narrow ? 240 : 280;
+    const height = compact ? parseInt(tokens.layout[narrow ? 'lead-compact-narrow-height' : 'lead-compact-height']) : narrow ? 240 : 280;
     const inner = {width: Math.max(1, width - PAD.left - PAD.right), height: height - PAD.top - PAD.bottom};
     // Each side keeps room for its label, even when that team never led.
     // A narrow plot needs a taller empty side, so its label clears the callouts near zero.

@@ -75,3 +75,27 @@ test('the page: tabs under the score, then Head to head, the tracker and the sho
   assert.doesNotMatch(page, /<ScorePanel tracker=/);
   assert.doesNotMatch(page.slice(page.indexOf('<header className="toolbar"'), page.indexOf('</header>')), /session log/i);
 });
+
+const {LeadTracker} = tsRequire('../components/lead-tracker.tsx', import.meta.url);
+
+test('without plays the tracker still shows the box score facts', () => {
+  const none = {...model, plays: [], insights: {...model.insights, current: null, teamMetrics: {}, droughts: {}},
+    teams: model.teams.map((team, i) => ({...team, largest_lead: i ? 12 : 3, lead_changes: 4}))};
+  const merged = score.teams.map(team => ({...none.teams.find(box => box.team_id === team.team_id), ...team}));
+  const facts = overviewFacts(none, null, merged, score.status);
+  assert.ok(facts.includes('Lead changes: 4'));
+  assert.ok(facts.some(fact => fact.startsWith('Largest lead: ')));
+  const html = renderToStaticMarkup(h(LeadTracker, {series: null, teams: merged, colors: {}, tiles: [], facts}));
+  assert.match(html, /class="lead-facts"/);
+  assert.equal(renderToStaticMarkup(h(LeadTracker, {series: null, teams: merged, colors: {}, tiles: [], facts: []})), '');
+  assert.match(read('../app/page.tsx'), /facts=\{overviewFacts\(model,shareSeries,trackerTeams\(score\.teams,boxModel\?\.teams\),score\.status\)\}/);
+});
+
+test('the Overview styles use design tokens for spacing, radius and type', () => {
+  const css = read('../app/globals.css');
+  const added = css.slice(css.indexOf('/* Overview: score, tabs'));
+  const rules = added.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media\([^)]*\)/g, '');
+  assert.doesNotMatch(rules, /\d(px|rem|em)\b/);
+  const h2h = css.split('\n').filter(line => /^\.h2h|^\.studio \.h2h/.test(line)).join('\n');
+  assert.doesNotMatch(h2h, /\d(px|rem|em)\b/);
+});

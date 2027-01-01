@@ -466,3 +466,5 @@ Follow this file on these. If you find another conflict, stop and ask.
 - Overtime games and games in progress. Both test games are finished, in regulation.
 
 > **Note, added 2026-12-30:** the owner approved a slimmer Overview that replaces the stage 2 placement above. Order: score, tabs, Head to head (paired bars, nine rows), lead tracker with a line of facts, then shot diet beside On-air lines. The two-player radar (V8), Scoring runs and Full team comparison left Overview. Fetch times, the Final note and the session log download are in Feed status.
+
+> **Note, added 2026-12-31:** under the Overview lead tracker, "run now" needs at least 5 unanswered points (owner's rule). The run and drought "now" lines show only while play is in progress, not at halftime or between quarters.

@@ -44,7 +44,7 @@ test('the facts under the tracker come from the plays, and a live run shows only
   assert.ok(facts.some(fact => /^Longest drought: .*\d:\d\d/.test(fact)));
   assert.ok(!facts.some(fact => /run now/.test(fact)));
   const live = {...model, insights: {...model.insights, current: {teamId: model.teams[0].team_id, points: 6, duration: 40}}};
-  assert.ok(overviewFacts(live, series, score.teams, {...score.status, state: 'in'}).includes(`${model.teams[0].shortName} 6–0 run now`));
+  assert.ok(overviewFacts(live, series, score.teams, {...score.status, state: 'in', live: true}).includes(`${model.teams[0].shortName} 6–0 run now`));
 });
 
 test('a figure that is missing is left out of the facts, not written as zero', () => {
@@ -98,4 +98,37 @@ test('the Overview styles use design tokens for spacing, radius and type', () =>
   assert.doesNotMatch(rules, /\d(px|rem|em)\b/);
   const h2h = css.split('\n').filter(line => /^\.h2h|^\.studio \.h2h/.test(line)).join('\n');
   assert.doesNotMatch(h2h, /\d(px|rem|em)\b/);
+});
+
+const running = points => ({...model, insights: {...model.insights, current: {teamId: model.teams[0].team_id, points, duration: 40},
+  droughts: {[model.teams[1].team_id]: 30}}});
+
+test('a run counts as "run now" from 5 unanswered points', () => {
+  const live = {...score.status, state: 'in', live: true};
+  assert.ok(!overviewFacts(running(4), null, score.teams, live).some(fact => /run now/.test(fact)));
+  assert.ok(overviewFacts(running(5), null, score.teams, live).some(fact => /5–0 run now/.test(fact)));
+  assert.ok(overviewFacts(running(1), null, score.teams, live).some(fact => /without a point for 0:30/.test(fact)));
+});
+
+test('a break in play shows neither the current run nor the current drought', () => {
+  const half = {...score.status, state: 'in', live: false, label: 'Half'};
+  assert.ok(!overviewFacts(running(9), null, score.teams, half).some(fact => /run now|without a point/.test(fact)));
+});
+
+test('with no matching box yet, Head to head says it is waiting instead of showing dashes', () => {
+  const live = {...score, status: {...score.status, state: 'in'}};
+  const html = renderToStaticMarkup(h(HeadToHead, {model: null, score: live, boxUpdating: true, branding}));
+  assert.match(html, /Head to head/);
+  assert.match(html, /Waiting for box stats that match the score\./);
+  assert.doesNotMatch(html, /<table|Updating/);
+  const before = renderToStaticMarkup(h(HeadToHead, {model: null, score: {...score, status: {...score.status, state: 'pre'}}, boxUpdating: false, branding}));
+  assert.match(before, /Box stats start at tip-off\./);
+});
+
+test('Head to head keeps the full width when the leader cards are missing', () => {
+  assert.match(read('../app/globals.css'), /\.studio \.mirror>\.h2h:only-child\{grid-column:1\/-1\}/);
+});
+
+test('the Updating badges in Head to head and the score take their own space', () => {
+  assert.match(read('../app/globals.css'), /\.h2h \.warning,\.hero-center \.warning\{display:inline-block\}/);
 });

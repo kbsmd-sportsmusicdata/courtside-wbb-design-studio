@@ -413,3 +413,5 @@ h1,h2,h3{font-weight:700} .game-state strong{font-weight:700} @media(min-width:1
   .hero-side.home .score-value{justify-self:start}.hero-side.home>small{justify-self:end}
   .studio .hero-center{padding:var(--cv-space-1) var(--cv-space-2)}.studio .hero-quarters td,.studio .hero-quarters th{padding-block:0}
 }
+.studio .mirror>.h2h:only-child{grid-column:1/-1}
+.h2h .warning,.hero-center .warning{display:inline-block}

@@ -23,6 +23,8 @@ export function Leaders({model,branding,select,side}:{side:number}&Props) {
 export function HeadToHead({model,score,boxUpdating,branding}:{model:any;score:any;boxUpdating:boolean;branding:TeamBranding}) {
  const [a,b]=(score?.teams??[]).map((team:any)=>({...model?.teams.find((box:any)=>box.team_id===team.team_id),...team}));
  if(!a||!b)return null;
+ // The box is held back until it matches the score, so there may be nothing to compare yet.
+ if(!model)return <section className="panel h2h"><h2>Head to head</h2><p className="note" role="status">{score.status.state==='pre'?'Box stats start at tip-off.':'Waiting for box stats that match the score.'}</p></section>;
  const ready=score.status.period>=2 || [a,b].some((t:any)=>t.poss_est>=15);
  return <section className="panel h2h"><h2>Head to head</h2>{boxUpdating&&<span className="warning" role="status">Updating</span>}<table><thead><tr><th className="h2h-value">{a.team}</th><th aria-label={a.team+' bar'}/><th className="h2h-stat">Stat</th><th aria-label={b.team+' bar'}/><th className="h2h-value">{b.team}</th></tr></thead><tbody>{metrics.map(([label,k])=>{
  const ratio=k.endsWith('_pct'), diff=(a[k]-b[k])*(ratio?100:1);

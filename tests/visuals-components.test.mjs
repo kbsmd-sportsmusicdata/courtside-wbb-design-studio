@@ -160,7 +160,9 @@ test('V1 fades nothing when a side has no value, and Points by type is unchanged
 test('Shot Diet highlights share and attempts independently and leaves ties unbolded', () => {
   const props = load('401915894');
   const labelMarkup = html => [...html.matchAll(/class="cv-diet-value">([^]*?)<\/span>/g)].map(match => match[1]);
-  const labels = labelMarkup(render(ShotDiet, props));
+  const html = render(ShotDiet, props);
+  assert.equal((html.match(/<strong>(?:IUIN|SDST)<\/strong>/g) ?? []).length, 6);
+  const labels = labelMarkup(html);
   assert.match(labels[0], /^<strong>50%<\/strong> · 11-25$/);
   assert.match(labels[1], /^44% · 15-<strong>26<\/strong>$/);
   const {IUIN} = props.data.shotDiet;

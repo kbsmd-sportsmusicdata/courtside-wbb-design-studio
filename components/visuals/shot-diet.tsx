@@ -37,7 +37,7 @@ export function ShotDiet({data, branding, updating}: {data: Data | null; brandin
         const shareLeads = zone.share !== null && opponent?.share != null && zone.share > opponent.share;
         const attemptsLead = zone.share !== null && opponent?.share != null && zone.att > opponent.att;
         return <div className="cv-diet-row" key={team.team_id} style={teamStyle(branding, team.team_id)}>
-          <span>{team.team || team.shortName || team.school}</span>
+          <strong>{team.team || team.shortName || team.school}</strong>
           <div className="cv-track" aria-hidden="true">{zone.share !== null && zone.share > 0 &&
             <span className="cv-bar" style={{width: `${100 * zone.share}%`}}/>}</div>
           <span className="cv-diet-value">{zone.share === null ? '—' : <>

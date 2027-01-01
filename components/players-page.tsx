@@ -13,6 +13,11 @@ export { pickerNames };
 const VIEWS = ['Player', 'Box score', 'Compare two', 'Usage map'] as const;
 const BOXES = ['By team', 'Combined, sortable'] as const;
 
+/** In place of the tab while there is no box score to build it from, in the words Head to head uses. */
+export function PlayersWaiting({state}: {state: string}) {
+  return <section className="panel"><h2>Players</h2><p className="note" role="status">{state === 'pre' ? 'Box stats start at tip-off.' : 'Waiting for box stats that match the score.'}</p></section>;
+}
+
 /** The Players tab, one view at a time. It opens on the player each time the tab is chosen. */
 export function PlayersPage({model, summary, branding, playerId, onSelect, booth = false, boxUpdating = false, late = false,
   teamFilter, setTeamFilter, choice, onChoice, initialView = 'Player', initialBox = 'By team'}: {

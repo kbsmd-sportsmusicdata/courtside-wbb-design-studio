@@ -119,3 +119,11 @@ test('on a phone the player line fills four full rows', () => {
   const labels = [...page().match(/<div class="player-metrics player-line">(.*?)<\/div><section/)[1].matchAll(/<span>([^<]+)<\/span>/g)].map(match => match[1]);
   assert.deepEqual(labels, ['MIN', 'PTS', 'REB', 'AST', 'FG', '3PT', 'FT', 'TO', 'PF', 'STL', 'BLK', 'TS%', 'Usage']);
 });
+
+test('with no box score to show yet, the tab says what it is waiting for', () => {
+  const {PlayersWaiting} = tsRequire('../components/players-page.tsx', import.meta.url);
+  const waiting = renderToStaticMarkup(h(PlayersWaiting, {state: 'in'}));
+  assert.match(waiting, /role="status">Waiting for box stats that match the score\.</);
+  assert.match(renderToStaticMarkup(h(PlayersWaiting, {state: 'pre'})), /Box stats start at tip-off\./);
+  assert.match(read('../app/page.tsx'), /tab==='Players'&&!boxModel&&score&&<PlayersWaiting state=\{score\.status\.state\}\/>/);
+});

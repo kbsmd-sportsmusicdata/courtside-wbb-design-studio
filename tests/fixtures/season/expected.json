@@ -1,0 +1,489 @@
+{
+ "note": "This game and season percentiles on the five S3 axes, at Final. null = missing.",
+ "games": {
+  "401915894": {
+   "5109985": {
+    "name": "Brooklyn Meyer",
+    "pos": "F",
+    "tonight": {
+     "pts_40": 87,
+     "ts_pct": 99,
+     "ast_40": 81,
+     "usg_pct": 51,
+     "stl_blk_40": 99
+    },
+    "season": {
+     "pts_40": 95,
+     "ts_pct": 94,
+     "ast_40": 92,
+     "usg_pct": 90,
+     "stl_blk_40": 63
+    }
+   },
+   "5178238": {
+    "name": "Maggie Hartwig",
+    "pos": "F",
+    "tonight": {
+     "pts_40": 13,
+     "ts_pct": null,
+     "ast_40": 93,
+     "usg_pct": 0,
+     "stl_blk_40": 0
+    },
+    "season": null
+   },
+   "5180434": {
+    "name": "Hailey Smith",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 96,
+     "ts_pct": 77,
+     "ast_40": 97,
+     "usg_pct": 99,
+     "stl_blk_40": 70
+    },
+    "season": {
+     "pts_40": 80,
+     "ts_pct": 45,
+     "ast_40": 69,
+     "usg_pct": 80,
+     "stl_blk_40": 89
+    }
+   },
+   "5180435": {
+    "name": "Olivia Smith",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 77,
+     "ts_pct": 25,
+     "ast_40": 75,
+     "usg_pct": 97,
+     "stl_blk_40": 68
+    },
+    "season": {
+     "pts_40": 93,
+     "ts_pct": 64,
+     "ast_40": 76,
+     "usg_pct": 95,
+     "stl_blk_40": 71
+    }
+   },
+   "5240740": {
+    "name": "Emilee Fox",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 75,
+     "ts_pct": 77,
+     "ast_40": 73,
+     "usg_pct": 78,
+     "stl_blk_40": 0
+    },
+    "season": {
+     "pts_40": 88,
+     "ts_pct": 100,
+     "ast_40": 92,
+     "usg_pct": 51,
+     "stl_blk_40": 15
+    }
+   },
+   "5240741": {
+    "name": "Mahli Abdouch",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 25,
+     "ts_pct": 56,
+     "ast_40": 73,
+     "usg_pct": 57,
+     "stl_blk_40": 99
+    },
+    "season": {
+     "pts_40": 48,
+     "ts_pct": 61,
+     "ast_40": 95,
+     "usg_pct": 48,
+     "stl_blk_40": 44
+    }
+   },
+   "5240742": {
+    "name": "Katie Vasecka",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 1,
+     "ts_pct": 0,
+     "ast_40": 93,
+     "usg_pct": 32,
+     "stl_blk_40": 25
+    },
+    "season": {
+     "pts_40": 58,
+     "ts_pct": 37,
+     "ast_40": 41,
+     "usg_pct": 64,
+     "stl_blk_40": 45
+    }
+   },
+   "5240743": {
+    "name": "Claire Sheppard",
+    "pos": "F",
+    "tonight": {
+     "pts_40": 96,
+     "ts_pct": 99,
+     "ast_40": 0,
+     "usg_pct": 54,
+     "stl_blk_40": 0
+    },
+    "season": {
+     "pts_40": 47,
+     "ts_pct": 56,
+     "ast_40": 60,
+     "usg_pct": 35,
+     "stl_blk_40": 21
+    }
+   },
+   "5241117": {
+    "name": "Destini Craig",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 29,
+     "ts_pct": 94,
+     "ast_40": 66,
+     "usg_pct": 32,
+     "stl_blk_40": 99
+    },
+    "season": {
+     "pts_40": 54,
+     "ts_pct": 48,
+     "ast_40": 46,
+     "usg_pct": 52,
+     "stl_blk_40": 53
+    }
+   },
+   "5242256": {
+    "name": "Reagan Sipla",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 51,
+     "ts_pct": 56,
+     "ast_40": 21,
+     "usg_pct": 45,
+     "stl_blk_40": 0
+    },
+    "season": {
+     "pts_40": 19,
+     "ts_pct": 9,
+     "ast_40": 3,
+     "usg_pct": 22,
+     "stl_blk_40": 80
+    }
+   },
+   "5313038": {
+    "name": "E'Zaria Adams",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 4,
+     "ts_pct": 1,
+     "ast_40": 21,
+     "usg_pct": 27,
+     "stl_blk_40": 0
+    },
+    "season": {
+     "pts_40": 47,
+     "ts_pct": 98,
+     "ast_40": 45,
+     "usg_pct": 19,
+     "stl_blk_40": 20
+    }
+   },
+   "5313040": {
+    "name": "Julia Hall",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 0,
+     "ts_pct": null,
+     "ast_40": 0,
+     "usg_pct": 3,
+     "stl_blk_40": 79
+    },
+    "season": {
+     "pts_40": 39,
+     "ts_pct": 45,
+     "ast_40": 18,
+     "usg_pct": 29,
+     "stl_blk_40": 21
+    }
+   },
+   "5314699": {
+    "name": "Hadley Thul",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 27,
+     "ts_pct": 16,
+     "ast_40": 79,
+     "usg_pct": 41,
+     "stl_blk_40": 0
+    },
+    "season": {
+     "pts_40": 51,
+     "ts_pct": 78,
+     "ast_40": 43,
+     "usg_pct": 44,
+     "stl_blk_40": 27
+    }
+   },
+   "5314785": {
+    "name": "Olivia Flynn",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 85,
+     "ts_pct": 100,
+     "ast_40": 0,
+     "usg_pct": 10,
+     "stl_blk_40": 34
+    },
+    "season": {
+     "pts_40": 53,
+     "ts_pct": 69,
+     "ast_40": 8,
+     "usg_pct": 31,
+     "stl_blk_40": 3
+    }
+   },
+   "5461767": {
+    "name": "Audrey Shindelar",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 99,
+     "ts_pct": 98,
+     "ast_40": 90,
+     "usg_pct": 95,
+     "stl_blk_40": 37
+    },
+    "season": {
+     "pts_40": 61,
+     "ts_pct": 51,
+     "ast_40": 21,
+     "usg_pct": 56,
+     "stl_blk_40": 31
+    }
+   }
+  },
+  "401918851": {
+   "4565516": {
+    "name": "Ashlyn Watkins",
+    "pos": "F",
+    "tonight": {
+     "pts_40": 64,
+     "ts_pct": 100,
+     "ast_40": 81,
+     "usg_pct": 6,
+     "stl_blk_40": 100
+    },
+    "season": null
+   },
+   "5107402": {
+    "name": "Cerina Rolle",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 45,
+     "ts_pct": 4,
+     "ast_40": 20,
+     "usg_pct": 96,
+     "stl_blk_40": 0
+    },
+    "season": null
+   },
+   "5174284": {
+    "name": "Tessa Johnson",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 96,
+     "ts_pct": 99,
+     "ast_40": 60,
+     "usg_pct": 29,
+     "stl_blk_40": 39
+    },
+    "season": null
+   },
+   "5174344": {
+    "name": "Denika Lightbourne",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 15,
+     "ts_pct": 1,
+     "ast_40": 54,
+     "usg_pct": 91,
+     "stl_blk_40": 32
+    },
+    "season": null
+   },
+   "5239100": {
+    "name": "Joyce Edwards",
+    "pos": "F",
+    "tonight": {
+     "pts_40": 99,
+     "ts_pct": 91,
+     "ast_40": 77,
+     "usg_pct": 83,
+     "stl_blk_40": 95
+    },
+    "season": null
+   },
+   "5239104": {
+    "name": "Jordan Lee",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 71,
+     "ts_pct": 43,
+     "ast_40": 66,
+     "usg_pct": 48,
+     "stl_blk_40": 0
+    },
+    "season": null
+   },
+   "5240189": {
+    "name": "Sinai Douglas",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 77,
+     "ts_pct": 94,
+     "ast_40": 35,
+     "usg_pct": 35,
+     "stl_blk_40": 15
+    },
+    "season": null
+   },
+   "5240217": {
+    "name": "Lily Zeinstra",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 7,
+     "ts_pct": 9,
+     "ast_40": 44,
+     "usg_pct": 44,
+     "stl_blk_40": 0
+    },
+    "season": null
+   },
+   "5241884": {
+    "name": "Amelia Hobson",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 54,
+     "ts_pct": 65,
+     "ast_40": 13,
+     "usg_pct": 33,
+     "stl_blk_40": 95
+    },
+    "season": null
+   },
+   "5243377": {
+    "name": "Eve Alexander",
+    "pos": "F",
+    "tonight": {
+     "pts_40": 43,
+     "ts_pct": 9,
+     "ast_40": 61,
+     "usg_pct": 40,
+     "stl_blk_40": 0
+    },
+    "season": null
+   },
+   "5311576": {
+    "name": "Ayla McDowell",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 95,
+     "ts_pct": 100,
+     "ast_40": 0,
+     "usg_pct": 0,
+     "stl_blk_40": 0
+    },
+    "season": null
+   },
+   "5311577": {
+    "name": "Agot Makeer",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 99,
+     "ts_pct": 97,
+     "ast_40": 99,
+     "usg_pct": 58,
+     "stl_blk_40": 100
+    },
+    "season": null
+   },
+   "5315178": {
+    "name": "Jalei Pillow",
+    "pos": "F",
+    "tonight": {
+     "pts_40": 4,
+     "ts_pct": 1,
+     "ast_40": 32,
+     "usg_pct": 5,
+     "stl_blk_40": 24
+    },
+    "season": null
+   },
+   "5329673": {
+    "name": "Alicia Tournebize",
+    "pos": "F",
+    "tonight": {
+     "pts_40": 100,
+     "ts_pct": 82,
+     "ast_40": 0,
+     "usg_pct": 100,
+     "stl_blk_40": 65
+    },
+    "season": null
+   },
+   "5455219": {
+    "name": "Oliviyah Edwards",
+    "pos": "F",
+    "tonight": {
+     "pts_40": 99,
+     "ts_pct": 95,
+     "ast_40": 0,
+     "usg_pct": 73,
+     "stl_blk_40": 79
+    },
+    "season": null
+   },
+   "5455222": {
+    "name": "Jerzy Robinson",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 37,
+     "ts_pct": 1,
+     "ast_40": 99,
+     "usg_pct": 65,
+     "stl_blk_40": 0
+    },
+    "season": null
+   },
+   "5455224": {
+    "name": "Justine Loubens",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 4,
+     "ts_pct": 0,
+     "ast_40": 0,
+     "usg_pct": 46,
+     "stl_blk_40": 97
+    },
+    "season": null
+   },
+   "5462270": {
+    "name": "Ari Turla",
+    "pos": "G",
+    "tonight": {
+     "pts_40": 0,
+     "ts_pct": null,
+     "ast_40": 91,
+     "usg_pct": 0,
+     "stl_blk_40": 0
+    },
+    "season": null
+   }
+  }
+ }
+}

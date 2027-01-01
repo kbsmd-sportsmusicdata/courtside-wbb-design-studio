@@ -75,6 +75,13 @@
 :is(.post-recap, .players-page) .cv-compare .cv-numbers td { white-space: normal; }
 /* The player's whole line wraps to as many columns as fit. */
 .studio .players-page .player-line { grid-template-columns: repeat(auto-fit, minmax(calc(var(--cv-space-12) + var(--cv-space-4)), 1fr)); }
+/* On a phone the line's rows are full: minutes to assists, the shooting splits, the rest of the box, then the two rates. */
+@media (max-width: 599px) {
+  .studio .players-page .player-line { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .studio .players-page .player-line > * { grid-column: span 3; }
+  .studio .players-page .player-line > :nth-child(n+5):nth-child(-n+7) { grid-column: span 4; }
+  .studio .players-page .player-line > :nth-child(n+12) { grid-column: span 6; }
+}
 /* One button per player where there is room, and the list on a phone. */
 .players-page .player-picks { display: grid; gap: var(--cv-space-2); margin-bottom: var(--cv-space-3); }
 .studio .players-page .player-picks .subviews { align-items: center; margin: 0; }

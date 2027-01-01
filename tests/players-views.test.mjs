@@ -105,3 +105,17 @@ test('the Booth spotlight is unchanged', () => {
 test('the app shows this page on the Players tab, fresh for each game', () => {
   assert.match(read('../app/page.tsx'), /tab==='Players'&&boxModel&&<PlayersPage key=\{selection\.id\}/);
 });
+
+test('on a phone the player line fills four full rows', () => {
+  const css = read('../app/cards.css');
+  const phone = css.slice(css.indexOf("/* On a phone the line's rows"));
+  assert.match(phone, /@media \(max-width: 599px\)/);
+  assert.match(phone, /\.player-line \{ grid-template-columns: repeat\(12, minmax\(0, 1fr\)\); \}/);
+  assert.match(phone, /\.player-line > \* \{ grid-column: span 3; \}/);
+  // FG, 3PT and FT take thirds; TS% and Usage take halves.
+  assert.match(phone, /:nth-child\(n\+5\):nth-child\(-n\+7\) \{ grid-column: span 4; \}/);
+  assert.match(phone, /:nth-child\(n\+12\) \{ grid-column: span 6; \}/);
+  // The spans count on this order.
+  const labels = [...page().match(/<div class="player-metrics player-line">(.*?)<\/div><section/)[1].matchAll(/<span>([^<]+)<\/span>/g)].map(match => match[1]);
+  assert.deepEqual(labels, ['MIN', 'PTS', 'REB', 'AST', 'FG', '3PT', 'FT', 'TO', 'PF', 'STL', 'BLK', 'TS%', 'Usage']);
+});

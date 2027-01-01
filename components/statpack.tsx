@@ -75,18 +75,41 @@ export function TeamComparison({teams,branding,boxUpdating=false}:{teams:any[],b
 export function QuarterSplits({teams,branding}:{teams:any[],branding:TeamBranding}) {const n=Math.max(4,...teams.map(t=>t.lines.length));return <section className="panel"><h2>Quarter splits</h2><Table label="Quarter splits" headers={['Team',...Array.from({length:n},(_,i)=>i<4?`Q${i+1}`:`OT${i-3}`),'Total']}>{teams.map(t=><tr key={t.team_id}><th scope="row"><TeamAccent name={t.team} brand={branding.get(t.team_id)}/></th>{Array.from({length:n},(_,i)=><td key={i}>{number(t.lines[i])}</td>)}<td className="bold">{number(t.pts)}</td></tr>)}</Table></section>;}
 type SpotlightGroup = {team: BrandableTeam; players: {id: string; name: string}[]};
 
-export function Spotlight({model,playerId,onSelect,boxUpdating=false,extra,header,impact}:{header?:React.ReactNode;impact?:React.ReactNode;model:any,playerId:string,onSelect:(id:string)=>void;boxUpdating?:boolean;extra?:React.ReactNode}) {
+// The Players page shows the player's whole box line; Booth keeps the five headline numbers.
+function metricLine(p:any,full:boolean):[string,string][] {
+ const points:[string,string]=['PTS',number(p.ppg)],reb:[string,string]=['REB',number(p.rpg)],ast:[string,string]=['AST',number(p.apg)];
+ const rates:[string,string][]=[['TS%',percent(p.ts_pct)],['Usage',percent(p.usage == null ? null : p.usage / 100)]];
+ if(!full)return [points,reb,ast,...rates];
+ const text=(value:string|null|undefined)=>value||number(null);
+ return [['MIN',number(p.min)],points,reb,ast,['FG',text(p.fg)],['3PT',text(p.tp)],['FT',text(p.ft)],['TO',number(p.to)],['PF',number(p.pf)],['STL',number(p.stl)],['BLK',number(p.blk)],...rates];
+}
+/** A last name, or the whole name where two players share one. */
+export function pickerNames(players:{id:string;name:string}[]):Map<string,string> {
+ const last=(name:string)=>name.trim().split(/\s+/).at(-1)??name;
+ const shared=(name:string)=>players.filter(other=>last(other.name)===last(name)).length>1;
+ return new Map(players.map(player=>[player.id,shared(player.name)?player.name:last(player.name)]));
+}
+// One tap per player, team by team, on screens with room. Phones use the list.
+function PlayerPicks({groups,selectedId,onSelect}:{groups:any[];selectedId:string;onSelect:(id:string)=>void}) {
+ return <div className="player-picks" role="group" aria-label="Pick a player">{groups.map(({team,players})=>{
+  const entered=players.filter((player:any)=>player.participation!=='dnp'), names=pickerNames(entered);
+  return <div className="subviews" key={team.team_id}><b>{team.shortName||team.team}</b>{entered.map((player:any)=>
+   <button type="button" key={player.id} aria-pressed={player.id===selectedId} aria-label={`${player.name}, ${number(player.ppg)} points`} onClick={()=>onSelect(player.id)}>{names.get(player.id)} · {number(player.ppg)}</button>)}</div>;
+ })}</div>;
+}
+export function Spotlight({model,playerId,onSelect,boxUpdating=false,extra,header,impact,full=false}:{full?:boolean;header?:React.ReactNode;impact?:React.ReactNode;model:any,playerId:string,onSelect:(id:string)=>void;boxUpdating?:boolean;extra?:React.ReactNode}) {
  const {groups, player:p, selectedId}=spotlightPlayers(model.teams,model.players,playerId);
  const t=model.insights.tallies[p?.athlete_id]??{},rules=[['Q1 PTS','q1_points',8,1],['1H AST','half_assists',3,2],['Q1 REB','q1_rebounds',3,1]] as const;
  return <section className="panel"><h2>Player spotlight</h2>{boxUpdating&&<span className="warning" role="status">Updating</span>}{(model.players.length>0||selectedId)&&<>
+   {full&&<PlayerPicks groups={groups} selectedId={selectedId} onSelect={onSelect}/>}
    <label className="sr-only" htmlFor="spotlight">Spotlight player</label>
-   <select id="spotlight" className="full" value={selectedId} onChange={e=>onSelect(e.target.value)}>
+   <select id="spotlight" className={full?'full after-picks':'full'} value={selectedId} onChange={e=>onSelect(e.target.value)}>
      {selectedId&&!p&&<option value={selectedId} disabled>Selected player unavailable</option>}
      {groups.map(({team,players}:SpotlightGroup)=><optgroup key={team.team_id} label={team.shortName || team.team}>
        {players.map(player=><option key={player.id} value={player.id}>{player.name}</option>)}
      </optgroup>)}
    </select>
- </>}{header}{p?<><div className="spotline"><span>#{p.jersey} {p.starter?'Starter':'Reserve'}</span><span>{number(p.min)} MIN</span></div><div className="player-metrics">{[['PTS',number(p.ppg)],['REB',number(p.rpg)],['AST',number(p.apg)],['TS%',percent(p.ts_pct)],['Usage',percent(p.usage == null ? null : p.usage / 100)]].map(([l,v])=><div key={l}><strong>{v}</strong><span>{l}</span></div>)}</div>{impact}<details><summary>Watch tallies</summary><div className="watch-list">{rules.map(([label,key,goal,q])=>{const value=t[key]??0,closed=model.status.state==='post'||model.status.period>q;return <div key={key}><span>{label}</span><strong>{value} / {goal}</strong><span className={value>=goal?'hit':'muted'}>{value>=goal?'Hit':closed?'Closed':'Tracking'}</span></div>;})}</div><p className="note">Derived from play-by-play; Q1 rebounds proxy the existing first-shift rule. No season watch assignment loaded.</p></details></>:<p className="empty">{selectedId?'Selected player is unavailable in this feed snapshot.':'Player box score not available yet.'}</p>}{extra}</section>;
+ </>}{header}{p?<><div className="spotline"><span>#{p.jersey} {p.starter?'Starter':'Reserve'}</span>{!full&&<span>{number(p.min)} MIN</span>}</div><div className={full?'player-metrics player-line':'player-metrics'}>{metricLine(p,full).map(([l,v])=><div key={l}><strong>{v}</strong><span>{l}</span></div>)}</div>{impact}<details><summary>Watch tallies</summary><div className="watch-list">{rules.map(([label,key,goal,q])=>{const value=t[key]??0,closed=model.status.state==='post'||model.status.period>q;return <div key={key}><span>{label}</span><strong>{value} / {goal}</strong><span className={value>=goal?'hit':'muted'}>{value>=goal?'Hit':closed?'Closed':'Tracking'}</span></div>;})}</div><p className="note">Derived from play-by-play; Q1 rebounds proxy the existing first-shift rule. No season watch assignment loaded.</p></details></>:<p className="empty">{selectedId?'Selected player is unavailable in this feed snapshot.':'Player box score not available yet.'}</p>}{extra}</section>;
 }
 
 export function PlayList({model,delta,search,setSearch,period,setPeriod,recent=false}:{model:any,delta:any,search:string,setSearch:(s:string)=>void,period:string,setPeriod:(s:string)=>void,recent?:boolean}) {

@@ -73,5 +73,21 @@
 /* The comparison's numbers fit a phone instead of scrolling sideways. */
 .studio :is(.post-recap, .players-page) .cv-compare .cv-numbers :is(th, td) { padding-inline: var(--cv-space-1); }
 :is(.post-recap, .players-page) .cv-compare .cv-numbers td { white-space: normal; }
+/* The player's whole line wraps to as many columns as fit. */
+.studio .players-page .player-line { grid-template-columns: repeat(auto-fit, minmax(calc(var(--cv-space-12) + var(--cv-space-4)), 1fr)); }
+/* One button per player where there is room, and the list on a phone. */
+.players-page .player-picks { display: grid; gap: var(--cv-space-2); margin-bottom: var(--cv-space-3); }
+.studio .players-page .player-picks .subviews { align-items: center; margin: 0; }
+.player-picks button { min-height: var(--cv-space-12); }
+.player-picks b { min-width: calc(var(--cv-space-12) * 2); font-size: var(--cv-type-small); }
+@media (max-width: 599px) { .players-page .player-picks { display: none; } }
+@media (min-width: 600px) { .studio .players-page select.after-picks { display: none; } }
+/* The picked player is outlined too, since the fill alone is faint in the dark. */
+.studio .players-page .player-picks [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--cv-accent-color); }
+/* The four views share one row on a phone. */
+@media (max-width: 599px) {
+  .studio .players-page nav.subviews { flex-wrap: nowrap; gap: var(--cv-space-1); }
+  .studio .players-page nav.subviews button { flex: 1 1 auto; min-width: 0; min-height: var(--cv-space-12); padding-inline: var(--cv-space-1); }
+}
 /* Box score tables keep their width on a phone, so no column is pushed further off screen. */
 @media (max-width: 599px) { .studio .players-page .player-box .panel { padding: var(--cv-space-3); } }

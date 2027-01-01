@@ -39,7 +39,8 @@ test('a faded bar is outlined so its length can be seen', () => {
 });
 
 test('the Players spotlight shows Updating when the feed is late', () => {
-  assert.match(read('../app/page.tsx'), /tab==='Players'&&boxModel&&<div className="players-page".*?<Spotlight [^>]*?boxUpdating=\{boxUpdating\|\|summaryLate\}/);
+  assert.match(read('../app/page.tsx'), /<PlayersPage [^>]*late=\{summaryLate\}/);
+  assert.match(read('../components/players-page.tsx'), /const updating = boxUpdating \|\| late;[\s\S]*<Spotlight full [^>]*boxUpdating=\{updating\}/);
 });
 
 test('the radar sizes come from design tokens', () => {

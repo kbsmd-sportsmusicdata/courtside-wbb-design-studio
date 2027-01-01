@@ -9,7 +9,7 @@ import {adaptSummary} from '../lib/statpack.mjs';
 import {visualInput} from '../lib/visuals/input.mjs';
 import {visualData, usageForTeam} from '../lib/visuals/view.mjs';
 
-const {PlayersVisuals, PlayersBench} = tsRequire('../components/visuals/players.tsx', import.meta.url);
+const {PlayersVisuals} = tsRequire('../components/visuals/players.tsx', import.meta.url);
 const {SpotlightHeader, SpotlightImpact} = tsRequire('../components/visuals/spotlight-parts.tsx', import.meta.url);
 const {appPlayerId, visualPlayerId} = tsRequire('../components/visuals/player-ids.ts', import.meta.url);
 const {PlayerExplorer} = tsRequire('../components/design-studio.tsx', import.meta.url);
@@ -22,7 +22,8 @@ const data = visualData(visualInput(model, raw), model.plays);
 // The id the app's spotlight and box score use.
 const id = name => model.players.find(player => player.name === name).id;
 const render = (props = {}) => renderToStaticMarkup(h(PlayersVisuals,
-  {model, summary: raw, branding, playerId: id('Brooklyn Meyer'), ...props}));
+  {part: 'player', model, summary: raw, branding, playerId: id('Brooklyn Meyer'), ...props}));
+const compared = (props = {}) => render({part: 'compare', ...props});
 const cards = html => [...html.matchAll(/<section class="cv-card[^"]*"[^>]*aria-label="([^"]+)"/g)].map(match => match[1]);
 
 const spotlight = (playerId = id('Brooklyn Meyer')) => renderToStaticMarkup(h(Spotlight, {model, playerId, onSelect() {},
@@ -41,19 +42,15 @@ test('the player header and this game are joined into the spotlight, with usage 
   assert.ok(html.indexOf('player-metrics') < html.indexOf('This game'));
 });
 
-test('then game scores beside the player radar, then the comparison', () => {
-  const html = render();
-  assert.deepEqual(cards(html), ['Standing in this game', 'Player radar', 'Compare two players']);
-  assert.match(html, /aria-pressed="true">Style</);
+test('the player cards are game scores beside the radar, and the comparison is its own', () => {
+  assert.deepEqual(cards(render()), ['Standing in this game', 'Player radar']);
+  assert.deepEqual(cards(compared()), ['Compare two players']);
+  assert.match(compared(), /aria-pressed="true">Style</);
 });
 
 test('a pick with no minutes shows no one else in their place', () => {
-  assert.deepEqual(cards(render({playerId: 'not-in-this-game'})), ['Compare two players']);
+  assert.deepEqual(cards(render({playerId: 'not-in-this-game'})), []);
   assert.deepEqual(cards(spotlight('not-in-this-game')), []);
-});
-
-test('starters vs bench is its own block', () => {
-  assert.deepEqual(cards(renderToStaticMarkup(h(PlayersBench, {model, summary: raw, branding}))), ['Starters vs bench']);
 });
 
 test('nothing is shown before tip-off or without a box score', () => {
@@ -67,18 +64,9 @@ test('it says Updating when the box score is behind', () => {
 });
 
 test('the radars reopen where the reader left them', () => {
-  const html = render({choice: {radar: 'halves', compare: {view: 'overall', players: ['', '']}}});
-  assert.match(html, /aria-pressed="true">Halves</);
-  assert.match(html, /aria-pressed="true">Overall</);
-});
-
-test('the page follows the reviewed order', () => {
-  const page = read('../app/page.tsx');
-  const order = ['<Spotlight model={boxModel} playerId={playerId} onSelect={setPlayerId} boxUpdating={boxUpdating||summaryLate} header=',
-    '<PlayersVisuals', 'aria-label="Player views"', '<PlayerBoxScore', '<PlayersBench'].map(part => page.indexOf(part));
-  assert.ok(order.every(at => at > 0), String(order));
-  assert.deepEqual(order, [...order].sort((a, b) => a - b));
-  assert.match(page, /<PlayersVisuals[^>]*playerId=\{spotlightPlayers\(boxModel\.teams,boxModel\.players,playerId\)\.selectedId\}/);
+  const choice = {radar: 'halves', compare: {view: 'overall', players: ['', '']}};
+  assert.match(render({choice}), /aria-pressed="true">Halves</);
+  assert.match(compared({choice}), /aria-pressed="true">Overall</);
 });
 
 test('the usage map is the new chart, with the same minimum', () => {
@@ -108,10 +96,6 @@ test('the usage chart highlights the app\'s selected player and hands back the a
   assert.equal(visualPlayerId(model, 'gone'), 'gone');
 });
 
-test('the cards have their own key, so React keeps one copy of the views beside them', () => {
-  assert.match(read('../app/page.tsx'), /<PlayersVisuals key=\{'cards-'\+selection\.id\}/);
-});
-
 test('the comparison numbers are open on wide screens and closed on phones', () => {
   const {isWide} = tsRequire('../components/visuals/use-wide.ts', import.meta.url);
   const screen = width => query => ({matches: width >= Number(query.match(/\d+/)[0])});
@@ -119,10 +103,10 @@ test('the comparison numbers are open on wide screens and closed on phones', () 
   assert.equal(isWide(screen(768)), true);
   assert.equal(isWide(screen(390)), false);
   // Where the page is drawn without a window, the wide layout is assumed.
-  assert.match(render(), /<details class="cv-numbers" open="">(?:(?!<\/details>).)*<th scope="col">Stat<\/th>/);
+  assert.match(compared(), /<details class="cv-numbers" open="">(?:(?!<\/details>).)*<th scope="col">Stat<\/th>/);
 });
 
 test('game scores and the player radar are a level pair, inside the Players page', () => {
   assert.match(render(), /class="cv-pair cv-level"/);
-  assert.match(read('../app/page.tsx'), /<div className="players-page" style=\{visualColors\}>/);
+  assert.match(read('../components/players-page.tsx'), /<div className="players-page" style=\{visualColors\}>/);
 });

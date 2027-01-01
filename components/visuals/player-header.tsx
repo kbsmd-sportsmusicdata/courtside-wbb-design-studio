@@ -21,7 +21,9 @@ function Photo({src, name}: {src: string | null; name: string}) {
     : <b aria-hidden="true">{initials(name)}</b>}</span>;
 }
 
-export function PlayerHeader({data, branding, playerId, updating, picker}: PlayerProps & {branding: TeamBranding;
+export function PlayerHeader({data, branding, playerId, updating, picker, perForty = true}: PlayerProps & {branding: TeamBranding;
+  /** Players leaves the per-40 chips out. */
+  perForty?: boolean;
   /** A screen with its own player list puts it inside the header. */
   picker?: ReactNode}) {
   const player = data && picked(data, playerId);
@@ -33,7 +35,7 @@ export function PlayerHeader({data, branding, playerId, updating, picker}: Playe
     <div className="cv-who">
       <p className="cv-team">{[player.teamName, POSITIONS[player.position] ?? player.position].filter(Boolean).join(' • ')}</p>
       <h2>{player.name}</h2>
-      {chips !== 'hidden' && <dl className="cv-chips">{CHIPS.map(([label, key]) =>
+      {perForty && chips !== 'hidden' && <dl className="cv-chips">{CHIPS.map(([label, key]) =>
         <div key={key}><dt>{label}</dt><dd>{number(chips?.[key] ?? null)}</dd></div>)}</dl>}
     </div>
     {picker}

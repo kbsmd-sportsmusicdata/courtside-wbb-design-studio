@@ -37,15 +37,20 @@ export function HeadToHead({model,score,boxUpdating,branding}:{model:any;score:a
  return <tr key={k}>{value(a)}{bar(a)}<th scope="row">{label}</th>{bar(b)}{value(b)}</tr>;
  })}</tbody></table></section>;
 }
-export function PlayerExplorer({model,branding,select,view,summary,updating,selectedId}:{view:string;summary?:unknown;updating?:boolean;selectedId?:string}&Props) {
- const [sort,setSort]=useState('ppg'), [ascending,setAscending]=useState(false),[filter,setFilter]=useState('');
+export type Sorting={sort:string;ascending:boolean;filter:string};
+export const SORTING:Sorting={sort:'ppg',ascending:false,filter:''};
+export function PlayerExplorer({model,branding,select,view,summary,updating,selectedId,sorting,onSorting}:{sorting?:Sorting;onSorting?:(next:Sorting)=>void;view:string;summary?:unknown;updating?:boolean;selectedId?:string}&Props) {
+ // A screen that swaps this table out holds the sorting, so it is still there on the way back.
+ const [own,setOwn]=useState(SORTING);
+ const {sort,ascending,filter}=sorting??own;
+ const change=(next:Partial<Sorting>)=>(onSorting??setOwn)({sort,ascending,filter,...next});
  const cols=[['MIN','min'],['PTS','ppg'],['REB','rpg'],['AST','apg'],['TO','to'],['PF','pf'],['STL','stl'],['BLK','blk'],['TS%','ts_pct'],['USG%','usage']];
  const rows=model.players.filter((p:any)=>p.participation!=='dnp'&&(!filter||p.team_id===filter)).sort((a:any,b:any)=>a[sort]==null?1:b[sort]==null?-1:(ascending?1:-1)*(a[sort]-b[sort]));
  const data=useVisualData(model,summary);
- const teamSelect=<select aria-label="Filter players by team" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">Both teams</option>{model.teams.map((t:any)=><option key={t.team_id} value={t.team_id}>{data?.teams.find(team=>team.team_id===t.team_id)?.school??t.shortName}</option>)}</select>;
+ const teamSelect=<select aria-label="Filter players by team" value={filter} onChange={e=>change({filter:e.target.value})}><option value="">Both teams</option>{model.teams.map((t:any)=><option key={t.team_id} value={t.team_id}>{data?.teams.find(team=>team.team_id===t.team_id)?.school??t.shortName}</option>)}</select>;
  if(view==='Usage map')return <div className="cv-screen cv-rows" style={visualColors}><div className="section-heading">{teamSelect}</div>
   {data?.usage?<UsageEfficiency data={{teams:data.teams,usage:usageForTeam(data.usage,filter)}} branding={branding} updating={updating} selectedId={selectedId?visualPlayerId(model,selectedId):undefined} onSelect={athlete=>select(appPlayerId(model,athlete))}/>:<p className="note">The usage chart starts after tip-off.</p>}</div>;
- return <section className="panel"><div className="section-heading"><h2>Combined player box</h2>{teamSelect}</div><div className="table-scroll"><table><thead><tr><th>Player</th>{cols.map(([title,k])=><th key={k} aria-sort={sort===k?(ascending?'ascending':'descending'):undefined}><button onClick={()=>{setAscending(sort===k?!ascending:false);setSort(k)}}>{title}{sort===k?(ascending?' ↑':' ↓'):''}</button></th>)}</tr></thead><tbody>{rows.map((p:any)=><tr key={p.id}><th><button className="text-button" onClick={()=>select(p.id)}>{p.name}</button><small>{p.team} · {p.position}</small></th>{cols.map(([,k])=><td key={k}>{k==='ts_pct'?percent(p[k]):number(p[k])}</td>)}</tr>)}</tbody></table></div></section>
+ return <section className="panel"><div className="section-heading"><h2>Combined player box</h2>{teamSelect}</div><div className="table-scroll"><table><thead><tr><th>Player</th>{cols.map(([title,k])=><th key={k} aria-sort={sort===k?(ascending?'ascending':'descending'):undefined}><button onClick={()=>change({sort:k,ascending:sort===k?!ascending:false})}>{title}{sort===k?(ascending?' ↑':' ↓'):''}</button></th>)}</tr></thead><tbody>{rows.map((p:any)=><tr key={p.id}><th><button className="text-button" onClick={()=>select(p.id)}>{p.name}</button><small>{p.team} · {p.position}</small></th>{cols.map(([,k])=><td key={k}>{k==='ts_pct'?percent(p[k]):number(p[k])}</td>)}</tr>)}</tbody></table></div></section>
 }
 export function BroadcastLines({lines}:{lines:{key:string;label:string;text:string}[]}) {
  const [copied,setCopied]=useState({key:'',failed:false});

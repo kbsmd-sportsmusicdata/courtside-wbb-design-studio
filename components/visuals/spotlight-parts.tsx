@@ -13,7 +13,7 @@ type Props = {model: BoxModel | null; summary: unknown; playerId: string};
 export function SpotlightHeader({model, summary, branding, playerId}: Props & {branding: TeamBranding}): ReactNode {
   const data = useVisualData(model, summary);
   if (!data) return null;
-  return <PlayerHeader data={data} branding={branding} playerId={visualPlayerId(model as never, playerId)}/>;
+  return <PlayerHeader data={data} branding={branding} playerId={visualPlayerId(model as never, playerId)} perForty={false}/>;
 }
 
 export function SpotlightImpact({model, summary, playerId}: Props) {

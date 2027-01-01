@@ -39,7 +39,7 @@ Don't add a framework, library or service that isn't listed here without asking 
 Don't change these. If one blocks you, stop and ask.
 
 - **Overview is head-to-head.** Every row compares the two teams side by side, away on the left and home on the right.
-- **Players opens on the player spotlight.** The side-by-side team box scores come after the player cards. It also has a combined sortable table and a usage × efficiency chart, both reading the same records.
+- **Players opens on the player spotlight** and shows one view at a time: Player, Box score, Compare two and Usage map. Box score holds the side-by-side team tables and a combined sortable table, and the usage × efficiency chart reads the same records. Starters vs bench is on Recap, not here.
 - **Booth is a separate dark mode** on the `booth.bg` token (`#0F1E2B`, the navy from the Booth mockup). Team colors there go through the brightening rule in the contract: 3:1 contrast for fills, 4.5:1 for text.
 - **Recap is built from quarter-end snapshots** ("Through Q2"), shown during the game and after Final.
 - **Team colors and logos come from the live feed.** Never hard-code a school's color or logo. When the feed has none, use the neutral token or the team's initials.

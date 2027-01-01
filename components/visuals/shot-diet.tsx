@@ -12,23 +12,41 @@ export function ShotDiet({data, branding, updating}: {data: Data | null; brandin
   const rows = data.teams.map(team => {
     const diet = data.shotDiet[team.team];
     const total = ZONES.reduce((sum, [, key]) => sum + diet[key].att, 0);
-    const zones = ZONES.map(([label, key]) => {
+    const zones = ZONES.map(([, key]) => {
       const {made, att} = diet[key];
       // Shares are written as whole numbers; the bar uses the exact share.
-      return {label, share: total ? att / total : 0, text: total ? `${wholePercent(att / total)} · ${made}-${att}` : '—'};
+      const share = total ? att / total : null;
+      return {made, att, share, percent: wholePercent(share)};
     });
     return {team, total, zones};
   });
   if (rows.every(row => !row.total)) return null;
   return <Card title="Shot diet" updating={updating}>
-    {rows.map(({team, total, zones}) => <div className="cv-diet" key={team.team_id} style={teamStyle(branding, team.team_id)}>
-      <div className="cv-diet-team"><TeamMark team={team} brand={branding.get(team.team_id)} compact/><b>{team.school}</b>
-        {team.fga !== null && team.fga !== total && <span className="cv-muted">From {total} of {team.fga} shots</span>}</div>
-      <div className="cv-stack" aria-hidden="true">{zones.map((zone, i) => zone.share > 0 &&
-        <span key={zone.label} className={`cv-zone-${i}`} style={{width: `${100 * zone.share}%`}}/>)}</div>
-      <ul className="cv-key">{zones.map((zone, i) => <li key={zone.label}><i className={`cv-zone-${i}`}/>{`${zone.label} ${zone.text}`}</li>)}</ul>
+    <div className="cv-diet-teams">
+      {rows.map(({team, total}) => <div className="cv-diet-team" key={team.team_id}>
+        <TeamMark team={team} brand={branding.get(team.team_id)} compact/><b>{team.school}</b>
+        {team.fga !== null && team.fga !== total && <span className="cv-muted">From {total} of {team.fga} shots</span>}
+      </div>)}
+    </div>
+    <p className="cv-note">Share of attempts · 0–100% · made–attempted</p>
+    {ZONES.map(([label], index) => <div className="cv-diet-zone" key={label} role="group" aria-label={label}>
+      <b>{label}</b>
+      {rows.map(({team, zones}, side) => {
+        const zone = zones[index];
+        const opponent = rows[1 - side]?.zones[index];
+        const shareLeads = zone.share !== null && opponent?.share != null && zone.share > opponent.share;
+        const attemptsLead = zone.share !== null && opponent?.share != null && zone.att > opponent.att;
+        return <div className="cv-diet-row" key={team.team_id} style={teamStyle(branding, team.team_id)}>
+          <span>{team.team || team.shortName || team.school}</span>
+          <div className="cv-track" aria-hidden="true">{zone.share !== null && zone.share > 0 &&
+            <span className="cv-bar" style={{width: `${100 * zone.share}%`}}/>}</div>
+          <span className="cv-diet-value">{zone.share === null ? '—' : <>
+            {shareLeads ? <strong>{zone.percent}</strong> : zone.percent}{' · '}{zone.made}{'-'}{attemptsLead ? <strong>{zone.att}</strong> : zone.att}
+          </>}</span>
+        </div>;
+      })}
     </div>)}
     <ShowNumbers head={['Team', ...ZONES.map(([label]) => label)]}
-      rows={rows.map(({team, zones}) => [team.school, ...zones.map(zone => zone.text)])}/>
+      rows={rows.map(({team, zones}) => [team.school, ...zones.map(zone => zone.share === null ? '—' : `${zone.percent} · ${zone.made}-${zone.att}`)])}/>
   </Card>;
 }

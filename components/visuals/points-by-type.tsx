@@ -5,8 +5,8 @@ import { MirroredBars } from './mirrored-bars';
 
 type Data = {teams: Team[]; types: Record<string, Record<string, number | null | undefined>>};
 
-const TYPES = [['Paint','paint'],['Second chance','second_chance','counted from plays'],['Fast break','fast_break'],
-  ['Off turnovers','off_turnovers'],['Bench','bench']] as const;
+const TYPES = [['PITP','paint'],['SECOND CHANCE PTS','second_chance','counted from plays'],['FAST BREAK PTS','fast_break'],
+  ['PTS OFF TOV','off_turnovers'],['BENCH PTS','bench']] as const;
 
 export function PointsByType({data, branding, updating}: {data: Data | null; branding: TeamBranding; updating?: boolean}) {
   if (!data) return null;

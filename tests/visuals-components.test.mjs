@@ -83,7 +83,9 @@ test('V6h writes each share with makes and attempts', () => {
     const html = render(ShotDiet, load(id));
     assert.deepEqual(rows(html).slice(1), expected.map(([team, ...zones]) =>
       [team, ...zones.map(zone => zone.slice(zone.indexOf(' ') + 1))]), id);
-    for (const zone of expected.flatMap(row => row.slice(1))) assert.ok(text(html).includes(zone), zone);
+    assert.deepEqual([...html.matchAll(/class="cv-diet-zone"[^>]*aria-label="([^"]+)"/g)].map(match => match[1]), ['Rim','Midrange','3PT']);
+    assert.equal((html.match(/class="cv-diet-row"/g) ?? []).length, 6);
+    for (const zone of expected.flatMap(row => row.slice(1))) assert.ok(text(html).includes(zone.slice(zone.indexOf(' ') + 1)), zone);
     assert.doesNotMatch(html, /From \d+ of \d+ shots/);
   }
 });
@@ -153,4 +155,15 @@ test('V1 fades nothing when a side has no value, and Points by type is unchanged
     .split('class="cv-mirror-row" role="group"').find(part => part.includes('aria-label="FT%: '));
   assert.equal(row.split('</div></div>')[0].includes('cv-faded'), false);
   assert.doesNotMatch(render(PointsByType, props), /cv-faded|Solid bar/);
+});
+
+test('Shot Diet highlights share and attempts independently and leaves ties unbolded', () => {
+  const props = load('401915894');
+  const labelMarkup = html => [...html.matchAll(/class="cv-diet-value">([^]*?)<\/span>/g)].map(match => match[1]);
+  const labels = labelMarkup(render(ShotDiet, props));
+  assert.match(labels[0], /^<strong>50%<\/strong> · 11-25$/);
+  assert.match(labels[1], /^44% · 15-<strong>26<\/strong>$/);
+  const {IUIN} = props.data.shotDiet;
+  const tied = render(ShotDiet, {...props, data: {...props.data, shotDiet: {IUIN, SDST: IUIN}}});
+  assert.ok(labelMarkup(tied).every(label => !label.includes('<strong>')));
 });

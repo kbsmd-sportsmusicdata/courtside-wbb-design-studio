@@ -98,3 +98,7 @@
 }
 /* Box score tables keep their width on a phone, so no column is pushed further off screen. */
 @media (max-width: 599px) { .studio .players-page .player-box .panel { padding: var(--cv-space-3); } }
+
+/* Head to head's second line: the season under a value, its D-I rank, or which way is better. */
+.studio .h2h :is(td,th) small { display: block; color: var(--cv-muted); font-size: 12px; font-weight: 500; }
+@media (max-width: 760px) { .studio .h2h td small span { display: block; } }

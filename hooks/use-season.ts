@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { SeasonFile, idleSeason } from '../lib/season.mjs';
 
 /** The file's contents, as checked by usableSeason. */
-export type SeasonData = {teams: Record<string, {through?: string}>; players: Record<string, unknown>};
+export type SeasonTeam = {through?: string; season?: Record<string, number>; rank?: Record<string, number>; last5?: Record<string, number>; last5_rank?: Record<string, number>};
+export type SeasonData = {d1_teams: number; teams: Record<string, SeasonTeam>; players: Record<string, unknown>};
 export type Season = {status: string; data: SeasonData | null; teamIds: string[]};
 
 const idle = idleSeason() as Season;

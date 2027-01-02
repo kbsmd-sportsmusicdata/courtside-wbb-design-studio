@@ -1,8 +1,8 @@
 /* The colors are design tokens, set on each card by theme.ts. */
-.cv-card {
+.cv-card, .h2h .cv-switch {
   --cv-panel: var(--cv-light-panel); --cv-text: var(--cv-light-text); --cv-muted: var(--cv-light-muted); --cv-border: var(--cv-light-border); --cv-accent-color: var(--cv-light-accent); --cv-accent-text: var(--cv-light-accent-text); --cv-neutral: var(--cv-light-neutral);
 }
-.booth .cv-card {
+.booth .cv-card, .booth .h2h .cv-switch {
   --cv-panel: var(--cv-booth-panel); --cv-text: var(--cv-booth-text); --cv-muted: var(--cv-booth-muted); --cv-border: var(--cv-booth-border); --cv-accent-color: var(--cv-booth-accent); --cv-accent-text: var(--cv-booth-accent-text); --cv-neutral: var(--cv-booth-neutral);
 }
 .cv-card {
@@ -110,8 +110,8 @@
 
 /* Radars (V3, V8, V4, V5d, V7a) */
 .cv-switch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.studio .cv-card .cv-switch button, .cv-card .cv-switch button { min-height: 32px; margin: 0; padding: 4px 12px; font-size: 12px; border: 1px solid var(--cv-border); border-radius: 999px; background: transparent; color: var(--cv-text); }
-.studio .cv-card .cv-switch button[aria-pressed=true], .cv-card .cv-switch button[aria-pressed=true] { border-color: var(--cv-accent-color); box-shadow: inset 0 0 0 1px var(--cv-accent-color); font-weight: 700; }
+.studio .cv-card .cv-switch button, .cv-card .cv-switch button, .studio .h2h .cv-switch button { min-height: 32px; margin: 0; padding: 4px 12px; font-size: 12px; border: 1px solid var(--cv-border); border-radius: 999px; background: transparent; color: var(--cv-text); }
+.studio .cv-card .cv-switch button[aria-pressed=true], .cv-card .cv-switch button[aria-pressed=true], .studio .h2h .cv-switch button[aria-pressed=true] { border-color: var(--cv-accent-color); box-shadow: inset 0 0 0 1px var(--cv-accent-color); font-weight: 700; }
 .cv-card .cv-switch button:disabled { color: var(--cv-muted); cursor: default; }
 .cv-switch small { display: block; font-size: 12px; font-weight: 400; }
 .cv-pickers { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }

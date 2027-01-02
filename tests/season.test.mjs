@@ -5,7 +5,7 @@ import test from 'node:test';
 import {createElement as h} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {require as tsRequire} from 'tsx/cjs/api';
-import {SEASON_BASE, SeasonFile, seasonNote, seasonYear, usableSeason} from '../lib/season.mjs';
+import {SEASON_BASE, SeasonFile, idleSeason, seasonNote, seasonYear, usableSeason} from '../lib/season.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const file = id => JSON.parse(read(`./fixtures/season/${id}.json`));
@@ -99,4 +99,16 @@ test('the page reads the file beside the live feed, not through it', () => {
   assert.match(read('../hooks/use-season.ts'), /setInterval\(\(\) => next\.poll\(\), 30000\)/);
   assert.match(page, /season=\{season\}/);
   assert.doesNotMatch(read('../lib/poller.mjs'), /season\.mjs/);
+});
+
+test('with no address the screens hear off, not waiting', () => {
+  assert.equal(idleSeason('').status, 'off');
+  assert.equal(idleSeason().status, 'waiting');
+  assert.match(read('../hooks/use-season.ts'), /const idle = idleSeason\(\)/);
+});
+
+test('the teams come from the accepted score, so a failed scoreboard still gets its file', () => {
+  const page = read('../app/page.tsx');
+  assert.match(page, /const seasonTeams=\(score\?\.teams\?\?\[\]\)\.map\(\(t:\{team_id:string\}\)=>t\.team_id\)\.sort\(\);/);
+  assert.doesNotMatch(page.match(/useSeason\([^;]*;/)[0], /competitors/);
 });

@@ -79,8 +79,10 @@ export default function Home() {
    try {sessionStorage.setItem('courtside-period-recaps:'+model.eventId,JSON.stringify(recaps))} catch { /* The in-memory recaps remain available. */ }
  },[model?.eventId,recaps]);
  // Season numbers sit beside the live feed and never hold it up. Only a game that passed the D-I check asks.
- const seasonEvent=events.find((e:any)=>String(e.id)===selection.id);
- const season=useSeason(score&&!state?.excluded?selection.id:'',seasonEvent?.date??model?.date,((seasonEvent?.competitions?.[0]?.competitors??[]) as {team?:{id?:string|number}}[]).map(c=>String(c.team?.id??'')));
+ const seasonDate=events.find((e:any)=>String(e.id)===selection.id)?.date??model?.date;
+ // From the accepted score, which falls back to the summary when the scoreboard fails.
+ const seasonTeams=(score?.teams??[]).map((t:{team_id:string})=>t.team_id).sort();
+ const season=useSeason(score&&!state?.excluded?selection.id:'',seasonDate?new Date(seasonDate).toISOString():undefined,seasonTeams);
  // Direct ID loading aligns the slate to the game's Eastern calendar date.
  useEffect(()=>{const date=alignedGameDate(model?.date,events,selection.id,selection.date);if(date!==selection.date)setSelection(s=>({...s,date}));},[model?.date,events,selection.id,selection.date]);
  useEffect(()=>{setPlayerId('');setTeamFilter('');setSearch('');setPeriod('');},[selection.id]);

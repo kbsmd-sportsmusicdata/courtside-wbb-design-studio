@@ -112,3 +112,16 @@ test('the teams come from the accepted score, so a failed scoreboard still gets 
   assert.match(page, /const seasonTeams=\(score\?\.teams\?\?\[\]\)\.map\(\(t:\{team_id:string\}\)=>t\.team_id\)\.sort\(\);/);
   assert.doesNotMatch(page.match(/useSeason\([^;]*;/)[0], /competitors/);
 });
+
+test('the game date comes through the score adapter, from the scoreboard or the summary', async () => {
+  const {scoreCandidates} = await import('../lib/score-snapshot.mjs');
+  const raw = JSON.parse(read('./fixtures/visuals/401915894.json'));
+  const feed = data => ({data, errors: 0, fetchedAt: 1});
+  const {score} = scoreCandidates({scoreboard: feed(null), summary: feed(raw)}, '401915894');
+  assert.equal(score.date, new Date(raw.header.competitions[0].date).toISOString());
+  const board = {events: [{id: '401915894', date: '2026-12-19T20:00Z', competitions: [{...raw.header.competitions[0], date: undefined}]}]};
+  assert.equal(scoreCandidates({scoreboard: feed(board), summary: feed(null)}, '401915894').score.date, '2026-12-19T20:00:00.000Z');
+  const page = read('../app/page.tsx');
+  assert.match(page, /useSeason\(score&&!state\?\.excluded\?selection\.id:'',score\?\.date,seasonTeams\)/);
+  assert.doesNotMatch(page, /seasonDate/);
+});

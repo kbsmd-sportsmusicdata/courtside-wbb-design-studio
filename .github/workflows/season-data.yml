@@ -1,0 +1,58 @@
+name: Season data
+on:
+  schedule:  # Pacific times are for winter
+    - cron: '17 8 * * *'   # 12:17 AM
+    - cron: '17 12 * * *'  # 4:17 AM
+    - cron: '17 16 * * *'  # 8:17 AM, after SportsDataverse's morning refresh
+  push:
+    branches: [main]
+    paths: ['season-data/*.py', 'data/d1_teams_2026_27.csv', '.github/workflows/season-data.yml']
+  workflow_dispatch:
+    inputs:
+      from: {description: 'Fill in past games from (YYYY-MM-DD)', required: false}
+      to: {description: 'to (YYYY-MM-DD)', required: false}
+permissions:
+  contents: write
+concurrency: season-data
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BRANCH: season-stats
+      STATS: ${{ github.workspace }}/stats-files
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - name: Install
+        run: pip install pandas==3.0.5 pyarrow==27.0.0
+      - name: Get the saved files
+        run: |
+          mkdir -p "$STATS"
+          found=0
+          git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null || found=$?
+          if [ "$found" = 0 ]; then
+            git fetch -q --depth 1 origin "+$BRANCH:refs/remotes/origin/$BRANCH"
+            git archive "refs/remotes/origin/$BRANCH" | tar -x -C "$STATS"
+          elif [ "$found" != 2 ]; then
+            exit 1  # 2 means no such branch yet; anything else is a failed look-up
+          fi
+      - name: Build the files
+        env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+        run: python season-data/build_season_context.py --season 2027 --teams data/d1_teams_2026_27.csv --out "$STATS/season" ${FROM:+--from "$FROM"} ${TO:+--to "$TO"}
+      - name: Save what changed
+        run: |
+          # The branch is always one commit, so the repo doesn't grow with every run.
+          cp season-data/README.md "$STATS/README.md"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/season-index"
+          repo="$(git rev-parse --absolute-git-dir)"
+          (cd "$STATS" && git --git-dir="$repo" --work-tree=. add -A -f .)
+          tree="$(git write-tree)"
+          if [ "$tree" = "$(git rev-parse -q --verify "refs/remotes/origin/$BRANCH^{tree}" || true)" ]; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          commit="$(git commit-tree "$tree" -m "Season data $(date -u +'%F %H:%M') UTC")"
+          git push -q origin "+$commit:refs/heads/$BRANCH"

@@ -102,3 +102,18 @@
 /* Head to head's second line: the season under a value, its D-I rank, or which way is better. */
 .studio .h2h :is(td,th) small { display: block; color: var(--cv-muted); font-size: 12px; font-weight: 500; }
 @media (max-width: 760px) { .studio .h2h td small span { display: block; } }
+
+/* Season cards: the form table, and percentile bars with the season value beside the place. */
+.cv-card .cv-form { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.cv-card .cv-form :is(th, td) { padding: var(--cv-space-2) var(--cv-space-1); text-align: right; border-bottom: 1px solid var(--cv-border); }
+.cv-card .cv-form thead th { color: var(--cv-muted); font-size: 12px; }
+.cv-card .cv-form tbody th { text-align: left; }
+.cv-card .cv-form tbody tr:first-child { font-weight: 700; }
+.cv-card .cv-form small { display: block; color: var(--cv-muted); font-size: 12px; font-weight: 400; }
+.cv-card .cv-places li { grid-template-columns: minmax(0, 1fr) auto 3.5em; column-gap: var(--cv-space-3); }
+.cv-card .cv-places small { color: var(--cv-muted); font-size: 12px; font-weight: 500; }
+.cv-card .cv-places b { text-align: right; text-transform: none; }
+/* Narrower figures and a wrapping row label keep all six columns on a narrow card. */
+.studio .cv-card .cv-form :is(th, td) { font-family: Inter, system-ui, sans-serif; white-space: normal; }
+.studio .cv-card .cv-form td, .studio .cv-card .cv-form thead th { white-space: nowrap; }
+@media (max-width: 599px) { .cv-card .cv-form { font-size: 12px; } .cv-card .cv-form :is(th, td) { padding-inline: 2px; } }

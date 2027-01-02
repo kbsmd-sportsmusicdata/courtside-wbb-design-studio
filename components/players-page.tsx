@@ -6,6 +6,8 @@ import { PlayerBoxScore } from './player-box-score';
 import { Spotlight, pickerNames } from './statpack';
 import type { TeamBranding } from './team-branding';
 import { PlayersVisuals, type PlayersChoice } from './visuals/players';
+import { SeasonCards } from './visuals/season-cards';
+import type { Season } from '../hooks/use-season';
 import { SpotlightHeader, SpotlightImpact } from './visuals/spotlight-parts';
 import { visualColors } from './visuals/theme';
 
@@ -20,12 +22,12 @@ export function PlayersWaiting({state}: {state: string}) {
 
 /** The Players tab, one view at a time. It opens on the player each time the tab is chosen. */
 export function PlayersPage({model, summary, branding, playerId, onSelect, booth = false, boxUpdating = false, late = false,
-  teamFilter, setTeamFilter, choice, onChoice, initialView = 'Player', initialBox = 'By team'}: {
+  teamFilter, setTeamFilter, choice, onChoice, initialView = 'Player', initialBox = 'By team', season}: {
   model: ComponentProps<typeof PlayerExplorer>['model']; summary: unknown; branding: TeamBranding; playerId: string; onSelect: (id: string) => void;
   booth?: boolean; boxUpdating?: boolean; late?: boolean;
   teamFilter: string; setTeamFilter: (team: string) => void;
   choice?: PlayersChoice; onChoice: (choice: PlayersChoice) => void;
-  initialView?: (typeof VIEWS)[number]; initialBox?: (typeof BOXES)[number];
+  initialView?: (typeof VIEWS)[number]; initialBox?: (typeof BOXES)[number]; season?: Season;
 }) {
   const [view, setView] = useState<string>(initialView), [box, setBox] = useState<string>(initialBox);
   const [sorting, setSorting] = useState(SORTING);
@@ -51,6 +53,8 @@ export function PlayersPage({model, summary, branding, playerId, onSelect, booth
         header={<SpotlightHeader model={model} summary={summary} branding={branding} playerId={selectedId}/>}
         impact={<SpotlightImpact model={model} summary={summary} playerId={selectedId}/>}/>
       <PlayersVisuals part="player" {...cards}/>
+      {/* Season parts are not planned for Booth. */}
+      {!booth && <SeasonCards model={model} season={season} playerId={selectedId}/>}
     </>}
     {view === 'Box score' && <>
       <div className="subviews" role="group" aria-label="Box score layout">{BOXES.map(name =>

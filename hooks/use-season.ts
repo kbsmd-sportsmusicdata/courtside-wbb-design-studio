@@ -4,7 +4,8 @@ import { SeasonFile, idleSeason } from '../lib/season.mjs';
 
 /** The file's contents, as checked by usableSeason. */
 export type SeasonTeam = {through?: string; season?: Record<string, number>; rank?: Record<string, number>; last5?: Record<string, number>; last5_rank?: Record<string, number>};
-export type SeasonData = {d1_teams: number; teams: Record<string, SeasonTeam>; players: Record<string, unknown>};
+export type SeasonPlayer = {name: string; pos: 'G' | 'F' | 'C' | null; games: number; season?: Record<string, number>; last5?: Record<string, number>; percentile?: Record<string, number>};
+export type SeasonData = {d1_teams: number; teams: Record<string, SeasonTeam>; players: Record<string, SeasonPlayer>; peers?: Record<string, Record<string, number>>};
 export type Season = {status: string; data: SeasonData | null; teamIds: string[]};
 
 const idle = idleSeason() as Season;
